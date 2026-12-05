@@ -16,4 +16,4 @@ Run Python with `source source_me.sh && python3`.
 Use librsvg's `rsvg-convert` for previews, crop measurements, and animation frames.
 For a preview, run `rsvg-convert --width 900 --output _temp/preview.png figure.svg`.
 Inspect the rendered PNG with Pillow. Passing an SVG to ImageMagick's `identify`
-can launch Inkscape on this Mac.
+can launch Inkscape on macos and create sandbox issues. 
