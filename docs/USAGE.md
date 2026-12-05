@@ -1,5 +1,16 @@
 # Usage
 
+## Ask an agent to draw
+
+Open this repository in your coding agent or share the README link. Describe the subject,
+where the SVG will be used, and any labels or source material it should preserve.
+
+> Use this repository to draw an unreplicated chromosome next to a replicated chromosome
+> for an introductory genetics slide. Label the centromere and the sister chromatids.
+> Save an editable SVG and show me a rendered preview.
+
+## Run a recipe yourself
+
 Run commands from the repository root with the Python bootstrap. Example modules write
 into `_temp/`. Choose a complete figure generator from
 [Genetics](../illustrations/genetics/README.md) or

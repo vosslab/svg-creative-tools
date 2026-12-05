@@ -29,6 +29,8 @@
   within the viewport. Refresh the current gallery previews and index.
 - Show rendered seed cross and Western blot examples beside their generation commands in the usage
   guide.
+- Explain how to brief a coding agent in the README and give readers a copyable SVG request in the
+  usage guide.
 
 ### Removals and Deprecations
 
