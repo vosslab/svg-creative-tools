@@ -16,8 +16,16 @@ source source_me.sh && python3 -m illustrations.biotech.proteomics.western_detec
 Render a preview and inspect it at the size where the figure will appear.
 
 ```sh
-rsvg-convert --width 900 --output _temp/seed_cross.png _temp/seed_cross.drawn.svg
+rsvg-convert --width 1200 --background-color white --output _temp/seed_cross.png \
+  _temp/seed_cross.drawn.svg
+rsvg-convert --width 1200 --background-color white --output _temp/western_detection.png \
+  _temp/western_detection.drawn.svg
 ```
+
+<!-- screenshots:begin (managed by screenshot-docs) -->
+![Dihybrid cross grid showing seed color and shape in a 9 to 3 to 3 to 1 ratio](screenshots/seed_cross.webp)
+![Western blot schematic showing antibodies linking a target protein to an enzyme-driven signal](screenshots/western_detection.webp)
+<!-- screenshots:end -->
 
 Copy the finished SVG into the project that will use it. Keep SVG titles, descriptions, and
 credits with the figure. Install the bundled fonts on rendering systems for faithful display

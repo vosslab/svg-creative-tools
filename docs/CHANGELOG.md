@@ -27,6 +27,8 @@
 
 - Make the chromosome arms and centromeres visible in the placement demo and fit both chromosomes
   within the viewport. Refresh the current gallery previews and index.
+- Show rendered seed cross and Western blot examples beside their generation commands in the usage
+  guide.
 
 ### Removals and Deprecations
 
