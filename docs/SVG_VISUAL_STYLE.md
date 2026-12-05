@@ -78,9 +78,9 @@ exercise instructions in the Djot slide or Markdown page. Keep the SVG's non-ren
 `title` and `desc` for accessibility.
 
 For a sequence in GitHub Flavored Markdown, use a table with a header row and put each
-stage name, WebP, and caption in the same cell. Give each stage its own row when labels
-need the full page width on a phone. Use two columns for comparisons that read clearly
-side by side at a narrow width. Inspect the result at both desktop and phone widths.
+WebP, stage name, and caption in the same cell. Two columns keep compact stages together.
+Link the preview to its full-size WebP and provide a separate editable SVG link. Give
+wide or dense figures their own row. Inspect the result at both desktop and phone widths.
 [Genetics artwork examples](../illustrations/genetics/LOCAL_ARTWORK.md)
 
 Fit the SVG viewport closely around its visible content, including labels, stroke widths

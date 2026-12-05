@@ -17,26 +17,20 @@ SPINDLE = '#93AFC0'
 SIZE = 500
 
 
-def label(x, y, value, size, *, bold=False, anchor='middle'):
-	"""Return an editable, high-legibility SVG label."""
-	weight = ' font-weight="bold"' if bold else ''
-	return (f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-family="Atkinson Hyperlegible Next" '
-		f'font-size="{size}" fill="{INK}"{weight}>{value}</text>')
-
-
-def cell(x, y, width, height, name):
+def cell(x: float, y: float, width: float, height: float, name: str) -> str:
 	"""Draw an understated cell boundary where it is biologically useful."""
 	return (f'<rect id="{name}" x="{x}" y="{y}" width="{width}" height="{height}" '
 		f'rx="{height / 2}" fill="{CELL}" stroke="{CELL_STROKE}" stroke-width="3"/>')
 
 
-def nucleus(x, y, radius, name):
+def nucleus(x: float, y: float, radius: float, name: str) -> str:
 	"""Draw a nuclear envelope only where it is biologically present."""
 	return (f'<circle id="{name}" cx="{x}" cy="{y}" r="{radius}" fill="#FFFFFF" '
 		f'stroke="#B7CAD2" stroke-width="3"/>')
 
 
-def fibers(left, right, left_targets, right_targets, name):
+def fibers(left: tuple[float, float], right: tuple[float, float],
+	left_targets: tuple[tuple[float, float], ...], right_targets: tuple[tuple[float, float], ...], name: str) -> str:
 	"""Draw spindle attachments supplied by the biological stage."""
 	body = f'<g id="{name}" fill="none" stroke="{SPINDLE}" stroke-width="3" stroke-linecap="round">'
 	for target in left_targets:
@@ -47,15 +41,16 @@ def fibers(left, right, left_targets, right_targets, name):
 		f'<circle cx="{right[0]}" cy="{right[1]}" r="10" fill="{SPINDLE}" stroke="none"/></g>')
 
 
-def callout(x, y, text, target, *, anchor='start'):
+def callout(x: float, y: float, text: str, target: tuple[float, float]) -> str:
 	"""Connect a concise scientific label to its local feature."""
-	end_x = x - 10 if anchor == 'start' else x + 10
-	return (f'<path d="M {end_x} {y - 6} L {target[0]} {target[1]}" fill="none" '
-		f'stroke="#526E76" stroke-width="2"/><circle cx="{target[0]}" cy="{target[1]}" r="3" '
-		f'fill="#526E76"/>' + label(x, y, text, 22, anchor=anchor))
+	line = svg_tools.drawing.line(x, y - 23, *target, color='#526E76', width=2)
+	dot = f'<circle cx="{target[0]}" cy="{target[1]}" r="3" fill="#526E76"/>'
+	return line + dot + svg_tools.drawing.text(x, y, text, size=22, color=INK)
 
 
-def chromosome_models():
+def chromosome_models() -> tuple[
+	topology.Chromatid, topology.Chromatid, topology.SisterPair, topology.SisterPair, dict[tuple[str, str], str],
+]:
 	"""Return one homolog pair and their replicated sister pairs."""
 	teal = topology.chromosome('teal-homolog', length=100, centromere=.5)
 	orange = topology.homolog(teal, 'orange-homolog')
@@ -64,35 +59,36 @@ def chromosome_models():
 	}
 
 
-def render(name, model, start, end, palette, *, width=18):
+def render(name: str, model: topology.Chromatid | topology.SisterPair, start: tuple[float, float],
+	end: tuple[float, float], palette: dict[tuple[str, str], str], *, width: float = 18) -> svg_tools.parts.SvgPart:
 	"""Render shared editable chromosome geometry, retaining centromere anchors."""
 	return svg_tools.chromosomes.render(name, model, points=(start, end), width=width,
 		palette=palette, texture=False)
 
 
-def part(item):
+def part(item: svg_tools.parts.SvgPart) -> str:
 	"""Extract serialized SVG markup from a shared drawing part."""
 	return item.fragment
 
 
-def write_stage(path, title, description, body):
+def write_stage(path: pathlib.Path, title: str, description: str, body: str) -> pathlib.Path:
 	"""Write one independent illustration with accessibility metadata only."""
 	svg_tools.drawing.write_svg(path, SIZE, 320, title, description, body)
 	return path
 
 
-def mitosis_prophase(path):
+def mitosis_prophase(path: pathlib.Path) -> pathlib.Path:
 	"""Write condensed replicated homologs inside a dissolving nucleus."""
 	_, _, teal_pair, orange_pair, palette = chromosome_models()
 	body = cell(45, 48, 410, 208, 'prophase-cell') + nucleus(250, 152, 74, 'prophase-nucleus')
 	body += part(render('prophase-teal', teal_pair, (196, 105), (196, 199), palette))
 	body += part(render('prophase-orange', orange_pair, (305, 105), (305, 199), palette))
-	body += callout(196, 292, 'sister chromatids', (196, 152), anchor='middle')
+	body += callout(190, 292, 'sister chromatids', (190, 184))
 	return write_stage(path, 'Mitosis prophase',
 		'Two replicated homologs condense within a dissolving nucleus.', body)
 
 
-def mitosis_metaphase(path):
+def mitosis_metaphase(path: pathlib.Path) -> pathlib.Path:
 	"""Write replicated chromosomes aligned at one metaphase plate."""
 	_, _, teal_pair, orange_pair, palette = chromosome_models()
 	body = cell(40, 48, 420, 208, 'metaphase-cell')
@@ -102,12 +98,12 @@ def mitosis_metaphase(path):
 	orange_part = render('metaphase-orange', orange_pair, (205, 184), (295, 184), palette)
 	body += fibers(left, right, (blue.anchors['centromere'], orange_part.anchors['centromere']),
 		(blue.anchors['centromere'], orange_part.anchors['centromere']), 'metaphase-spindle')
-	body += part(blue) + part(orange_part) + callout(250, 292, 'metaphase plate', (250, 152), anchor='middle')
+	body += part(blue) + part(orange_part) + callout(250, 292, 'metaphase plate', (250, 230))
 	return write_stage(path, 'Mitosis metaphase',
 		'Replicated chromosomes align at one metaphase plate, attached to opposite spindle poles.', body)
 
 
-def mitosis_anaphase(path):
+def mitosis_anaphase(path: pathlib.Path) -> pathlib.Path:
 	"""Write sister chromatids moving to opposite poles."""
 	teal, orange, _, _, palette = chromosome_models()
 	body = cell(40, 48, 420, 208, 'anaphase-cell')
@@ -120,12 +116,12 @@ def mitosis_anaphase(path):
 	body += fibers((72, 152), (428, 152), tuple(item.anchors['centromere'] for item in parts[:2]),
 		tuple(item.anchors['centromere'] for item in parts[2:]), 'anaphase-spindle')
 	body += ''.join(part(item) for item in parts)
-	body += callout(160, 292, 'spindle fibers', (160, 152), anchor='middle')
+	body += callout(120, 292, 'spindle fibers', (120, 152))
 	return write_stage(path, 'Mitosis anaphase',
 		'Each former sister chromatid moves toward an opposite spindle pole.', body)
 
 
-def mitosis_telophase(path):
+def mitosis_telophase(path: pathlib.Path) -> pathlib.Path:
 	"""Write two daughter nuclei with matching chromosome sets."""
 	teal, orange, _, _, palette = chromosome_models()
 	body = cell(45, 55, 175, 195, 'left-daughter-cell') + cell(280, 55, 175, 195, 'right-daughter-cell')
@@ -133,23 +129,23 @@ def mitosis_telophase(path):
 		body += nucleus(x, 152, 61, f'{name}-daughter-nucleus')
 		body += part(render(f'{name}-daughter-teal', teal, (x - 22, 113), (x - 22, 190), palette, width=15))
 		body += part(render(f'{name}-daughter-orange', orange, (x + 22, 113), (x + 22, 190), palette, width=15))
-	body += callout(132, 292, 'nuclear envelope', (132, 91), anchor='middle')
+	body += callout(132, 292, 'nuclear envelope', (132, 213))
 	return write_stage(path, 'Mitosis telophase and cytokinesis',
 		'Each daughter nucleus receives the same one-teal, one-orange chromosome set.', body)
 
 
-def meiosis_prophase_i(path):
+def meiosis_prophase_i(path: pathlib.Path) -> pathlib.Path:
 	"""Write one homolog pair with sisters still joined."""
 	_, _, teal_pair, orange_pair, palette = chromosome_models()
 	body = cell(45, 48, 410, 208, 'prophase-one-cell')
 	body += part(render('prophase-one-teal', teal_pair, (196, 105), (196, 199), palette))
 	body += part(render('prophase-one-orange', orange_pair, (305, 105), (305, 199), palette))
-	body += callout(196, 292, 'sister chromatids', (196, 152), anchor='middle')
+	body += callout(190, 292, 'sister chromatids', (190, 184))
 	return write_stage(path, 'Meiosis prophase I',
 		'One teal and one orange homolog pair while each still has two sister chromatids.', body)
 
 
-def meiosis_metaphase_i(path):
+def meiosis_metaphase_i(path: pathlib.Path) -> pathlib.Path:
 	"""Write homologs oriented toward opposite poles in one cell."""
 	_, _, teal_pair, orange_pair, palette = chromosome_models()
 	body = cell(40, 48, 420, 208, 'metaphase-one-cell')
@@ -158,36 +154,37 @@ def meiosis_metaphase_i(path):
 	orange_part = render('metaphase-one-orange', orange_pair, (280, 184), (352, 184), palette)
 	body += fibers((72, 152), (428, 152), (blue.anchors['centromere'],),
 		(orange_part.anchors['centromere'],), 'metaphase-one-spindle')
-	body += part(blue) + part(orange_part) + callout(250, 292, 'metaphase plate', (250, 152), anchor='middle')
+	body += part(blue) + part(orange_part) + callout(250, 292, 'metaphase plate', (250, 230))
 	return write_stage(path, 'Meiosis metaphase I',
 		'Paired homologs attach toward opposite spindle poles while sister chromatids remain together.', body)
 
 
-def meiosis_after_i(path):
+def meiosis_after_i(path: pathlib.Path) -> pathlib.Path:
 	"""Write the two haploid cells made by homolog separation."""
 	_, _, teal_pair, orange_pair, palette = chromosome_models()
 	body = cell(55, 55, 160, 195, 'after-one-teal-cell') + cell(285, 55, 160, 195, 'after-one-orange-cell')
 	body += part(render('after-one-teal', teal_pair, (135, 106), (135, 200), palette))
 	body += part(render('after-one-orange', orange_pair, (365, 106), (365, 200), palette))
-	body += callout(135, 292, 'joined sisters', (135, 152), anchor='middle')
+	body += callout(135, 292, 'joined sisters', (135, 152))
 	return write_stage(path, 'After meiosis I',
 		'Each haploid cell has one homolog whose sister chromatids remain joined.', body)
 
 
-def meiosis_metaphase_ii(path):
+def meiosis_metaphase_ii(path: pathlib.Path) -> pathlib.Path:
 	"""Write two cells aligning sister pairs for the second division."""
 	_, _, teal_pair, orange_pair, palette = chromosome_models()
 	body = cell(40, 55, 185, 195, 'metaphase-two-teal-cell') + cell(275, 55, 185, 195, 'metaphase-two-orange-cell')
 	for x, model, name in ((132, teal_pair, 'teal'), (368, orange_pair, 'orange')):
+		body += svg_tools.drawing.line(x, 81, x, 223, color='#738E9B', width=2, dash='7 7')
 		item = render(f'metaphase-two-{name}', model, (x - 42, 152), (x + 42, 152), palette)
 		body += fibers((x - 68, 152), (x + 68, 152), (item.anchors['centromere'],),
 			(item.anchors['centromere'],), f'metaphase-two-{name}-spindle') + part(item)
-	body += callout(132, 292, 'metaphase plate', (132, 152), anchor='middle')
+	body += callout(132, 292, 'metaphase plate', (132, 223))
 	return write_stage(path, 'Meiosis metaphase II',
 		'Each haploid cell aligns its sister chromatids independently for the second division.', body)
 
 
-def meiosis_anaphase_ii(path):
+def meiosis_anaphase_ii(path: pathlib.Path) -> pathlib.Path:
 	"""Write sister chromatids separating in both haploid cells."""
 	teal, orange, _, _, palette = chromosome_models()
 	body = cell(40, 55, 185, 195, 'anaphase-two-teal-cell') + cell(275, 55, 185, 195, 'anaphase-two-orange-cell')
@@ -196,19 +193,19 @@ def meiosis_anaphase_ii(path):
 		right = render(f'anaphase-two-{name}-right', model, (x + 43, 108), (x + 43, 196), palette, width=14)
 		body += fibers((x - 64, 152), (x + 64, 152), (left.anchors['centromere'],),
 			(right.anchors['centromere'],), f'anaphase-two-{name}-spindle') + part(left) + part(right)
-	body += callout(89, 292, 'spindle fiber', (89, 152), anchor='middle')
+	body += callout(100, 292, 'spindle pole', (68, 152))
 	return write_stage(path, 'Meiosis anaphase II',
 		'Sister chromatids move to opposite poles within both haploid cells.', body)
 
 
-def meiosis_products(path):
+def meiosis_products(path: pathlib.Path) -> pathlib.Path:
 	"""Write four haploid products with one chromatid each."""
 	teal, orange, _, _, palette = chromosome_models()
 	body = ''
 	for x, model, name in ((90, teal, 'one'), (195, teal, 'two'), (305, orange, 'three'), (410, orange, 'four')):
 		body += cell(x - 42, 58, 84, 190, f'product-{name}-cell')
 		body += part(render(f'product-{name}', model, (x, 108), (x, 200), palette, width=14))
-	body += callout(90, 292, 'one chromatid', (90, 152), anchor='middle')
+	body += callout(90, 292, 'one chromatid', (90, 186))
 	return write_stage(path, 'Meiosis products',
 		'Four haploid products each contain one chromatid in this no-crossover sorting example.', body)
 

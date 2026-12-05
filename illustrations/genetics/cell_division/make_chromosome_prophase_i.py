@@ -85,35 +85,58 @@ def stage_body(stage: str) -> str:
 		body += path('leptotene-orange-two', orange_pair.second, 'M 427 280 C 455 236 451 170 419 126')
 		body += callout(86, 138, 246, 171, ('duplicated', 'homologs'))
 	elif stage == 'zygotene':
-		body += '<path d="M 350 113 C 358 105 362 105 370 113" fill="none" stroke="#BFD2D5" stroke-width="18" stroke-linecap="round"/>'
-		body += path('zygotene-teal-one', blue_pair.first, 'M 220 282 C 259 218 303 148 354 113')
-		body += path('zygotene-teal-two', blue_pair.second, 'M 240 288 C 279 220 320 154 362 121')
-		body += path('zygotene-orange-one', orange_pair.first, 'M 500 282 C 461 218 417 148 366 113')
-		body += path('zygotene-orange-two', orange_pair.second, 'M 480 288 C 441 220 400 154 358 121')
-		body += callout(78, 132, 350, 113, ('synapsis begins', 'at one end'))
+		# A short scaffold joins the *inner* chromatids without making the
+		# homolog tips appear to touch end-to-end.
+		body += (
+			'<path d="M 347 127 H 373 M 340 145 H 380" fill="none" '
+			'stroke="#BFD2D5" stroke-width="6" stroke-linecap="round"/>')
+		body += path('zygotene-teal-one', blue_pair.first, 'M 220 282 C 258 219 302 160 337 119')
+		body += path('zygotene-teal-two', blue_pair.second, 'M 242 288 C 276 226 315 170 349 125')
+		body += path('zygotene-orange-one', orange_pair.first, 'M 500 282 C 462 219 418 160 383 119')
+		body += path('zygotene-orange-two', orange_pair.second, 'M 478 288 C 444 226 405 170 371 125')
+		body += callout(78, 132, 356, 143, ('synapsis begins', 'at one end'))
 	elif stage == 'pachytene':
-		body += '<path d="M 345 282 C 365 239 365 165 345 122" fill="none" stroke="#B9CCD0" stroke-width="60" stroke-linecap="round"/>'
+		# The synaptonemal complex is a narrow connector in the gap between
+		# homologs, not a broad backdrop behind the tetrad.
+		body += (
+			'<path d="M 340 274 C 346 228 346 174 340 128" fill="none" '
+			'stroke="#B9CCD0" stroke-width="14" stroke-linecap="round"/>')
 		body += path('pachytene-teal-outer', blue_pair.second, 'M 285 284 C 281 230 281 175 285 120')
 		body += path('pachytene-teal-orange', blue_orange, 'M 322 284 C 326 230 326 175 322 120')
 		body += path('pachytene-orange-teal', orange_blue, 'M 358 284 C 354 230 354 175 358 120')
 		body += path('pachytene-orange-outer', orange_pair.second, 'M 395 284 C 399 230 399 175 395 120')
 		body += '<path d="M 325 201 C 336 186 344 186 355 201" fill="none" stroke="white" stroke-width="5"/>'
-		body += callout(475, 142, 375, 142, ('synaptonemal', 'complex'))
-		body += callout(475, 248, 354, 201, ('exchange between', 'nonsisters'))
+		body += label(82, 96, 'synaptonemal', 18, anchor='start')
+		body += label(82, 118, 'complex', 18, anchor='start')
+		body += '<path d="M 250 106 H 340 V 128" fill="none" stroke="#344651" stroke-width="2" stroke-linecap="round"/>'
+		body += label(474, 246, 'exchange between', 18, anchor='start')
+		body += label(474, 268, 'nonsisters', 18, anchor='start')
+		body += (
+			'<path d="M 466 252 H 438 V 300 H 360 V 216 L 354 201" fill="none" '
+			'stroke="#344651" stroke-width="2" stroke-linecap="round" '
+			'stroke-linejoin="round"/>')
 	elif stage == 'diplotene':
 		body += path('diplotene-teal-outer', blue_pair.second, 'M 185 282 C 230 235 263 190 300 150', width=20)
 		body += path('diplotene-teal-orange', blue_orange, 'M 225 286 C 281 238 330 223 410 178', width=20)
 		body += path('diplotene-orange-teal', orange_blue, 'M 495 286 C 439 238 390 223 310 178', width=20)
 		body += path('diplotene-orange-outer', orange_pair.second, 'M 535 282 C 490 235 457 190 420 150', width=20)
 		body += '<circle cx="360" cy="202" r="19" fill="none" stroke="#76538D" stroke-width="6"/>'
-		body += callout(480, 196, 379, 202, ('chiasma',))
+		body += label(490, 326, 'chiasma', 18, anchor='start')
+		body += (
+			'<path d="M 482 304 H 550 V 300 H 402 V 222 L 379 202" fill="none" '
+			'stroke="#344651" stroke-width="2" stroke-linecap="round" '
+			'stroke-linejoin="round"/>')
 	elif stage == 'diakinesis':
 		body += path('diakinesis-teal-outer', blue_pair.second, 'M 236 280 C 282 248 312 208 344 174', width=27)
 		body += path('diakinesis-teal-orange', blue_orange, 'M 275 288 C 319 257 353 249 410 207', width=27)
 		body += path('diakinesis-orange-teal', orange_blue, 'M 445 288 C 401 257 367 249 310 207', width=27)
 		body += path('diakinesis-orange-outer', orange_pair.second, 'M 484 280 C 438 248 408 208 376 174', width=27)
 		body += '<circle cx="360" cy="229" r="20" fill="none" stroke="#76538D" stroke-width="6"/>'
-		body += callout(490, 222, 380, 229, ('chiasma',))
+		body += label(490, 326, 'chiasma', 18, anchor='start')
+		body += (
+			'<path d="M 482 304 H 520 V 300 H 402 V 250 L 380 229" fill="none" '
+			'stroke="#344651" stroke-width="2" stroke-linecap="round" '
+			'stroke-linejoin="round"/>')
 	else:
 		raise ValueError(f'Unknown prophase I stage {stage!r}')
 	return body + '</g>'

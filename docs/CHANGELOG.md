@@ -29,8 +29,8 @@
   chromosome review recipes, and preserve replaced artwork layers in the local archive.
 - Add a five-stage prophase I figure showing synapsis, crossover, and chiasmata in sequence.
 - Split mitosis, meiosis, and prophase I into 15 reusable stage SVGs and a separate legend.
-  Put stage order, titles, and captions in the genetics gallery tables, and assemble the
-  chromosome review figures from the same standalone drawings.
+  Put stage order, titles, captions, and linked WebP previews in two-column gallery tables.
+  Assemble the chromosome review figures from the same standalone drawings.
 
 ### Fixes and Maintenance
 
