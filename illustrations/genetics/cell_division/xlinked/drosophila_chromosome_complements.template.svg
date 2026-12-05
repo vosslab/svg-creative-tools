@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="744" viewBox="0 0 1600 744" role="img" aria-labelledby="title desc">
+<title id="title">Drosophila chromosome complements</title>
+<desc id="desc">Two complements of eight chromosomes each: paired chromosomes 2, 3 and 4 with XX on the left and XY on the right. Green regions denote heterochromatin; hollow purple centromere markers identify each chromosome.</desc>
+<rect width="1600" height="744" fill="white" />
+<g id="xx-complement" transform="translate(0 0)">
+<g id="xx-chromosome-2-1" data-chromosome="2">
+</g>
+<g id="xx-chromosome-2-2" data-chromosome="2">
+</g>
+<g id="xx-chromosome-3-1" data-chromosome="3">
+</g>
+<g id="xx-chromosome-3-2" data-chromosome="3">
+</g>
+<g id="xx-chromosome-4-1" data-chromosome="4">
+</g>
+<g id="xx-chromosome-4-2" data-chromosome="4">
+</g>
+<g id="xx-chromosome-x-1" data-chromosome="X">
+</g>
+<g id="xx-chromosome-x-2" data-chromosome="X">
+</g>
+<g font-family="Atkinson Hyperlegible Next, sans-serif" fill="#263844">
+<text x="112" y="61" text-anchor="middle" font-size="31">2R</text>
+<path d="M136 68 L169 103 M136 68 L241 103" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="41" y="459" text-anchor="middle" font-size="31">2L</text>
+<path d="M67 452 L91 464 M67 452 L160 491" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="580" y="71" text-anchor="middle" font-size="31">3</text>
+<path d="M563 80 L482 112 M563 80 L532 140" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="565" y="541" text-anchor="middle" font-size="31">3R</text>
+<path d="M547 524 L481 505 M547 524 L529 489" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="326" y="258" text-anchor="middle" font-size="31">4</text>
+<path d="M320 268 L307 297 M332 268 L347 297" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="326" y="702" text-anchor="middle" font-size="31">XX</text>
+<path d="M326 675 L298 648 M326 675 L344 648" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+</g></g>
+<g id="xy-complement" transform="translate(840 0)">
+<g id="xy-chromosome-2-1" data-chromosome="2">
+</g>
+<g id="xy-chromosome-2-2" data-chromosome="2">
+</g>
+<g id="xy-chromosome-3-1" data-chromosome="3">
+</g>
+<g id="xy-chromosome-3-2" data-chromosome="3">
+</g>
+<g id="xy-chromosome-4-1" data-chromosome="4">
+</g>
+<g id="xy-chromosome-4-2" data-chromosome="4">
+</g>
+<g id="xy-chromosome-x-1" data-chromosome="X">
+</g>
+<g id="xy-chromosome-y-2" data-chromosome="Y">
+</g>
+<g font-family="Atkinson Hyperlegible Next, sans-serif" fill="#263844">
+<text x="112" y="61" text-anchor="middle" font-size="31">2R</text>
+<path d="M136 68 L169 103 M136 68 L241 103" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="41" y="459" text-anchor="middle" font-size="31">2L</text>
+<path d="M67 452 L91 464 M67 452 L160 491" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="580" y="71" text-anchor="middle" font-size="31">3L</text>
+<path d="M563 80 L482 112 M563 80 L532 140" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="565" y="541" text-anchor="middle" font-size="31">3R</text>
+<path d="M547 524 L481 505 M547 524 L529 489" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="326" y="258" text-anchor="middle" font-size="31">4</text>
+<path d="M320 268 L307 297 M332 268 L347 297" fill="none" stroke="#394952" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+<text x="298" y="690" text-anchor="middle" font-size="31">X</text>
+<text x="370" y="690" text-anchor="middle" font-size="31">Y</text>
+</g></g>
+<g id="legend" font-family="Atkinson Hyperlegible Next, sans-serif" fill="#263844"><rect x="615" y="595" width="39" height="39" fill="#96bd7a" stroke="#658f51" stroke-width="2" /><text x="672" y="626" font-size="30">Heterochromatin</text><rect x="615" y="657" width="39" height="39" fill="none" stroke="#72508C" stroke-width="2" /><text x="672" y="688" font-size="30">Centromere</text></g>
+</svg>

@@ -1,0 +1,35 @@
+<svg:svg xmlns:svg="http://www.w3.org/2000/svg" width="954" height="498" viewBox="0 0 954 498" role="img" aria-labelledby="figure-title figure-desc">
+<svg:title id="figure-title">Two chiasmata in homologous chromosomes</svg:title>
+<svg:desc id="figure-desc">Four continuous chromatids form two replicated homologs with shared sister centromere regions at the left. The two inner nonsister chromatids cross twice; outer chromatids remain separate. The two chiasmata are schematic contacts, not finished genotype products. Teal and blue retain homolog identity throughout.</svg:desc>
+<svg:rect width="954" height="498" fill="white" />
+<svg:text x="20" y="39" fill="#213547" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="29" text-anchor="start">(B)</svg:text>
+<svg:g id="teal-outer-chromatid">
+<path data-shared-part="0" /></svg:g>
+<svg:g id="blue-outer-chromatid">
+<path data-shared-part="1" /></svg:g>
+<svg:g id="teal-inner-chromatid">
+<path data-shared-part="2" /></svg:g>
+<svg:g id="blue-inner-chromatid">
+<path data-shared-part="3" /></svg:g>
+<svg:defs><svg:clipPath id="first-crossing-clip"><svg:circle cx="364" cy="266" r="35" /></svg:clipPath><svg:clipPath id="second-crossing-clip"><svg:circle cx="714" cy="266" r="35" /></svg:clipPath></svg:defs>
+<svg:g id="first-chiasma-overpass" clip-path="url(#first-crossing-clip)">
+<svg:path d="M 85,198 C 123,198 150,183 183,171 C 259,183 305,209 364,266 C 423,323 477,348 549,339 C 619,331 661,307 714,266 C 767,225 808,223 850,240" fill="none" stroke="white" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+<path data-shared-part="4" /></svg:g>
+<svg:g id="second-chiasma-overpass" clip-path="url(#second-crossing-clip)">
+<svg:path d="M 80,311 C 119,320 149,330 183,335 C 259,338 305,323 364,266 C 423,209 477,184 549,193 C 619,201 661,225 714,266 C 767,307 808,321 850,303" fill="none" stroke="white" stroke-width="30" stroke-linecap="round" stroke-linejoin="round" />
+<path data-shared-part="5" /></svg:g>
+<svg:g id="teal-centromere">
+</svg:g>
+<svg:g id="blue-centromere">
+</svg:g>
+<svg:text x="206" y="68" fill="#213547" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="29" text-anchor="start">Centromere</svg:text>
+<svg:path d="M 223,80 L 187,150" fill="none" stroke="#213547" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+<svg:text x="620" y="65" fill="#213547" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="29" text-anchor="start">Chromatid</svg:text>
+<svg:path d="M 686,78 L 651,150" fill="none" stroke="#213547" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+<svg:text x="105" y="466" fill="#213547" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="29" text-anchor="start">Centromere</svg:text>
+<svg:path d="M 202,435 L 185,357" fill="none" stroke="#213547" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+<svg:text x="35" y="265" fill="#213547" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="29" text-anchor="start">Chiasma</svg:text>
+<svg:path d="M 163,257 L 346,264" fill="none" stroke="#213547" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+<svg:text x="798" y="279" fill="#213547" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="29" text-anchor="start">Chiasma</svg:text>
+<svg:path d="M 787,270 L 733,267" fill="none" stroke="#213547" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+</svg:svg>

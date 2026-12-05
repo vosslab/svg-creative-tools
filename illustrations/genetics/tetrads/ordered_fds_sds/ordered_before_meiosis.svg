@@ -1,0 +1,64 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500" viewBox="0 0 1200 500" role="img" aria-labelledby="figure-title figure-description">
+  <title id="figure-title">No crossover or one crossover before meiosis</title>
+  <desc id="figure-description">Two replicated homologs carry two A and two a copies. The FDS model has no crossover between the gene and centromere. The SDS model has one crossover between two nonsister chromatids. The gene labels remain A A a a across the paired structure. Meiosis I follows.</desc>
+  <metadata id="provenance">Original editable schematic after source slide 57. Source: genetics/LECT09/lect09b-tetrads_1_introduction.odp, source art in ordered_before_meiosis.svg, ordered_meiosis_ii.svg and ordered_mitosis.svg. Unmeasured. A is green, a is purple. Source and stage ledger: SOURCE_STATE.json. Reconstruction 2026-11-09.</metadata>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#526879" stroke-width="1.6" />
+    </marker>
+    <marker id="back-arrow" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M8 0 L0 4 L8 8" fill="none" stroke="#526879" stroke-width="1.6" />
+    </marker>
+    <linearGradient id="ascus-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#E8F0ED" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="500" fill="white" />
+  <g font-family="Atkinson Hyperlegible Next, sans-serif">
+    <path d="M600 22 V476" fill="none" stroke="#D9E2E6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="300" y="40" font-size="28" text-anchor="middle" fill="#213547" font-weight="bold">First-Division Segregation</text>
+    <text x="900" y="40" font-size="28" text-anchor="middle" fill="#213547" font-weight="bold">Second-Division Segregation</text>
+    <text x="300" y="84" font-size="22" text-anchor="middle" fill="#213547" font-weight="normal">Homologous centromeres</text>
+    <text x="300" y="111" font-size="22" text-anchor="middle" fill="#213547" font-weight="normal">of parental chromosomes</text>
+    <path d="M300 122 L235 174 M300 122 L365 174" fill="none" stroke="#526879" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+    <g id="fds-green-homolog" data-alleles="AA">
+      <g data-chromosome-slot="fds-green-homolog-chromatid-1" />
+      <text x="212" y="348" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+      <g data-chromosome-slot="fds-green-homolog-chromatid-2" />
+      <text x="258" y="348" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+      <g data-centromere-slot="fds-green-homolog-marker-1" />
+    </g>
+    <g id="fds-purple-homolog" data-alleles="aa">
+      <g data-chromosome-slot="fds-purple-homolog-chromatid-1" />
+      <text x="342" y="348" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+      <g data-chromosome-slot="fds-purple-homolog-chromatid-2" />
+      <text x="388" y="348" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+      <g data-centromere-slot="fds-purple-homolog-marker-1" />
+    </g>
+    <text x="300" y="397" font-size="24" text-anchor="middle" fill="#213547" font-weight="bold">No crossover</text>
+    <text x="300" y="424" font-size="24" text-anchor="middle" fill="#213547" font-weight="normal">between gene and centromere occurs</text>
+    <path d="M300 444 L300 479" fill="none" stroke="#526879" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+    <text x="319" y="467" font-size="23" text-anchor="start" fill="#213547" font-weight="normal">Meiosis I</text>
+    <g id="sds-paired-homologs-one-crossover">
+      <g data-chromosome-slot="sds-paired-homologs-one-crossover-chromatid-1" />
+      <g data-chromosome-slot="sds-paired-homologs-one-crossover-chromatid-2" />
+      <g data-chromosome-slot="sds-paired-homologs-one-crossover-chromatid-3" />
+      <path d="M942 240 C934 252 917 264 900 270 C883 277 862 289 858 316" fill="none" stroke="white" stroke-width="23" stroke-linecap="round" stroke-linejoin="round" />
+      <g data-chromosome-slot="sds-paired-homologs-one-crossover-chromatid-4" />
+      <g data-centromere-slot="sds-paired-homologs-one-crossover-marker-1" />
+      <g data-centromere-slot="sds-paired-homologs-one-crossover-marker-2" />
+      <text x="812" y="348" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+      <text x="858" y="348" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+      <text x="942" y="348" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+      <text x="988" y="348" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+    </g>
+    <text x="900" y="91" font-size="22" text-anchor="middle" fill="#213547" font-weight="normal">One exchange between</text>
+    <text x="900" y="118" font-size="22" text-anchor="middle" fill="#213547" font-weight="normal">two nonsister chromatids</text>
+    <text x="900" y="397" font-size="24" text-anchor="middle" fill="#213547" font-weight="bold">Single crossover</text>
+    <text x="900" y="424" font-size="24" text-anchor="middle" fill="#213547" font-weight="normal">between gene and centromere occurs</text>
+    <path d="M900 444 L900 479" fill="none" stroke="#526879" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+    <text x="919" y="467" font-size="23" text-anchor="start" fill="#213547" font-weight="normal">Meiosis I</text>
+  </g>
+</svg>

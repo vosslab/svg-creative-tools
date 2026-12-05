@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ns0:svg xmlns:ns0="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labelledby="title desc">
+<ns0:title id="title">ordered half</ns0:title>
+<ns0:desc id="desc">Four meiotic products after one crossover between gene A and its centromere. Track the centromere inherited from the plus or a parent. The original combinations are plus with the plus-parent centromere and a with the a-parent centromere. Two products have exchanged gene-centromere combinations. Each product later forms an identical mitotic pair.</ns0:desc>
+<ns0:metadata>Schematic teaching artwork. Exact ordered patterns and provenance: ordered_problem_data.json. Symbols identify alleles; colors do not represent observed spore pigmentation. Not to physical scale.</ns0:metadata>
+<ns0:text x="40" y="30" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="27" fill="#1D2433" text-anchor="start">Centromere Origin</ns0:text><ns0:text x="470" y="30" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="27" fill="#1D2433" text-anchor="middle">Gene A</ns0:text><ns0:text x="640" y="30" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="27" fill="#1D2433" text-anchor="start">Combination</ns0:text><ns0:g data-product="1" data-centromere-parent="+" data-allele="+" data-recombinant="false">
+<ns0:text x="50" y="89" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="28" fill="#1D2433" text-anchor="start">+ parent</ns0:text><ns0:g transform="translate(245 77.5)"><ns0:g data-chromosome-slot="ordered-half-1" /></ns0:g><ns0:circle cx="245" cy="80" r="12" fill="#076DAD" />
+<ns0:circle cx="470" cy="80" r="22" fill="#FFFFFF" stroke="#71644F" stroke-width="1.5" />
+<ns0:text x="470" y="90" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="30" fill="#625B50" text-anchor="middle">+</ns0:text><ns0:text x="640" y="89" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="28" fill="#1D2433" text-anchor="start">Parental</ns0:text></ns0:g>
+<ns0:rect x="20" y="115" width="850" height="54" rx="10" fill="#F3E4FA" />
+<ns0:g data-product="2" data-centromere-parent="+" data-allele="a" data-recombinant="true">
+<ns0:text x="50" y="151" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="28" fill="#1D2433" text-anchor="start">+ parent</ns0:text><ns0:g transform="translate(245 139.5)"><ns0:g data-chromosome-slot="ordered-half-2" /></ns0:g><ns0:circle cx="245" cy="142" r="12" fill="#076DAD" />
+<ns0:circle cx="470" cy="142" r="22" fill="#FFD2D2" stroke="#71644F" stroke-width="1.5" />
+<ns0:text x="470" y="152" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="30" fill="#D40000" text-anchor="middle">a</ns0:text><ns0:text x="640" y="151" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="28" fill="#A719DB" text-anchor="start">Recombinant</ns0:text></ns0:g>
+<ns0:rect x="20" y="177" width="850" height="54" rx="10" fill="#F3E4FA" />
+<ns0:g data-product="3" data-centromere-parent="a" data-allele="+" data-recombinant="true">
+<ns0:text x="50" y="213" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="28" fill="#1D2433" text-anchor="start">a parent</ns0:text><ns0:g transform="translate(245 201.5)"><ns0:g data-chromosome-slot="ordered-half-3" /></ns0:g><ns0:circle cx="245" cy="204" r="12" fill="#B74300" />
+<ns0:circle cx="470" cy="204" r="22" fill="#FFFFFF" stroke="#71644F" stroke-width="1.5" />
+<ns0:text x="470" y="214" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="30" fill="#625B50" text-anchor="middle">+</ns0:text><ns0:text x="640" y="213" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="28" fill="#A719DB" text-anchor="start">Recombinant</ns0:text></ns0:g>
+<ns0:g data-product="4" data-centromere-parent="a" data-allele="a" data-recombinant="false">
+<ns0:text x="50" y="275" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="28" fill="#1D2433" text-anchor="start">a parent</ns0:text><ns0:g transform="translate(245 263.5)"><ns0:g data-chromosome-slot="ordered-half-4" /></ns0:g><ns0:circle cx="245" cy="266" r="12" fill="#B74300" />
+<ns0:circle cx="470" cy="266" r="22" fill="#FFD2D2" stroke="#71644F" stroke-width="1.5" />
+<ns0:text x="470" y="276" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="30" fill="#D40000" text-anchor="middle">a</ns0:text><ns0:text x="640" y="275" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="28" fill="#1D2433" text-anchor="start">Parental</ns0:text></ns0:g>
+</ns0:svg>

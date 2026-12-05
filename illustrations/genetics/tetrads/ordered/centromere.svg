@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="261.92127" height="248.0315" viewBox="0 0 261.92127 248.0315" role="img" aria-labelledby="centromere-title centromere-description">
+<title id="centromere-title">Chromosome arms and centromere</title>
+<desc id="centromere-description">Two joined sister chromatids have short blue p arms and longer purple q arms, with a hollow purple centromere at their join.</desc>
+<g id="chromosome" transform="translate(22 25)"><g data-chromosome-slot="centromere-drawn" /></g>
+<g id="leaders" fill="none" stroke="#344651" stroke-width="1.5" stroke-linecap="round">
+<path d="M 158 57 H 141 L 92.59 67.11" />
+<path d="M 158 101.54 H 73.50" />
+<path d="M 158 184 H 141 L 94.27 154.42" />
+</g>
+<g id="labels" fill="#172B3A" font-family="Atkinson Hyperlegible Next" font-size="17" font-weight="600">
+<text x="163" y="63">p</text>
+<text x="163" y="107.54" font-size="14">Centromere</text>
+<text x="163" y="190">q</text>
+</g>
+</svg>

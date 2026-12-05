@@ -11,20 +11,21 @@ set | grep -q '^BASH_VERSION=' || exit 1
 # ~/.bashrc applies local shell setup (PATH, etc.) and resets some variables --
 # it clears PYTHONPATH (verified). Anything that sets PYTHONPATH must run after
 # this line, or ~/.bashrc would wipe it.
-source ~/.bashrc
+if [[ -r ~/.bashrc ]]; then
+	source ~/.bashrc
+fi
+
+# Keep the active virtual environment ahead of Python added by ~/.bashrc.
+if [[ -n "${VIRTUAL_ENV:-}" ]]; then
+	export PATH="$VIRTUAL_ENV/bin:$PATH"
+fi
 
 # Python runtime defaults: unbuffered stdout/stderr, and no .pyc/__pycache__
 # files written on import.
 export PYTHONUNBUFFERED=1
 export PYTHONDONTWRITEBYTECODE=1
 
-# --- Optional: repo-root import path (disabled by default) -------------------
-# Uncomment ONLY if this repo needs its repo-root modules importable when
-# commands run from a subdirectory without installing the repo -- most commonly
-# a repo-root package imported package-qualified (e.g. `import mypkg.thing`)
-# from an application-facing launcher, or tests that import repo-root modules.
-# Must come after sourcing ~/.bashrc, which clears PYTHONPATH.
-# Assumes the repo is inside a Git work tree (git rev-parse).
-#REPO_ROOT="$(git rev-parse --show-toplevel)"
-#export PYTHONPATH="$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}"
-#unset REPO_ROOT
+# Make the toolkit and its recipes importable from anywhere in the checkout.
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+export PYTHONPATH="$REPO_ROOT${PYTHONPATH:+:$PYTHONPATH}"
+unset REPO_ROOT

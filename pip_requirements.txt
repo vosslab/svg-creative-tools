@@ -1,0 +1,5 @@
+lxml  # SVG XML construction and safe parsing
+Pillow>=10.0  # Preview rendering and fractional-size font measurements
+fonttools  # Character coverage from bundled fonts
+svgpathtools  # Distance and tangent calculations for SVG curves
+matplotlib>=3.11.2  # Scientific plots for SVG illustrations

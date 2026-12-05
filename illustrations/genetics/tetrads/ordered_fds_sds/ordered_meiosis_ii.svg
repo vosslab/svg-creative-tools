@@ -1,0 +1,114 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="750" viewBox="0 0 1200 750" role="img" aria-labelledby="figure-title figure-description">
+  <title id="figure-title">Allele segregation at meiosis I and meiosis II</title>
+  <desc id="figure-description">After meiosis I, homologous centromeres are separated but sister chromatids remain joined. Without a crossover the homologs carry AA and aa. With a crossover each carries A and a. Meiosis II separates sister centromeres, giving AAaa or AaAa ordered products. Mitosis follows.</desc>
+  <metadata id="provenance">Original editable schematic after source slide 59. Source: genetics/LECT09/lect09b-tetrads_1_introduction.odp, source art in ordered_before_meiosis.svg, ordered_meiosis_ii.svg and ordered_mitosis.svg. Unmeasured. A is green, a is purple. Source and stage ledger: SOURCE_STATE.json. Reconstruction 2026-11-09.</metadata>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L8 4 L0 8" fill="none" stroke="#526879" stroke-width="1.6" />
+    </marker>
+    <marker id="back-arrow" markerWidth="8" markerHeight="8" refX="1" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M8 0 L0 4 L8 8" fill="none" stroke="#526879" stroke-width="1.6" />
+    </marker>
+    <linearGradient id="ascus-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" />
+      <stop offset="1" stop-color="#E8F0ED" />
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="750" fill="white" />
+  <g font-family="Atkinson Hyperlegible Next, sans-serif">
+    <path d="M600 22 V726" fill="none" stroke="#D9E2E6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="300" y="40" font-size="28" text-anchor="middle" fill="#213547" font-weight="bold">First-Division Segregation</text>
+    <text x="900" y="40" font-size="28" text-anchor="middle" fill="#213547" font-weight="bold">Second-Division Segregation</text>
+    <text x="300" y="83" font-size="22" text-anchor="middle" fill="#213547" font-weight="normal">Homologous centromeres separate</text>
+    <g id="fds-MI-green" data-alleles="AA">
+      <g data-chromosome-slot="fds-MI-green-chromatid-1" />
+      <text x="182" y="292" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+      <g data-chromosome-slot="fds-MI-green-chromatid-2" />
+      <text x="228" y="292" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+      <g data-centromere-slot="fds-MI-green-marker-1" />
+    </g>
+    <g id="fds-MI-purple" data-alleles="aa">
+      <g data-chromosome-slot="fds-MI-purple-chromatid-1" />
+      <text x="372" y="292" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+      <g data-chromosome-slot="fds-MI-purple-chromatid-2" />
+      <text x="418" y="292" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+      <g data-centromere-slot="fds-MI-purple-marker-1" />
+    </g>
+    <path d="M226 151 L374 151" fill="none" stroke="#526879" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#back-arrow)" marker-end="url(#arrow)" />
+    <text x="300" y="332" font-size="24" text-anchor="middle" fill="#213547" font-weight="bold">A and a separated</text>
+    <path d="M300 351 L300 397" fill="none" stroke="#526879" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+    <text x="321" y="382" font-size="24" text-anchor="start" fill="#213547" font-weight="normal">Meiosis II</text>
+    <text x="300" y="433" font-size="22" text-anchor="middle" fill="#213547" font-weight="normal">Centromeres split and separate</text>
+    <g id="fds-MII-product-1" data-allele="A" data-centromere-ancestry="green">
+      <g data-chromosome-slot="fds-MII-product-1-chromatid-1" />
+      <g data-centromere-slot="fds-MII-product-1-marker-1" />
+      <text x="140" y="639" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+    </g>
+    <g id="fds-MII-product-2" data-allele="A" data-centromere-ancestry="green">
+      <g data-chromosome-slot="fds-MII-product-2-chromatid-1" />
+      <g data-centromere-slot="fds-MII-product-2-marker-1" />
+      <text x="250" y="639" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+    </g>
+    <g id="fds-MII-product-3" data-allele="a" data-centromere-ancestry="purple">
+      <g data-chromosome-slot="fds-MII-product-3-chromatid-1" />
+      <g data-centromere-slot="fds-MII-product-3-marker-1" />
+      <text x="360" y="639" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+    </g>
+    <g id="fds-MII-product-4" data-allele="a" data-centromere-ancestry="purple">
+      <g data-chromosome-slot="fds-MII-product-4-chromatid-1" />
+      <g data-centromere-slot="fds-MII-product-4-marker-1" />
+      <text x="470" y="639" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+    </g>
+    <path d="M157 500 L233 500" fill="none" stroke="#526879" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#back-arrow)" marker-end="url(#arrow)" />
+    <path d="M377 500 L453 500" fill="none" stroke="#526879" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#back-arrow)" marker-end="url(#arrow)" />
+    <path d="M300 684 L300 727" fill="none" stroke="#526879" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+    <text x="321" y="713" font-size="24" text-anchor="start" fill="#213547" font-weight="normal">Mitosis</text>
+    <text x="900" y="83" font-size="22" text-anchor="middle" fill="#213547" font-weight="normal">Homologous centromeres separate</text>
+    <g id="sds-MI-green" data-alleles="Aa">
+      <g data-chromosome-slot="sds-MI-green-chromatid-1" />
+      <text x="782" y="292" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+      <g data-chromosome-slot="sds-MI-green-chromatid-2" />
+      <text x="828" y="292" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+      <g data-centromere-slot="sds-MI-green-marker-1" />
+    </g>
+    <g id="sds-MI-purple" data-alleles="Aa">
+      <g data-chromosome-slot="sds-MI-purple-chromatid-1" />
+      <text x="972" y="292" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+      <g data-chromosome-slot="sds-MI-purple-chromatid-2" />
+      <text x="1018" y="292" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+      <g data-centromere-slot="sds-MI-purple-marker-1" />
+    </g>
+    <path d="M826 151 L974 151" fill="none" stroke="#526879" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#back-arrow)" marker-end="url(#arrow)" />
+    <text x="900" y="332" font-size="24" text-anchor="middle" fill="#213547" font-weight="bold">A and a not yet separated</text>
+    <path d="M900 351 L900 397" fill="none" stroke="#526879" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+    <text x="921" y="382" font-size="24" text-anchor="start" fill="#213547" font-weight="normal">Meiosis II</text>
+    <text x="900" y="433" font-size="22" text-anchor="middle" fill="#213547" font-weight="normal">Centromeres split and separate</text>
+    <g id="sds-MII-product-1" data-allele="A" data-centromere-ancestry="green">
+      <g data-chromosome-slot="sds-MII-product-1-chromatid-1" />
+      <g data-centromere-slot="sds-MII-product-1-marker-1" />
+      <text x="740" y="639" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+    </g>
+    <g id="sds-MII-product-2" data-allele="a" data-centromere-ancestry="green">
+      <g data-chromosome-slot="sds-MII-product-2-chromatid-1" />
+      <g data-centromere-slot="sds-MII-product-2-marker-1" />
+      <text x="850" y="639" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+    </g>
+    <g id="sds-MII-product-3" data-allele="A" data-centromere-ancestry="purple">
+      <g data-chromosome-slot="sds-MII-product-3-chromatid-1" />
+      <g data-centromere-slot="sds-MII-product-3-marker-1" />
+      <text x="960" y="639" font-size="29" text-anchor="middle" fill="#347A40" font-weight="bold">A</text>
+    </g>
+    <g id="sds-MII-product-4" data-allele="a" data-centromere-ancestry="purple">
+      <g data-chromosome-slot="sds-MII-product-4-chromatid-1" />
+      <g data-centromere-slot="sds-MII-product-4-marker-1" />
+      <text x="1070" y="639" font-size="29" text-anchor="middle" fill="#7D438D" font-weight="bold">a</text>
+    </g>
+    <path d="M757 500 L833 500" fill="none" stroke="#526879" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#back-arrow)" marker-end="url(#arrow)" />
+    <path d="M977 500 L1053 500" fill="none" stroke="#526879" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" marker-start="url(#back-arrow)" marker-end="url(#arrow)" />
+    <text x="795" y="674" font-size="21" text-anchor="middle" fill="#213547" font-weight="normal">A and a separated</text>
+    <text x="1015" y="674" font-size="21" text-anchor="middle" fill="#213547" font-weight="normal">A and a separated</text>
+    <path d="M900 684 L900 727" fill="none" stroke="#526879" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)" />
+    <text x="921" y="713" font-size="24" text-anchor="start" fill="#213547" font-weight="normal">Mitosis</text>
+  </g>
+</svg>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:ns1="http://www.w3.org/1999/xlink" width="354" height="368" viewBox="0 0 354 368" role="img" aria-labelledby="autosome-title autosome-description">
+<title id="autosome-title">Autosome-set nomenclature</title>
+<desc id="autosome-description">Four conditions in reading order: Haploid (N), A; Diploid (2N), AA; Triploid (3N), AAA; Tetraploid (4N), AAAA. Each has one, two, three, or four separate copies of a red medium-length chromosome with a low centromere, a purple long chromosome with a high centromere, and a yellow short chromosome with a middle centromere. Totals are 3, 6, 9, and 12 unreplicated chromosomes. This is a schematic comparison of generic autosome sets; proportions are illustrative.</desc>
+<defs>
+<g id="chromosome-red" /><g id="chromosome-purple" /><g id="chromosome-yellow" /></defs>
+<rect width="354" height="368" fill="#FFFFFF" />
+<g id="comparison-dividers" stroke="#DEE5E9" stroke-width="0.8"><path d="M 177 16 V 352 M 12 184 H 342" fill="none" /></g>
+<g id="haploid" transform="translate(0 0)">
+<text id="haploid-label" x="88" y="26" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="14.3" font-weight="600" fill="#213547">Haploid (N)</text>
+<g id="haploid-chromosomes">
+<use id="haploid-red-1" ns1:href="#chromosome-red" transform="translate(38 45)" />
+<use id="haploid-purple-1" ns1:href="#chromosome-purple" transform="translate(88 45)" />
+<use id="haploid-yellow-1" ns1:href="#chromosome-yellow" transform="translate(138 45)" />
+</g>
+<text id="haploid-sets" x="88" y="165" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="23" fill="#213547">A</text>
+</g>
+<g id="diploid" transform="translate(178 0)">
+<text id="diploid-label" x="88" y="26" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="14.3" font-weight="600" fill="#213547">Diploid (2N)</text>
+<g id="diploid-chromosomes">
+<use id="diploid-red-1" ns1:href="#chromosome-red" transform="translate(32.25 45)" />
+<use id="diploid-red-2" ns1:href="#chromosome-red" transform="translate(43.75 45)" />
+<use id="diploid-purple-1" ns1:href="#chromosome-purple" transform="translate(82.25 45)" />
+<use id="diploid-purple-2" ns1:href="#chromosome-purple" transform="translate(93.75 45)" />
+<use id="diploid-yellow-1" ns1:href="#chromosome-yellow" transform="translate(132.25 45)" />
+<use id="diploid-yellow-2" ns1:href="#chromosome-yellow" transform="translate(143.75 45)" />
+</g>
+<text id="diploid-sets" x="88" y="165" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="23" fill="#213547">AA</text>
+</g>
+<g id="triploid" transform="translate(0 184)">
+<text id="triploid-label" x="88" y="26" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="14.3" font-weight="600" fill="#213547">Triploid (3N)</text>
+<g id="triploid-chromosomes">
+<use id="triploid-red-1" ns1:href="#chromosome-red" transform="translate(26.5 45)" />
+<use id="triploid-red-2" ns1:href="#chromosome-red" transform="translate(38 45)" />
+<use id="triploid-red-3" ns1:href="#chromosome-red" transform="translate(49.5 45)" />
+<use id="triploid-purple-1" ns1:href="#chromosome-purple" transform="translate(76.5 45)" />
+<use id="triploid-purple-2" ns1:href="#chromosome-purple" transform="translate(88 45)" />
+<use id="triploid-purple-3" ns1:href="#chromosome-purple" transform="translate(99.5 45)" />
+<use id="triploid-yellow-1" ns1:href="#chromosome-yellow" transform="translate(126.5 45)" />
+<use id="triploid-yellow-2" ns1:href="#chromosome-yellow" transform="translate(138 45)" />
+<use id="triploid-yellow-3" ns1:href="#chromosome-yellow" transform="translate(149.5 45)" />
+</g>
+<text id="triploid-sets" x="88" y="165" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="23" fill="#213547">AAA</text>
+</g>
+<g id="tetraploid" transform="translate(178 184)">
+<text id="tetraploid-label" x="88" y="26" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="14.3" font-weight="600" fill="#213547">Tetraploid (4N)</text>
+<g id="tetraploid-chromosomes">
+<use id="tetraploid-red-1" ns1:href="#chromosome-red" transform="translate(20.75 45)" />
+<use id="tetraploid-red-2" ns1:href="#chromosome-red" transform="translate(32.25 45)" />
+<use id="tetraploid-red-3" ns1:href="#chromosome-red" transform="translate(43.75 45)" />
+<use id="tetraploid-red-4" ns1:href="#chromosome-red" transform="translate(55.25 45)" />
+<use id="tetraploid-purple-1" ns1:href="#chromosome-purple" transform="translate(70.75 45)" />
+<use id="tetraploid-purple-2" ns1:href="#chromosome-purple" transform="translate(82.25 45)" />
+<use id="tetraploid-purple-3" ns1:href="#chromosome-purple" transform="translate(93.75 45)" />
+<use id="tetraploid-purple-4" ns1:href="#chromosome-purple" transform="translate(105.25 45)" />
+<use id="tetraploid-yellow-1" ns1:href="#chromosome-yellow" transform="translate(120.75 45)" />
+<use id="tetraploid-yellow-2" ns1:href="#chromosome-yellow" transform="translate(132.25 45)" />
+<use id="tetraploid-yellow-3" ns1:href="#chromosome-yellow" transform="translate(143.75 45)" />
+<use id="tetraploid-yellow-4" ns1:href="#chromosome-yellow" transform="translate(155.25 45)" />
+</g>
+<text id="tetraploid-sets" x="88" y="165" text-anchor="middle" font-family="Atkinson Hyperlegible Next, sans-serif" font-size="23" fill="#213547">AAAA</text>
+</g>
+</svg>
