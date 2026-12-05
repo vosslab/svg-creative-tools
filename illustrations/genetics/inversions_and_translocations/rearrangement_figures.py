@@ -18,6 +18,7 @@ import svg_tools.text
 
 
 INK = '#263B43'
+CHROMATID_WIDTH = 52
 
 
 #============================================
@@ -27,18 +28,21 @@ def label(x: int, y: int, text: str, size: int, *, bold: bool = False) -> str:
 
 
 #============================================
-def interval_direction(name: str, start: tuple[float, float], end: tuple[float, float]) -> str:
-	"""Paint a directional sheen between the evenly spaced loci of the interval."""
+def paint_interval_tread(chromatid: lxml.etree._Element, start: tuple[float, float],
+	end: tuple[float, float], color: str) -> None:
+	"""Lay the directional texture under the shared sheen and locus bands."""
 	dx, dy = end[0] - start[0], end[1] - start[1]
-	length = math.hypot(dx, dy)
 	angle = math.degrees(math.atan2(dy, dx))
-	chevrons = []
-	for fraction in (.07, .33, .67, .93):
-		x = fraction * length
-		chevrons.append(f'M {x-7:g} -10 l 12 10 -12 10')
-	return (f'<g id="{name}" transform="translate({start[0]:g} {start[1]:g}) rotate({angle:g})">'
-		f'<path d="{" ".join(chevrons)}" fill="none" stroke="{INK}" opacity=".56" '
-		'stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>')
+	paint = chromatid.find('./g[@data-layer="body"]')
+	sheen = paint.find('./g[@data-layer="sheen"]')
+	tread = lxml.etree.Element('g', {'data-layer': 'directional-texture',
+		'transform': f'translate({start[0]:.9g} {start[1]:.9g}) rotate({angle:g}) '
+			f'translate(0 {-CHROMATID_WIDTH/2:g})'})
+	# Replace the BPQ striations here while leaving the flanks and shared sheen intact.
+	for fill in (color, 'url(#inversion-tread)'):
+		lxml.etree.SubElement(tread, 'rect', {'width': f'{math.hypot(dx, dy):.9g}',
+			'height': str(CHROMATID_WIDTH), 'fill': fill})
+	paint.insert(paint.index(sheen), tread)
 
 
 #============================================
@@ -51,7 +55,7 @@ def write_inversion_testcross(path: pathlib.Path, *, exercise: bool) -> None:
 	start_x, stop_x = (left_x + length * fraction for fraction in (start, stop))
 	standard_y, turn_y, inverted_y = 92, 273, 466
 	# Pale fills from the shared palette identify loci across both homologs.
-	loci = {'m': (.09, '#D1E3BF'), 'n': (.31, '#BFE3DC'), 'q': (.50, '#E3CCBF'),
+	loci = {'m': (.08, '#D1E3BF'), 'n': (.31, '#BFE3DC'), 'q': (.50, '#E3CCBF'),
 		'r': (.69, '#E3BFD7'), 's': (.91, '#FFFFCC')}
 	standard = topology.chromosome('standard', length=length, centromere=.16,
 		genes={locus: position for locus, (position, _) in loci.items()},
@@ -69,35 +73,42 @@ def write_inversion_testcross(path: pathlib.Path, *, exercise: bool) -> None:
 	turn_start, turn_end = (center_x + dx, turn_y - dy), (center_x - dx, turn_y + dy)
 	body = ('<defs><marker id="turn-arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" '
 		'orient="auto" markerUnits="userSpaceOnUse">'
-		f'<path d="M 0 0 L 9 4.5 L 0 9 Z" fill="{INK}"/></marker></defs>')
+		f'<path d="M 0 0 L 9 4.5 L 0 9 Z" fill="{INK}"/></marker>'
+		f'<pattern id="inversion-tread" width="27" height="{CHROMATID_WIDTH}" patternUnits="userSpaceOnUse">'
+		'<path d="M 1 0 H 6 L 22 26 6 52 H 1 L 17 26 Z" fill="#000000" fill-opacity=".14"/>'
+		'<path d="M 6 0 H 9 L 25 26 9 52 H 6 L 22 26 Z" fill="#FFFFFF" fill-opacity=".15"/>'
+		'</pattern></defs>')
 	body += (f'<path d="M {start_x:g} 116 V 442 M {stop_x:g} 116 V 442" '
 		'fill="none" stroke="#A8BDC8" stroke-width="2" stroke-dasharray="5 6"/>')
-	base, reversed_fill = '#C0D5E2', '#BFC8E3'
-	for name, model, first, last, interval_fill in (
-		('standard', standard, (left_x, standard_y), (right_x, standard_y), base),
-		('turn-left', left, (left_x, turn_y), (start_x, turn_y), base),
-		('turn-interval', middle, turn_start, turn_end, reversed_fill),
-		('turn-right', right, (stop_x, turn_y), (right_x, turn_y), base),
-		('inverted', inverted, (left_x, inverted_y), (right_x, inverted_y), reversed_fill),
+	base, reversed_fill = '#076DAD', '#3056BC'
+	for name, model, first, last, interval_fill, tread in (
+		('standard', standard, (left_x, standard_y), (right_x, standard_y), base,
+			((start_x, standard_y), (stop_x, standard_y))),
+		('turn-left', left, (left_x, turn_y), (start_x, turn_y), base, None),
+		('turn-interval', middle, turn_start, turn_end, reversed_fill, (turn_start, turn_end)),
+		('turn-right', right, (stop_x, turn_y), (right_x, turn_y), base, None),
+		('inverted', inverted, (left_x, inverted_y), (right_x, inverted_y), reversed_fill,
+			((stop_x, inverted_y), (start_x, inverted_y))),
 	):
 		source_id = model.spans[0].source.id
 		region_palette = {(source_id, 'left'): base, (source_id, 'interval'): interval_fill,
 			(source_id, 'right'): base}
 		gene_palette = {(source_id, locus): color for locus, (_, color) in loci.items()}
-		body += svg_tools.chromosomes.render_path(
-			name, model, f'M {first[0]:g} {first[1]:g} L {last[0]:g} {last[1]:g}', width=52,
-			palette=region_palette, gene_palette=gene_palette, texture=False,
-		).fragment
-	body += interval_direction('standard-direction', (start_x, standard_y), (stop_x, standard_y))
-	body += interval_direction('turn-direction', turn_start, turn_end)
-	body += interval_direction('inverted-direction', (stop_x, inverted_y), (start_x, inverted_y))
+		part = svg_tools.chromosomes.render_path(
+			name, model, f'M {first[0]:.9g} {first[1]:.9g} L {last[0]:.9g} {last[1]:.9g}',
+			width=CHROMATID_WIDTH, palette=region_palette, gene_palette=gene_palette,
+		)
+		chromatid = svg_tools._xml.parse(part.fragment)
+		if tread is not None:
+			paint_interval_tread(chromatid, *tread, interval_fill)
+		body += lxml.etree.tostring(chromatid, encoding='unicode')
 	body += (f'<path d="M 419 224 C 433 187 495 185 530 209" fill="none" stroke="{INK}" '
 		'stroke-width="2.5" stroke-linecap="round" marker-end="url(#turn-arrow)"/>')
 	for y, stage in ((39, 'Standard homolog'), (166, '180-degree turn'), (411, 'Inverted homolog')):
 		body += label(center_x, y, stage, 30, bold=True)
 	title = 'Inversion testcross' if exercise else 'Marker order in an inversion heterozygote'
 	description = ('The standard homolog shows m, n, q, r, s. In the middle row, the other homolog has an interval '
-		'turning end for end. The interval is tinted and its chevrons point left in the inverted homolog, '
+		'turning end for end. The interval is tinted and its surface ridges point left in the inverted homolog, '
 		'which reads M, R, Q, N, S. Matching loci keep the same colors. The centromere stays outside the interval.')
 	svg_tools.drawing.write_svg(path, 940, 517, title, description, body)
 

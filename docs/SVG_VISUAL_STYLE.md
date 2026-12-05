@@ -2,7 +2,8 @@
 
 Use clear silhouettes, recognizable anatomy, restrained depth, and readable live labels
 for locally authored scientific illustrations. Judge the figure at its intended display
-size. See [SVG_TOOLKIT.md](SVG_TOOLKIT.md) for the API and composition contract.
+size. Make repeatable changes in the authored inputs or Python recipe and regenerate the
+SVG. See [SVG_TOOLKIT.md](SVG_TOOLKIT.md) for the API and composition contract.
 
 ![Six organelles shown separately and assembled into an animal cell](../gallery/organelles.webp)
 
@@ -71,15 +72,16 @@ text horizontal when possible, with a consistent visual hierarchy across related
 Preserve labels, values, scientific notation, ordering, and relationship meanings.
 
 Keep the SVG focused on the artwork. Place object labels, axes, and callouts next to the
-features they explain. Export each stage in a sequence as its own SVG, using a consistent
-scale when readers need to compare sizes. Keep a shared legend as a separate asset when
-it needs to travel with the artwork. Put stage order, arrangement, titles, captions, and
-exercise instructions in the Djot slide or Markdown page. Keep the SVG's non-rendering
-`title` and `desc` for accessibility.
+features they explain. For features that are hard to locate, use measured label bubbles and
+short arrows built with the [annotation helpers](SVG_TOOLKIT.md#api-reference-by-subject).
+Export each stage in a sequence as its own SVG, using a consistent scale when readers need
+to compare sizes. Keep a shared legend as a separate asset when it needs to travel with the
+artwork. Put stage order, arrangement, titles, captions, and exercise instructions in the
+Djot slide or Markdown page. Keep the SVG's non-rendering `title` and `desc` for accessibility.
 
 For a sequence in GitHub Flavored Markdown, use a table with a header row and put each
 WebP, stage name, and caption in the same cell. Two columns keep compact stages together.
-Link the preview to its full-size WebP and provide a separate editable SVG link. Give
+Link the preview to its full-size WebP and provide a separate link to the SVG artwork. Give
 wide or dense figures their own row. Inspect the result at both desktop and phone widths.
 [Genetics artwork examples](../illustrations/genetics/LOCAL_ARTWORK.md)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate editable figures for chromosome replication, meiosis, and recombination."""
+"""Generate SVG figures for chromosome replication, meiosis, and recombination."""
 
 import argparse
 import pathlib

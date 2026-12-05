@@ -1,6 +1,6 @@
 # Genetics artwork
 
-These editable SVGs show how chromosomes replicate, pair, exchange segments, and separate.
+These SVGs show how chromosomes replicate, pair, exchange segments, and separate.
 Chromosome lengths and cell shapes are schematic.
 
 [Mitosis](#mitosis) | [Meiosis](#meiosis) | [Prophase I](#the-five-stages-of-prophase-i) |
@@ -17,8 +17,8 @@ Follow one replicated homolog pair through a single cell division.
 
 | Stage | Next stage |
 | --- | --- |
-| [![Two condensed chromosomes inside a nuclear envelope](../../docs/screenshots/genetics_mitosis_prophase.webp)](../../docs/screenshots/genetics_mitosis_prophase.webp)<br>**Prophase**<br>Replicated chromosomes condense inside the nucleus.<br>[Editable SVG](artwork/mitosis/prophase.drawn.svg) | [![Centromeres align on the metaphase plate between the spindle poles](../../docs/screenshots/genetics_mitosis_metaphase.webp)](../../docs/screenshots/genetics_mitosis_metaphase.webp)<br>**Metaphase**<br>Centromeres align at the metaphase plate.<br>[Editable SVG](artwork/mitosis/metaphase.drawn.svg) |
-| [![Teal and orange chromatids moving toward both poles](../../docs/screenshots/genetics_mitosis_anaphase.webp)](../../docs/screenshots/genetics_mitosis_anaphase.webp)<br>**Anaphase**<br>Sisters separate and move to opposite poles.<br>[Editable SVG](artwork/mitosis/anaphase.drawn.svg) | [![Two cells with matching chromosome sets in their nuclei](../../docs/screenshots/genetics_mitosis_telophase.webp)](../../docs/screenshots/genetics_mitosis_telophase.webp)<br>**Telophase and cytokinesis**<br>Nuclei reform as the cell divides.<br>[Editable SVG](artwork/mitosis/telophase.drawn.svg) |
+| [![Two condensed chromosomes inside a nuclear envelope](../../docs/screenshots/genetics_mitosis_prophase.webp)](../../docs/screenshots/genetics_mitosis_prophase.webp)<br>**Prophase**<br>Replicated chromosomes condense inside the nucleus.<br>[SVG](artwork/mitosis/prophase.drawn.svg) | [![Centromeres align on the metaphase plate between the spindle poles](../../docs/screenshots/genetics_mitosis_metaphase.webp)](../../docs/screenshots/genetics_mitosis_metaphase.webp)<br>**Metaphase**<br>Centromeres align at the metaphase plate.<br>[SVG](artwork/mitosis/metaphase.drawn.svg) |
+| [![Teal and orange chromatids moving toward both poles](../../docs/screenshots/genetics_mitosis_anaphase.webp)](../../docs/screenshots/genetics_mitosis_anaphase.webp)<br>**Anaphase**<br>Sisters separate and move to opposite poles.<br>[SVG](artwork/mitosis/anaphase.drawn.svg) | [![Two cells with matching chromosome sets in their nuclei](../../docs/screenshots/genetics_mitosis_telophase.webp)](../../docs/screenshots/genetics_mitosis_telophase.webp)<br>**Telophase and cytokinesis**<br>Nuclei reform as the cell divides.<br>[SVG](artwork/mitosis/telophase.drawn.svg) |
 
 [Python recipe](cell_division/make_chromosome_mitosis_panel.py)
 
@@ -28,7 +28,7 @@ Follow one replicated homolog pair through a single cell division.
 
 Homologs separate in meiosis I. Sister chromatids separate in meiosis II.
 
-[Editable overview SVG](artwork/meiosis_overview.drawn.svg) | [Python recipe](cell_division/mixed/overview/overview_recipe.py)
+[Overview SVG](artwork/meiosis_overview.drawn.svg) | [Python recipe](cell_division/mixed/overview/overview_recipe.py)
 
 ### Meiosis stage by stage
 
@@ -37,9 +37,9 @@ shows synapsis and crossing over in more detail.
 
 | Stage | Next stage |
 | --- | --- |
-| [![One replicated teal homolog alongside one replicated orange homolog](../../docs/screenshots/genetics_meiosis_prophase_i.webp)](../../docs/screenshots/genetics_meiosis_prophase_i.webp)<br>**Prophase I**<br>The replicated homologs pair.<br>[Editable SVG](artwork/meiosis/prophase_i.drawn.svg) | [![Two homologs face opposite spindle poles](../../docs/screenshots/genetics_meiosis_metaphase_i.webp)](../../docs/screenshots/genetics_meiosis_metaphase_i.webp)<br>**Metaphase I**<br>Homologs face opposite poles, with sisters joined.<br>[Editable SVG](artwork/meiosis/metaphase_i.drawn.svg) |
-| [![Two cells with one replicated chromosome each](../../docs/screenshots/genetics_meiosis_after_meiosis_i.webp)](../../docs/screenshots/genetics_meiosis_after_meiosis_i.webp)<br>**After meiosis I**<br>Each haploid cell retains a sister pair.<br>[Editable SVG](artwork/meiosis/after_meiosis_i.drawn.svg) | [![A sister pair aligns at a plate in each cell](../../docs/screenshots/genetics_meiosis_metaphase_ii.webp)](../../docs/screenshots/genetics_meiosis_metaphase_ii.webp)<br>**Metaphase II**<br>The same sister pairs align again.<br>[Editable SVG](artwork/meiosis/metaphase_ii.drawn.svg) |
-| [![Sister chromatids separating in both cells](../../docs/screenshots/genetics_meiosis_anaphase_ii.webp)](../../docs/screenshots/genetics_meiosis_anaphase_ii.webp)<br>**Anaphase II**<br>Sisters separate in each cell.<br>[Editable SVG](artwork/meiosis/anaphase_ii.drawn.svg) | [![Four cells that each contain a single chromosome](../../docs/screenshots/genetics_meiosis_products.webp)](../../docs/screenshots/genetics_meiosis_products.webp)<br>**Four haploid products**<br>Each cell receives one chromatid.<br>[Editable SVG](artwork/meiosis/products.drawn.svg) |
+| [![One replicated teal homolog alongside one replicated orange homolog](../../docs/screenshots/genetics_meiosis_prophase_i.webp)](../../docs/screenshots/genetics_meiosis_prophase_i.webp)<br>**Prophase I**<br>Each homolog consists of two sister chromatids.<br>[SVG](artwork/meiosis/prophase_i.drawn.svg) | [![Two homologs face opposite spindle poles](../../docs/screenshots/genetics_meiosis_metaphase_i.webp)](../../docs/screenshots/genetics_meiosis_metaphase_i.webp)<br>**Metaphase I**<br>Homologs face opposite poles, with sisters joined.<br>[SVG](artwork/meiosis/metaphase_i.drawn.svg) |
+| [![Two cells with one replicated chromosome each](../../docs/screenshots/genetics_meiosis_after_meiosis_i.webp)](../../docs/screenshots/genetics_meiosis_after_meiosis_i.webp)<br>**After meiosis I**<br>Each haploid cell retains a sister pair.<br>[SVG](artwork/meiosis/after_meiosis_i.drawn.svg) | [![A sister pair aligns at a plate in each cell](../../docs/screenshots/genetics_meiosis_metaphase_ii.webp)](../../docs/screenshots/genetics_meiosis_metaphase_ii.webp)<br>**Metaphase II**<br>The same sister pairs align again.<br>[SVG](artwork/meiosis/metaphase_ii.drawn.svg) |
+| [![Sister chromatids separating in both cells](../../docs/screenshots/genetics_meiosis_anaphase_ii.webp)](../../docs/screenshots/genetics_meiosis_anaphase_ii.webp)<br>**Anaphase II**<br>Sisters separate in each cell.<br>[SVG](artwork/meiosis/anaphase_ii.drawn.svg) | [![Four cells that each contain a single chromosome](../../docs/screenshots/genetics_meiosis_products.webp)](../../docs/screenshots/genetics_meiosis_products.webp)<br>**Four haploid products**<br>Each cell receives one chromatid.<br>[SVG](artwork/meiosis/products.drawn.svg) |
 
 [Python recipe](cell_division/make_chromosome_meiosis_panel.py)
 
@@ -49,9 +49,9 @@ Each homolog already has two sister chromatids at the start of prophase I.
 
 | Stage | Next stage |
 | --- | --- |
-| [![Two separate replicated homologs beginning to condense](../../docs/screenshots/genetics_prophase_i_leptotene.webp)](../../docs/screenshots/genetics_prophase_i_leptotene.webp)<br>**Leptotene**<br>Replicated homologs start to condense.<br>[Editable SVG](artwork/prophase_i/leptotene.drawn.svg) | [![Corresponding regions of the homologs begin to pair](../../docs/screenshots/genetics_prophase_i_zygotene.webp)](../../docs/screenshots/genetics_prophase_i_zygotene.webp)<br>**Zygotene**<br>Synapsis begins.<br>[Editable SVG](artwork/prophase_i/zygotene.drawn.svg) |
-| [![Labeled synaptonemal complex and exchange between nonsister chromatids](../../docs/screenshots/genetics_prophase_i_pachytene.webp)](../../docs/screenshots/genetics_prophase_i_pachytene.webp)<br>**Pachytene**<br>Synapsis is complete. Nonsister chromatids exchange segments.<br>[Editable SVG](artwork/prophase_i/pachytene.drawn.svg) | [![Separating homologs remain connected at a labeled chiasma](../../docs/screenshots/genetics_prophase_i_diplotene.webp)](../../docs/screenshots/genetics_prophase_i_diplotene.webp)<br>**Diplotene**<br>Chiasmata still connect the separating homologs.<br>[Editable SVG](artwork/prophase_i/diplotene.drawn.svg) |
-| [![A compact bivalent with a visible chiasma](../../docs/screenshots/genetics_prophase_i_diakinesis.webp)](../../docs/screenshots/genetics_prophase_i_diakinesis.webp)<br>**Diakinesis**<br>The bivalent condenses further.<br>[Editable SVG](artwork/prophase_i/diakinesis.drawn.svg) | [![Key for homolog colors, sister chromatids, and centromeres](../../docs/screenshots/genetics_prophase_i_legend.webp)](../../docs/screenshots/genetics_prophase_i_legend.webp)<br>**Shared legend**<br>[Editable SVG](artwork/prophase_i/legend.drawn.svg) |
+| [![Two separate replicated homologs beginning to condense](../../docs/screenshots/genetics_prophase_i_leptotene.webp)](../../docs/screenshots/genetics_prophase_i_leptotene.webp)<br>**Leptotene**<br>Replicated homologs start to condense.<br>[SVG](artwork/prophase_i/leptotene.drawn.svg) | [![Corresponding regions of the homologs begin to pair](../../docs/screenshots/genetics_prophase_i_zygotene.webp)](../../docs/screenshots/genetics_prophase_i_zygotene.webp)<br>**Zygotene**<br>Synapsis begins.<br>[SVG](artwork/prophase_i/zygotene.drawn.svg) |
+| [![Labeled synaptonemal complex and exchange between nonsister chromatids](../../docs/screenshots/genetics_prophase_i_pachytene.webp)](../../docs/screenshots/genetics_prophase_i_pachytene.webp)<br>**Pachytene**<br>Synapsis is complete. Nonsister chromatids exchange segments.<br>[SVG](artwork/prophase_i/pachytene.drawn.svg) | [![Separating homologs remain connected at a labeled chiasma](../../docs/screenshots/genetics_prophase_i_diplotene.webp)](../../docs/screenshots/genetics_prophase_i_diplotene.webp)<br>**Diplotene**<br>Chiasmata still connect the separating homologs.<br>[SVG](artwork/prophase_i/diplotene.drawn.svg) |
+| [![A compact bivalent with a visible chiasma](../../docs/screenshots/genetics_prophase_i_diakinesis.webp)](../../docs/screenshots/genetics_prophase_i_diakinesis.webp)<br>**Diakinesis**<br>The bivalent condenses further.<br>[SVG](artwork/prophase_i/diakinesis.drawn.svg) | [![Key for homolog colors, sister chromatids, and centromeres](../../docs/screenshots/genetics_prophase_i_legend.webp)](../../docs/screenshots/genetics_prophase_i_legend.webp)<br>**Shared legend**<br>[SVG](artwork/prophase_i/legend.drawn.svg) |
 
 [Python recipe](cell_division/make_chromosome_prophase_i.py)
 
@@ -67,7 +67,7 @@ leptotene and zygotene in `c11.drawn.svg` and diplotene and diakinesis in `c12.d
 Replication produces two sister chromatids joined at the centromere region. They count as
 one chromosome until they separate.
 
-[Editable SVG](artwork/replication_and_separation.drawn.svg) | [Python recipe](cell_division/mixed/original_diagrams.py)
+[SVG](artwork/replication_and_separation.drawn.svg) | [Python recipe](cell_division/mixed/original_diagrams.py)
 
 ### Crossover and chiasma
 
@@ -76,7 +76,7 @@ one chromosome until they separate.
 Two nonsister chromatids exchange distal segments. The chiasma marks the connection that
 remains as the homologs begin to separate.
 
-[Editable SVG](artwork/crossovers.drawn.svg) | [Python recipe](cell_division/mixed/crossovers/crossovers_recipe.py)
+[SVG](artwork/crossovers.drawn.svg) | [Python recipe](cell_division/mixed/crossovers/crossovers_recipe.py)
 
 ### Recombinant products
 
@@ -85,7 +85,7 @@ remains as the homologs begin to separate.
 The two chromatids that exchanged segments now have tips from the other homolog. The other
 two retain their parental segment patterns.
 
-[Editable SVG](artwork/recombination.drawn.svg) | [Python recipe](cell_division/mixed/recombination/recombination_recipes.py)
+[SVG](artwork/recombination.drawn.svg) | [Python recipe](cell_division/mixed/recombination/recombination_recipes.py)
 
 ## Inversions
 
@@ -98,15 +98,16 @@ regions pair. A single crossover inside a paracentric inversion can produce a di
 chromatid and an acentric fragment. With a pericentric inversion, each recombinant has
 one centromere, a duplication, and a deletion.
 
-[Editable SVG](artwork/inversion_loops.drawn.svg) | [Python recipe](inversions/inversion_loops.py)
+[SVG](artwork/inversion_loops.drawn.svg) | [Python recipe](inversions/inversion_loops.py)
 
 ### Trace a crossover
 
-![The interval between two breakpoints turns end for end, reversing the chevrons and marker order](../../docs/screenshots/genetics_original_inversion_exercise.webp)
+![The interval between two breakpoints turns end for end, reversing the surface ridges and marker order](../../docs/screenshots/genetics_original_inversion_exercise.webp)
 
-The dashed guides mark the breakpoints. The middle interval turns end for end and takes
-on a blue-violet tint. The centromere and flanks stay in place. Each locus keeps its
-color, and letter case distinguishes the alleles on the two homologs.
+The dashed guides mark the breakpoints. The ridges in the chromosome surface reverse
+direction as the interval turns end for end and takes on a blue-violet tint. The
+centromere and flanks stay in place. Each locus keeps its color, and letter case
+distinguishes the alleles on the two homologs.
 
 Cross the heterozygote shown above to a tester homozygous for `m n q r s`. The table reports
 alleles in a fixed marker-name order, `M N Q R S`, for gametes from the heterozygote.
@@ -119,7 +120,7 @@ alleles in a fixed marker-name order, `M N Q R S`, for gametes from the heterozy
 Which exchanges explain the rare gamete? Write its marker order along the chromosome.
 Does the chromosome still carry the inversion?
 
-[Editable SVG](artwork/inversion_exercise.drawn.svg) | [Python recipe](inversions_and_translocations/rearrangement_figures.py)
+[SVG](artwork/inversion_exercise.drawn.svg) | [Python recipe](inversions_and_translocations/rearrangement_figures.py)
 
 ## Concept references
 
@@ -127,7 +128,7 @@ Hartl and Cochrane, *Genetics: Analysis of Genes and Genomes*, 9th ed.,
 provides the teaching context for division and crossing over (Chapter 4,
 Figures 4.3, 4.4, and 4.7 through 4.9) and inversion pairing and outcomes
 (Chapter 6, Figures 6.24 through 6.27). The exercise uses a schematic locus order.
-The editable figures use newly authored vector geometry and live text.
+The figures use newly authored vector geometry and live text.
 
 The earlier artwork layers and review templates are preserved locally under
 `LOCAL_ONLY/genetics/legacy_artwork/`.

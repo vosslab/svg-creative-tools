@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate independent editable SVG stages of mitosis."""
+"""Generate standalone SVG drawings of mitosis stages."""
 
 import argparse
 import pathlib

@@ -7,7 +7,7 @@ where the SVG will be used, and any labels or source material it should preserve
 
 > Use this repository to draw an unreplicated chromosome next to a replicated chromosome
 > for an introductory genetics slide. Label the centromere and the sister chromatids.
-> Save an editable SVG and show me a rendered preview.
+> Save the SVG artwork and show me a rendered preview.
 
 ## Run a recipe yourself
 
@@ -58,9 +58,9 @@ Check the recipe to see which files it reads and where it writes.
 
 ## Build the gallery
 
-Browse the [themed gallery](../gallery/README.md) for previews, editable SVGs, and recipe links.
-The gallery builder's `EXAMPLES` list defines which demos it runs. The builder writes an editable
-SVG and a white-background WebP preview for each demo, plus the original contact sheet.
+Browse the [themed gallery](../gallery/README.md) for previews, SVG artwork, and recipe links.
+The gallery builder's `EXAMPLES` list defines which demos it runs. The builder writes an SVG
+and a white-background WebP preview for each demo, plus the original contact sheet.
 [build_gallery.py](../svg_tools/examples/build_gallery.py)
 
 Build into a scratch directory before refreshing the checked-in gallery.
@@ -99,6 +99,6 @@ source source_me.sh && python3 -m svg_tools.normalize_svg --write _temp/seed_cro
 
 The normalizer removes a plain canvas-sized background and fits the viewport around
 the painted content. The default padding is 10 SVG units when available. Use
-`--padding` to set it explicitly. Text, shapes and internal fills stay editable.
+`--padding` to set it explicitly. It retains text, shapes, and internal fills.
 In a recipe using `drawing.write_svg()`, set `crop=True` to normalize before saving to a
 `.drawn.svg` output path.

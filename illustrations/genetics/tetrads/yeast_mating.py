@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draw the two yeast mating stages as editable SVGs."""
+"""Draw the two yeast mating stages as standalone SVGs."""
 
 import argparse
 import pathlib

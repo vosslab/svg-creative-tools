@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the toolkit's editable SVG gallery and white-background previews."""
+"""Build the toolkit's SVG artwork gallery and white-background previews."""
 
 import argparse
 import importlib

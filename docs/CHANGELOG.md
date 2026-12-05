@@ -53,6 +53,12 @@
   Put the short meiosis overview ahead of its detailed stage sequence.
 - Show the inversion interval turning through 180 degrees in the testcross figure. Use
   reversed chevrons, a tinted interval, and consistent colors for each marker locus.
+- Describe SVGs as reusable scientific artwork and document recipe-based changes as the
+  default. Explain that LibreOffice editability belongs to the Djot slide workflow.
+- Give the inversion exercise saturated chromosome bodies with the shared sheen and a
+  directional tread pattern. Space the locus bands so they render at equal widths.
+- Add measured label bubbles and feature arrows to the standalone mitosis and meiosis
+  stages. Refresh their WebP previews in the genetics gallery.
 
 ![Gene features preview from the themed README gallery](../gallery/gene_features.webp)
 

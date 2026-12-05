@@ -20,8 +20,8 @@ SVG conceptual rule: SVG art is the content whereas titles and captions are outs
 with our local artwork. SVG is supposed to be the art, and some of the art needs labels, but the SVG should not
 contain a replacement for textboxes on the top and bottom.
 
-For example, the Djot slide creation pipeline is designed to handle titles and captions in a more robust and
-editable way.
+The Djot pipeline handles titles and captions as editable slide elements in LibreOffice.
+For SVG artwork, prioritize scientific clarity and generation from the recipe and its inputs.
 
 For the GFM markdown pages in the repo, for a 2x2 grid of SVG images that tell a story, use a table of webp
 images and captions and a GFM table header.

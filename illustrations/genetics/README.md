@@ -37,8 +37,8 @@ source source_me.sh && python3 -m illustrations.genetics.karyotypes.karyotype_fi
   --output-dir _temp/karyotypes
 ```
 
-Browse the [original cell division and chromosome artwork](LOCAL_ARTWORK.md) for editable
-mitosis, meiosis, replication, and recombination figures, including the
+Browse the [original cell division and chromosome artwork](LOCAL_ARTWORK.md) for
+mitosis, meiosis, replication, and recombination SVGs, including the
 [five substages of prophase I](LOCAL_ARTWORK.md#the-five-stages-of-prophase-i). See also
 [chromosome transfer](chromosome_transfer/) and [fertilization](fertilization/).
 

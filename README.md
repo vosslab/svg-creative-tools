@@ -1,12 +1,12 @@
 # SVG Creative Tools
 
-Python tools for drawing editable scientific SVGs from authored data and geometry.
+Python tools for drawing scientific SVGs from authored data and geometry.
 The toolkit composes chromosomes, cells, molecular schematics, diagrams, and plots from parts
 with painted bounds and named attachment points.
 
 ## SVG examples
 
-Browse the [full gallery](gallery/README.md) for editable SVGs and Python recipes, or
+Browse the [full gallery](gallery/README.md) for SVG artwork and Python recipes, or
 skip to [Draw a figure](#draw-a-figure).
 
 ### Chromosomes and inheritance

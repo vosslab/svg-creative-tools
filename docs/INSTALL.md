@@ -18,7 +18,7 @@ The Font Awesome Free solid icons are bundled and available offline.
 `rsvg-convert` from librsvg renders gallery previews and measures drawings for viewport
 normalization. The other drawing helpers can write SVG files directly.
 
-The text helpers measure using the bundled font files. SVGs preserve editable text and
+The text helpers measure using the bundled font files. SVGs preserve live text and
 name the font families. Install all four faces of Atkinson Hyperlegible Next and Mono
 on the system where you render the illustrations. On macOS:
 
@@ -42,4 +42,4 @@ The example writes `_temp/placement.svg`. See [USAGE.md](USAGE.md) for gallery c
 
 ![Two matching teal chromosomes with pale centromeres, one upright and one tilted](../gallery/placement.webp)
 
-The install check generates this editable SVG and renders it with `rsvg-convert` for review.
+The install check generates this SVG artwork and renders it with `rsvg-convert` for review.

@@ -8,10 +8,10 @@ source source_me.sh && python3 -m illustrations.genetics.cell_division.make_chro
 
 ![Meiosis sequence showing homologous chromosomes separating before sister chromatids](../../../../docs/screenshots/genetics_mixed_meiosis.webp)
 
-The recipes build editable schematics for replication, sister separation, the two meiotic
+The recipes build SVG schematics for replication, sister separation, the two meiotic
 divisions, chromosome exchange, and the resulting chromatids. They draw the chromosome
 bodies and labels with the toolkit's SVG parts. See the
-[genetics artwork gallery](../../LOCAL_ARTWORK.md) for the editable gallery specimens.
+[genetics artwork gallery](../../LOCAL_ARTWORK.md) for previews and SVGs.
 
 [provenance.json](provenance.json) records the source and output paths from the earlier composite
 versions.

@@ -146,7 +146,7 @@ q = [0.60, 0.55, 0.57, 0.50, 0.45, 0.40]
 ![Two allele frequencies plotted across six generations with a crossover at one half](../gallery/allele_frequencies.webp)
 
 For another data set, replace the arrays in a copy of the script. `plot_style(color=...)` scopes the
-chosen color and editable Atkinson text; `figure_to_part(figure, name='plot', size=600)` imports the
+chosen color and live Atkinson text; `figure_to_part(figure, name='plot', size=600)` imports the
 vector figure, and `write_svg` writes the complete document. Raster artists are rejected; the
 caller owns the figure. Keep axis labels, units, legend, and ranges appropriate to the data.
 
@@ -175,9 +175,8 @@ svg_tools.drawing.write_svg(output, 180, 100, 'Microscope icons',
 ```
 
 Use `search_icons` to discover available names. `align` uses painted bounds and `distribute`
-keeps the first part in place. Imported SVG must be self-contained and supported by the importer;
-unsupported content raises an error rather than silently becoming editable geometry. For arbitrary
-source art, check provenance before reuse.
+keeps the first part in place. Imported SVG must be self-contained. The importer raises an
+error for unsupported content. Check the provenance of outside artwork before reuse.
 
 ## Hand off a finished figure
 

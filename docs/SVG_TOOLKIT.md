@@ -1,6 +1,6 @@
 # SVG toolkit capability catalogue
 
-Use `svg_tools` to author editable static SVG illustrations. Start with the
+Use `svg_tools` to draw scientific illustrations as static SVGs. Start with the
 [gallery](../gallery/README.md) and the [cookbook](SVG_TOOLKIT_COOKBOOK.md) for complete
 compositions. Follow [SVG_VISUAL_STYLE.md](SVG_VISUAL_STYLE.md) for original geometry,
 line hierarchy, color, and provenance. The author supplies geometry, labels, data and
@@ -37,7 +37,7 @@ source source_me.sh && python3 -m svg_tools.examples.placement
 Component examples write into `_temp/` by default. For larger compositions, see
 [Genetics](../illustrations/genetics/README.md) and
 [Biotechnology](../illustrations/biotech/README.md).
-The [gallery builder](../svg_tools/examples/build_gallery.py) writes editable SVGs and
+The [gallery builder](../svg_tools/examples/build_gallery.py) writes SVG artwork and
 preview WebPs.
 
 ## Name and place recipes
@@ -87,8 +87,8 @@ This escape hatch keeps unusual source-specific geometry and relationships expli
 
 ## Text and reconstruction
 
-`text.label(x, y, value, size=..., color=...)` returns editable measured text; `(x, y)` is
-its baseline. Its `baseline`, `start`, `end` and `center` anchors support positioning.
+`text.label(x, y, value, size=..., color=...)` returns measured live text with its baseline
+at `(x, y)`. Its `baseline`, `start`, `end` and `center` anchors support positioning.
 `text.measure_text` returns relative bounds. `TextRun(text, bold=False, italic=False, color=None,
 script=None)` supports `sub` and `super`; `styled_label` makes one line and `wrapped_text`
 wraps runs at word boundaries. Supply `width` and optionally `height`; it raises `ValueError`
