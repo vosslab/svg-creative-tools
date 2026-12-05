@@ -1,186 +1,186 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400" role="img" aria-labelledby="title desc" xmlns:local2="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns:local3="http://creativecommons.org/ns#" xmlns:local4="http://purl.org/dc/elements/1.1/" xmlns:xlink="http://www.w3.org/1999/xlink"><title id="title">Illustrative allele frequencies</title><desc id="desc">Supplied p and q values across six generations.</desc><svg width="600" height="400.0" viewBox="0 0 432 288" version="1.1" style="stroke-linejoin: round; stroke-linecap: butt;;overflow:hidden" x="0" y="0">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="600" height="400" viewBox="0 0 600 400" role="img" aria-labelledby="title desc"><title id="title">Illustrative allele frequencies</title><desc id="desc">Supplied p and q values across six generations.</desc><svg width="600" height="392.02772963604855" viewBox="0 0 415.44 271.44" version="1.1" style="stroke-linejoin: round; stroke-linecap: butt;;overflow:hidden" x="0" y="0">
  <metadata>
-  <local2:RDF>
-   <local3:Work>
-    <local4:type local2:resource="http://purl.org/dc/dcmitype/StillImage" />
-    <local4:format>image/svg+xml</local4:format>
-    <local4:creator>
-     <local3:Agent>
-      <local4:title>Matplotlib v3.11.2, https://matplotlib.org/</local4:title>
-     </local3:Agent>
-    </local4:creator>
-   </local3:Work>
-  </local2:RDF>
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <ns0:Work xmlns:ns0="http://creativecommons.org/ns#">
+    <dc:type xmlns:dc="http://purl.org/dc/elements/1.1/" rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format xmlns:dc="http://purl.org/dc/elements/1.1/">image/svg+xml</dc:format>
+    <dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/">
+     <ns0:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </ns0:Agent>
+    </dc:creator>
+   </ns0:Work>
+  </rdf:RDF>
  </metadata>
  <defs style="stroke-linejoin: round; stroke-linecap: butt;">
   </defs>
  <g id="allele_frequencies-figure_1" style="stroke-linejoin: round; stroke-linecap: butt;">
   <g id="allele_frequencies-patch_1" style="stroke-linejoin: round; stroke-linecap: butt;">
-   <path d="M 0 288  L 432 288  L 432 0  L 0 0  z " style="stroke-linejoin: round; stroke-linecap: butt;fill: #ffffff" />
+   <path d="M 0 271.44  L 415.44 271.44  L 415.44 0  L 0 0  L 0 271.44  z " style="stroke-linejoin: round; stroke-linecap: butt;fill: none"/>
   </g>
   <g id="allele_frequencies-axes_1" style="stroke-linejoin: round; stroke-linecap: butt;">
    <g id="allele_frequencies-patch_2" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 52.245313 238.02  L 420.12 238.02  L 420.12 17.292  L 52.245313 17.292  z " style="stroke-linejoin: round; stroke-linecap: butt;fill: #ffffff" />
+    <path d="M 43.965313 229.74  L 411.84 229.74  L 411.84 9.012  L 43.965313 9.012  L 43.965313 229.74  z " style="stroke-linejoin: round; stroke-linecap: butt;fill: none"/>
    </g>
    <g id="allele_frequencies-matplotlib.axis_1" style="stroke-linejoin: round; stroke-linecap: butt;">
     <g id="allele_frequencies-xtick_1" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="allele_frequencies-line2d_1" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_1" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_1" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="68.966889" y="252.344" transform="rotate(-0 68.966889 252.344)">0</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="60.686889" y="244.064" transform="rotate(-0 60.686889 244.064)">0</text>
      </g>
     </g>
     <g id="allele_frequencies-xtick_2" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="allele_frequencies-line2d_2" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_2" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_2" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="135.853196" y="252.344" transform="rotate(-0 135.853196 252.344)">1</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="127.573196" y="244.064" transform="rotate(-0 127.573196 244.064)">1</text>
      </g>
     </g>
     <g id="allele_frequencies-xtick_3" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="allele_frequencies-line2d_3" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_3" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_3" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="202.739503" y="252.344" transform="rotate(-0 202.739503 252.344)">2</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="194.459503" y="244.064" transform="rotate(-0 194.459503 244.064)">2</text>
      </g>
     </g>
     <g id="allele_frequencies-xtick_4" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="allele_frequencies-line2d_4" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_4" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_4" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="269.62581" y="252.344" transform="rotate(-0 269.62581 252.344)">3</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="261.34581" y="244.064" transform="rotate(-0 261.34581 244.064)">3</text>
      </g>
     </g>
     <g id="allele_frequencies-xtick_5" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="allele_frequencies-line2d_5" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_5" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_5" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="336.512116" y="252.344" transform="rotate(-0 336.512116 252.344)">4</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="328.232116" y="244.064" transform="rotate(-0 328.232116 244.064)">4</text>
      </g>
     </g>
     <g id="allele_frequencies-xtick_6" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="allele_frequencies-line2d_6" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_6" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_6" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="403.398423" y="252.344" transform="rotate(-0 403.398423 252.344)">5</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="395.118423" y="244.064" transform="rotate(-0 395.118423 244.064)">5</text>
      </g>
     </g>
     <g id="allele_frequencies-text_7" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #233b4b" x="236.182656" y="272.644" transform="rotate(-0 236.182656 272.644)">Generation</text>
+     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #233b4b" x="227.902656" y="264.364" transform="rotate(-0 227.902656 264.364)">Generation</text>
     </g>
    </g>
    <g id="allele_frequencies-matplotlib.axis_2" style="stroke-linejoin: round; stroke-linecap: butt;">
     <g id="allele_frequencies-ytick_1" style="stroke-linejoin: round; stroke-linecap: butt;">
      <g id="allele_frequencies-line2d_7" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 52.245313 238.02  L 420.12 238.02  " clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square" />
+      <path d="M 43.965313 229.74  L 411.84 229.74  " clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="allele_frequencies-line2d_8" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_8" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_8" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="48.745313" y="243.432" transform="rotate(-0 48.745313 243.432)">0.0</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="40.465313" y="235.152" transform="rotate(-0 40.465313 235.152)">0.0</text>
      </g>
     </g>
     <g id="allele_frequencies-ytick_2" style="stroke-linejoin: round; stroke-linecap: butt;">
      <g id="allele_frequencies-line2d_9" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 52.245313 193.8744  L 420.12 193.8744  " clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square" />
+      <path d="M 43.965313 185.5944  L 411.84 185.5944  " clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="allele_frequencies-line2d_10" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_10" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_9" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="48.745313" y="199.2864" transform="rotate(-0 48.745313 199.2864)">0.2</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="40.465313" y="191.0064" transform="rotate(-0 40.465313 191.0064)">0.2</text>
      </g>
     </g>
     <g id="allele_frequencies-ytick_3" style="stroke-linejoin: round; stroke-linecap: butt;">
      <g id="allele_frequencies-line2d_11" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 52.245313 149.7288  L 420.12 149.7288  " clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square" />
+      <path d="M 43.965313 141.4488  L 411.84 141.4488  " clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="allele_frequencies-line2d_12" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_12" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_10" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="48.745313" y="155.1408" transform="rotate(-0 48.745313 155.1408)">0.4</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="40.465313" y="146.8608" transform="rotate(-0 40.465313 146.8608)">0.4</text>
      </g>
     </g>
     <g id="allele_frequencies-ytick_4" style="stroke-linejoin: round; stroke-linecap: butt;">
      <g id="allele_frequencies-line2d_13" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 52.245313 105.5832  L 420.12 105.5832  " clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square" />
+      <path d="M 43.965313 97.3032  L 411.84 97.3032  " clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="allele_frequencies-line2d_14" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_14" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_11" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="48.745313" y="110.9952" transform="rotate(-0 48.745313 110.9952)">0.6</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="40.465313" y="102.7152" transform="rotate(-0 40.465313 102.7152)">0.6</text>
      </g>
     </g>
     <g id="allele_frequencies-ytick_5" style="stroke-linejoin: round; stroke-linecap: butt;">
      <g id="allele_frequencies-line2d_15" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 52.245313 61.4376  L 420.12 61.4376  " clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square" />
+      <path d="M 43.965313 53.1576  L 411.84 53.1576  " clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="allele_frequencies-line2d_16" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_16" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_12" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="48.745313" y="66.8496" transform="rotate(-0 48.745313 66.8496)">0.8</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="40.465313" y="58.5696" transform="rotate(-0 40.465313 58.5696)">0.8</text>
      </g>
     </g>
     <g id="allele_frequencies-ytick_6" style="stroke-linejoin: round; stroke-linecap: butt;">
      <g id="allele_frequencies-line2d_17" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 52.245313 17.292  L 420.12 17.292  " clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square" />
+      <path d="M 43.965313 9.012  L 411.84 9.012  " clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="allele_frequencies-line2d_18" style="stroke-linejoin: round; stroke-linecap: butt;" />
+     <g id="allele_frequencies-line2d_18" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="allele_frequencies-text_13" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="48.745313" y="22.704" transform="rotate(-0 48.745313 22.704)">1.0</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="40.465313" y="14.424" transform="rotate(-0 40.465313 14.424)">1.0</text>
      </g>
     </g>
     <g id="allele_frequencies-text_14" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #233b4b" x="22.704" y="127.656" transform="rotate(-90 22.704 127.656)">Allele frequency</text>
+     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #233b4b" x="14.424" y="119.376" transform="rotate(-90 14.424 119.376)">Allele frequency</text>
     </g>
    </g>
    <g id="allele_frequencies-line2d_19" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 68.966889 149.7288  L 135.853196 138.6924  L 202.739503 143.10696  L 269.62581 127.656  L 336.512116 116.6196  L 403.398423 105.5832  " clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #195f82; stroke-width: 2.5; stroke-linecap: square" />
+    <path d="M 60.686889 141.4488  L 127.573196 130.4124  L 194.459503 134.82696  L 261.34581 119.376  L 328.232116 108.3396  L 395.118423 97.3032  " clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #195f82; stroke-width: 2.5; stroke-linecap: square"/>
     <defs style="stroke-linejoin: round; stroke-linecap: butt;">
-     <path id="allele_frequencies-m17971388b3" d="M 0 3.5  C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874  C 3.131218 1.81853 3.5 0.928211 3.5 0  C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874  C 1.81853 -3.131218 0.928211 -3.5 0 -3.5  C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874  C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0  C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874  C -1.81853 3.131218 -0.928211 3.5 0 3.5  z " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #195f82" />
+     <path id="allele_frequencies-mc25874f57b" d="M 0 3.5  C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874  C 3.131218 1.81853 3.5 0.928211 3.5 0  C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874  C 1.81853 -3.131218 0.928211 -3.5 0 -3.5  C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874  C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0  C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874  C -1.81853 3.131218 -0.928211 3.5 0 3.5  z " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #195f82"/>
     </defs>
-    <g clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <use x="68.966889" y="149.7288" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82" xlink:href="#allele_frequencies-m17971388b3" />
-     <use x="135.853196" y="138.6924" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82" xlink:href="#allele_frequencies-m17971388b3" />
-     <use x="202.739503" y="143.10696" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82" xlink:href="#allele_frequencies-m17971388b3" />
-     <use x="269.62581" y="127.656" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82" xlink:href="#allele_frequencies-m17971388b3" />
-     <use x="336.512116" y="116.6196" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82" xlink:href="#allele_frequencies-m17971388b3" />
-     <use x="403.398423" y="105.5832" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82" xlink:href="#allele_frequencies-m17971388b3" />
+    <g clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;">
+     <use xlink:href="#allele_frequencies-mc25874f57b" x="60.686889" y="141.4488" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82"/>
+     <use xlink:href="#allele_frequencies-mc25874f57b" x="127.573196" y="130.4124" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82"/>
+     <use xlink:href="#allele_frequencies-mc25874f57b" x="194.459503" y="134.82696" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82"/>
+     <use xlink:href="#allele_frequencies-mc25874f57b" x="261.34581" y="119.376" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82"/>
+     <use xlink:href="#allele_frequencies-mc25874f57b" x="328.232116" y="108.3396" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82"/>
+     <use xlink:href="#allele_frequencies-mc25874f57b" x="395.118423" y="97.3032" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82"/>
     </g>
    </g>
    <g id="allele_frequencies-line2d_20" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 68.966889 105.5832  L 135.853196 116.6196  L 202.739503 112.20504  L 269.62581 127.656  L 336.512116 138.6924  L 403.398423 149.7288  " clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a44232; stroke-width: 2.5; stroke-linecap: square" />
+    <path d="M 60.686889 97.3032  L 127.573196 108.3396  L 194.459503 103.92504  L 261.34581 119.376  L 328.232116 130.4124  L 395.118423 141.4488  " clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a44232; stroke-width: 2.5; stroke-linecap: square"/>
     <defs style="stroke-linejoin: round; stroke-linecap: butt;">
-     <path id="allele_frequencies-mdccb127773" d="M -3.5 3.5  L 3.5 3.5  L 3.5 -3.5  L -3.5 -3.5  z " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #a44232; stroke-linejoin: miter" />
+     <path id="allele_frequencies-mc0f75f6b14" d="M -3.5 3.5  L 3.5 3.5  L 3.5 -3.5  L -3.5 -3.5  z " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #a44232; stroke-linejoin: miter"/>
     </defs>
-    <g clip-path="url(#allele_frequencies-pe5667a5caf)" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <use x="68.966889" y="105.5832" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter" xlink:href="#allele_frequencies-mdccb127773" />
-     <use x="135.853196" y="116.6196" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter" xlink:href="#allele_frequencies-mdccb127773" />
-     <use x="202.739503" y="112.20504" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter" xlink:href="#allele_frequencies-mdccb127773" />
-     <use x="269.62581" y="127.656" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter" xlink:href="#allele_frequencies-mdccb127773" />
-     <use x="336.512116" y="138.6924" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter" xlink:href="#allele_frequencies-mdccb127773" />
-     <use x="403.398423" y="149.7288" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter" xlink:href="#allele_frequencies-mdccb127773" />
+    <g clip-path="url(#allele_frequencies-p18c65171d6)" style="stroke-linejoin: round; stroke-linecap: butt;">
+     <use xlink:href="#allele_frequencies-mc0f75f6b14" x="60.686889" y="97.3032" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter"/>
+     <use xlink:href="#allele_frequencies-mc0f75f6b14" x="127.573196" y="108.3396" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter"/>
+     <use xlink:href="#allele_frequencies-mc0f75f6b14" x="194.459503" y="103.92504" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter"/>
+     <use xlink:href="#allele_frequencies-mc0f75f6b14" x="261.34581" y="119.376" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter"/>
+     <use xlink:href="#allele_frequencies-mc0f75f6b14" x="328.232116" y="130.4124" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter"/>
+     <use xlink:href="#allele_frequencies-mc0f75f6b14" x="395.118423" y="141.4488" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter"/>
     </g>
    </g>
    <g id="allele_frequencies-patch_3" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 52.245313 238.02  L 52.245313 17.292  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a5b4bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+    <path d="M 43.965313 229.74  L 43.965313 9.012  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a5b4bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="allele_frequencies-patch_4" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 52.245313 238.02  L 420.12 238.02  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a5b4bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square" />
+    <path d="M 43.965313 229.74  L 411.84 229.74  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a5b4bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="allele_frequencies-legend_1" style="stroke-linejoin: round; stroke-linecap: butt;">
     <g id="allele_frequencies-line2d_21" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <path d="M 314.08 34.166  L 325.08 34.166  L 336.08 34.166  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #195f82; stroke-width: 2.5; stroke-linecap: square" />
+     <path d="M 305.8 25.886  L 316.8 25.886  L 327.8 25.886  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #195f82; stroke-width: 2.5; stroke-linecap: square"/>
      <g style="stroke-linejoin: round; stroke-linecap: butt;">
-      <use x="325.08" y="34.166" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82" xlink:href="#allele_frequencies-m17971388b3" />
+      <use xlink:href="#allele_frequencies-mc25874f57b" x="316.8" y="25.886" style="stroke-linejoin: round; stroke-linecap: butt;fill: #195f82; stroke: #195f82"/>
      </g>
     </g>
     <g id="allele_frequencies-text_15" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: start; fill: #233b4b" x="344.88" y="38.016" transform="rotate(-0 344.88 38.016)">p</text>
+     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: start; fill: #233b4b" x="336.6" y="29.736" transform="rotate(-0 336.6 29.736)">p</text>
     </g>
     <g id="allele_frequencies-line2d_22" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <path d="M 373.105312 34.166  L 384.105312 34.166  L 395.105312 34.166  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a44232; stroke-width: 2.5; stroke-linecap: square" />
+     <path d="M 364.825312 25.886  L 375.825312 25.886  L 386.825312 25.886  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a44232; stroke-width: 2.5; stroke-linecap: square"/>
      <g style="stroke-linejoin: round; stroke-linecap: butt;">
-      <use x="384.105312" y="34.166" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter" xlink:href="#allele_frequencies-mdccb127773" />
+      <use xlink:href="#allele_frequencies-mc0f75f6b14" x="375.825312" y="25.886" style="stroke-linejoin: round; stroke-linecap: butt;fill: #a44232; stroke: #a44232; stroke-linejoin: miter"/>
      </g>
     </g>
     <g id="allele_frequencies-text_16" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: start; fill: #233b4b" x="403.905312" y="38.016" transform="rotate(-0 403.905312 38.016)">q</text>
+     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: start; fill: #233b4b" x="395.625312" y="29.736" transform="rotate(-0 395.625312 29.736)">q</text>
     </g>
    </g>
   </g>
  </g>
  <defs style="stroke-linejoin: round; stroke-linecap: butt;">
-  <clipPath id="allele_frequencies-pe5667a5caf" style="stroke-linejoin: round; stroke-linecap: butt;">
-   <rect x="52.245313" y="17.292" width="367.874687" height="220.728" style="stroke-linejoin: round; stroke-linecap: butt;" />
+  <clipPath id="allele_frequencies-p18c65171d6" style="stroke-linejoin: round; stroke-linecap: butt;">
+   <rect x="43.965313" y="9.012" width="367.874687" height="220.728" style="stroke-linejoin: round; stroke-linecap: butt;"/>
   </clipPath>
  </defs>
 </svg></svg>

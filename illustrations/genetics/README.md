@@ -9,14 +9,99 @@ source source_me.sh && python3 -m illustrations.genetics.meiosis_assortment.seed
   _temp/seed_cross.drawn.svg
 ```
 
-| Subject | Illustrations |
-| --- | --- |
-| Chromosome structure and division | [Karyotypes](karyotypes/), [cell division](cell_division/), [chromosome transfer](chromosome_transfer/), [fertilization](fertilization/) |
-| Inheritance | [Assortment](meiosis_assortment/), [linkage](linkage/), [yeast tetrads](tetrads/), [Sxl regulation](sxl_regulation/) |
-| Dosage and chromosome number | [Dosage compensation](dosage_compensation/), [aneuploidy](aneuploidy/), [polyploidy](polyploidy/) |
-| Chromosome rearrangements | [Deletions](deletions/), [duplications](duplications/), [inversions](inversions/), [inversions and translocations](inversions_and_translocations/), [translocation meiosis](translocation_meiosis/) |
-| Sequence and genome evidence | [HLA region](hla_region/), [genome composition](genome_composition/), [gene trees](gene_trees/), [phylogenetics](phylogenetics/) |
-| Shared teaching specimens | [Chromosome review](chromosome_review/) |
+## Chromosome structure and division
 
-Some recipes use existing micrographs or source drawing layers. See
-[LOCAL_ARTWORK.md](LOCAL_ARTWORK.md) for the local inputs and their checksums.
+The X-linked figures use adjacent JSON models and SVG templates to draw chromosome complements,
+sex determination, and inheritance as individual SVGs. See the
+[Drosophila chromosome references](cell_division/xlinked/README.md) and
+[make_chromosome_xlinked.py](cell_division/make_chromosome_xlinked.py).
+
+```sh
+source source_me.sh && python3 -m illustrations.genetics.cell_division.make_chromosome_xlinked \
+  --output-dir _temp/xlinked
+```
+
+The full karyotype batch requires the local artwork template
+`illustrations/genetics/karyotypes/templates/karyotype_preparation.svg` from the authoring
+checkout. It provides the empirical image for `karyotype_preparation.image.svg`. Check the
+template's location and checksum in [LOCAL_ARTWORK.md](LOCAL_ARTWORK.md) before running the batch.
+The remaining figures cover chromosome forms, karyotyping, mitosis, and chromosome movement.
+[karyotype_figures.py](karyotypes/karyotype_figures.py)
+
+```sh
+source source_me.sh && python3 -m illustrations.genetics.karyotypes.karyotype_figures \
+  --output-dir _temp/karyotypes
+```
+
+Also browse [hybrid chromosome illustrations](cell_division/mixed/README.md),
+[chromosome transfer](chromosome_transfer/), and [fertilization](fertilization/). The hybrid
+figures and mitosis and meiosis panels use local artwork listed in [LOCAL_ARTWORK.md](LOCAL_ARTWORK.md).
+
+## Inheritance
+
+The linkage recipe reads [cis_sources.json](linkage/cis_sources.json) and writes
+`cis_trans_wide.drawn.svg` and `cis_trans_portrait.drawn.svg`. See
+[cis_recipe.py](linkage/cis_recipe.py) and the [linkage recipe index](linkage/README.md).
+
+```sh
+source source_me.sh && python3 -m illustrations.genetics.linkage.cis_recipe \
+  --output-dir _temp/linkage
+```
+
+Also browse [seed assortment](meiosis_assortment/), [yeast tetrads](tetrads/), and
+[Sxl regulation provenance](sxl_regulation/PROVENANCE.md). The linkage micrograph recipe
+requires a local source listed in [LOCAL_ARTWORK.md](LOCAL_ARTWORK.md).
+
+## Dosage and chromosome number
+
+The chromosome-count recipe reads the models and templates in [templates/](aneuploidy/templates/).
+It writes separate SVGs for ploidy, trisomy, and nondisjunction.
+[chromosome_counts.py](aneuploidy/chromosome_counts.py)
+
+```sh
+source source_me.sh && python3 -m illustrations.genetics.aneuploidy.chromosome_counts \
+  --output-dir _temp/aneuploidy
+```
+
+Also browse [dosage compensation](dosage_compensation/) and [polyploidy](polyploidy/).
+
+## Chromosome rearrangements
+
+The inversion-alignment recipe writes separate SVGs for chromosome pairing, spindle stages,
+and crossover exercises from geometry in its source. [inversion_alignments.py](inversions/inversion_alignments.py)
+
+```sh
+source source_me.sh && python3 -m illustrations.genetics.inversions.inversion_alignments \
+  --output-dir _temp/inversions
+```
+
+Also browse [deletions](deletions/), [duplications](duplications/),
+[inversions and translocations](inversions_and_translocations/), and
+[translocation meiosis](translocation_meiosis/). Some deletion and inversion recipes use
+raster inputs listed in [LOCAL_ARTWORK.md](LOCAL_ARTWORK.md).
+
+## Sequence and genome evidence
+
+The HLA recipe adds a chromosome schematic to the tracked
+[hla_region.svg.in](hla_region/source_artwork/hla_region.svg.in) and writes `hla_region.drawn.svg`.
+[hla_region_recipe.py](hla_region/hla_region_recipe.py)
+
+```sh
+source source_me.sh && python3 -m illustrations.genetics.hla_region.hla_region_recipe \
+  --output-dir _temp/hla_region
+```
+
+Also browse [genome composition](genome_composition/), [gene trees](gene_trees/), and
+[phylogenetics](phylogenetics/).
+
+## Shared teaching specimens
+
+The chromosome engine demo writes individually numbered SVGs for classroom examples,
+including chromosome banding, pairing, and rearrangements. Browse the
+[chromosome review recipes](chromosome_review/) and
+[make_chromosome_engine_mini2.py](chromosome_review/make_chromosome_engine_mini2.py).
+
+```sh
+source source_me.sh && python3 -m illustrations.genetics.chromosome_review.make_chromosome_engine_mini2 \
+  --output-dir _temp/chromosome_review
+```

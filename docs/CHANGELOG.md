@@ -13,3 +13,27 @@
   keep that environment active when loading the shell bootstrap.
 - Document the headless librsvg preview workflow in the agent instructions.
 - Bundle Font Awesome Free 7.3.1 solid icons for offline use from Python and remove the Node.js setup step.
+
+### Behavior or Interface Changes
+
+- Link runnable recipes from the Genetics and Biotechnology collection indexes and document their
+  outputs, required inputs, and provenance. Identify the local artwork template needed for the full
+  karyotype batch.
+- Document the roles of reusable drawing code, figure recipes, SVG inputs, checked-in specimens,
+  and scratch renders. Explain the requirements for viewport normalization, which previews the
+  gallery builder regenerates, and where to find the separate chromosome 7 recipe.
+
+### Fixes and Maintenance
+
+- Make the chromosome arms and centromeres visible in the placement demo and fit both chromosomes
+  within the viewport. Refresh the current gallery previews and index.
+
+### Removals and Deprecations
+
+- Remove the generated Graphify page and diagram for an unrelated repository. The Graphify wrapper
+  remains available for optional map generation from local graph data.
+
+### Developer Tests and Notes
+
+- Review repository organization and plan improvements to recipe discovery, gallery
+  regeneration, and the placement example.
