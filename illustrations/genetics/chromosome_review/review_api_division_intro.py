@@ -17,6 +17,7 @@ import svg_tools.parts
 
 from illustrations.genetics.cell_division import division_panels
 from illustrations.genetics.cell_division.mixed.intro import intro_recipes
+from illustrations.genetics.chromosome_review import review_division_stages
 
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -97,8 +98,13 @@ def _marker(name: str, path_data: tuple[str, ...], position: complex,
 
 #============================================
 def _mitosis_panel(output_dir: pathlib.Path) -> None:
-	"""Expose the original mitosis panel through the established review alias."""
-	division_panels.write_mitosis(output_dir / 'c09.image.svg')
+	"""Arrange independent mitosis stages in the established review specimen."""
+	with tempfile.TemporaryDirectory() as temporary_directory:
+		stages = division_panels.write_mitosis_stages(pathlib.Path(temporary_directory))
+		review_division_stages.write_grid(output_dir / 'c09.image.svg', stages,
+			('Prophase', 'Metaphase', 'Anaphase', 'Telophase and cytokinesis'),
+			title='Mitosis chromosome sorting',
+			description='Four independent mitosis stages arranged for chromosome review.')
 
 
 #============================================

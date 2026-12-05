@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an original editable diagram of chromosome behavior during meiosis."""
+"""Generate independent editable SVG stages of meiosis."""
 
 import argparse
 import pathlib
@@ -9,10 +9,8 @@ import illustrations.genetics.cell_division.division_panels
 
 #============================================
 def main(output_dir: pathlib.Path) -> None:
-	"""Write the established panel filename to the requested output directory."""
-	output_dir.mkdir(parents=True, exist_ok=True)
-	output = output_dir / 'meiosis_panel.svg'
-	illustrations.genetics.cell_division.division_panels.write_meiosis(output)
+	"""Write independent meiosis stages to the requested output directory."""
+	illustrations.genetics.cell_division.division_panels.write_meiosis_stages(output_dir)
 
 
 if __name__ == '__main__':

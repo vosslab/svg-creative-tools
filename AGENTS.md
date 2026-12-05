@@ -26,6 +26,9 @@ editable way.
 For the GFM markdown pages in the repo, for a 2x2 grid of SVG images that tell a story, use a table of webp
 images and captions and a GFM table header.
 
+See [SVG visual style](docs/SVG_VISUAL_STYLE.md#text-and-composition) for standalone stage artwork,
+shared legends, and placement in Markdown or Djot.
+
 ## SVG rendering
 
 Use librsvg's `rsvg-convert` for previews, crop measurements, and animation frames.

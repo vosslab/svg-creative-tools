@@ -3,20 +3,29 @@
 These editable SVGs show how chromosomes replicate, pair, exchange segments, and separate.
 Chromosome lengths and cell shapes are schematic.
 
-[Cell division](#cell-division) | [Prophase I](#the-five-stages-of-prophase-i) |
+[Mitosis](#mitosis) | [Meiosis](#meiosis) | [Prophase I](#the-five-stages-of-prophase-i) |
 [Replication and recombination](#replication-and-recombination) | [Inversions](#inversions)
 
 ## Cell division
 
+Each stage is a separate SVG. The stage names and sequence below belong to the page.
+
+![Legend for homolog colors, sister chromatids, and centromeres](../../docs/screenshots/genetics_prophase_i_legend.webp)
+
+[Editable legend SVG](artwork/prophase_i/legend.drawn.svg)
+
 ### Mitosis
 
-![Mitosis from chromosome condensation through the formation of two daughter nuclei](../../docs/screenshots/genetics_original_mitosis.webp)
+Follow one replicated homolog pair through a single cell division.
 
-Follow one replicated homolog pair through mitosis. The dashed line marks the metaphase
-plate. When sisters separate, each daughter cell receives one teal chromosome and one
-orange chromosome.
+| Stage |
+| --- |
+| **Prophase**<br>![Two condensed chromosomes inside a nuclear envelope](../../docs/screenshots/genetics_mitosis_prophase.webp)<br>The replicated chromosomes condense inside the nucleus.<br>[Editable SVG](artwork/mitosis/prophase.drawn.svg) |
+| **Metaphase**<br>![Centromeres on the metaphase plate with fibers from opposite poles](../../docs/screenshots/genetics_mitosis_metaphase.webp)<br>The centromeres align at the metaphase plate.<br>[Editable SVG](artwork/mitosis/metaphase.drawn.svg) |
+| **Anaphase**<br>![Teal and orange chromatids moving toward both poles](../../docs/screenshots/genetics_mitosis_anaphase.webp)<br>Sister chromatids separate. Each pole receives one chromosome of each color.<br>[Editable SVG](artwork/mitosis/anaphase.drawn.svg) |
+| **Telophase and cytokinesis**<br>![Two daughter cells with matching chromosome sets in their nuclei](../../docs/screenshots/genetics_mitosis_telophase.webp)<br>Nuclei reform around the matching sets as the cell divides.<br>[Editable SVG](artwork/mitosis/telophase.drawn.svg) |
 
-[Editable SVG](artwork/mitosis.drawn.svg) | [Python recipe](cell_division/make_chromosome_mitosis_panel.py)
+[Python recipe](cell_division/make_chromosome_mitosis_panel.py)
 
 ### Meiosis
 
@@ -29,23 +38,31 @@ follows chromosome sorting for one homolog pair.
 
 ### Meiosis stage by stage
 
-![Meiosis stages from homolog pairing through the formation of four haploid products](../../docs/screenshots/genetics_original_meiosis.webp)
+This sequence follows chromosome sorting. The [prophase I sequence](#the-five-stages-of-prophase-i)
+shows synapsis and crossing over in more detail.
 
-After meiosis I, each cell is haploid and its chromosome still has two joined sister
-chromatids. The two cells enter meiosis II without replicating their DNA again.
+| Stage |
+| --- |
+| **Prophase I**<br>![A replicated teal homolog pairing with a replicated orange homolog](../../docs/screenshots/genetics_meiosis_prophase_i.webp)<br>The two replicated homologs pair.<br>[Editable SVG](artwork/meiosis/prophase_i.drawn.svg) |
+| **Metaphase I**<br>![One homolog on each side of the plate, attached to opposite poles](../../docs/screenshots/genetics_meiosis_metaphase_i.webp)<br>The paired homologs face opposite poles while sisters stay joined.<br>[Editable SVG](artwork/meiosis/metaphase_i.drawn.svg) |
+| **After meiosis I**<br>![Two cells, each with one replicated homolog](../../docs/screenshots/genetics_meiosis_after_meiosis_i.webp)<br>Each cell is haploid and retains a chromosome with two sister chromatids.<br>[Editable SVG](artwork/meiosis/after_meiosis_i.drawn.svg) |
+| **Metaphase II**<br>![A replicated chromosome aligns at a plate in each cell](../../docs/screenshots/genetics_meiosis_metaphase_ii.webp)<br>The same sister pairs align at their own metaphase plates.<br>[Editable SVG](artwork/meiosis/metaphase_ii.drawn.svg) |
+| **Anaphase II**<br>![Sister chromatids separating toward opposite poles in both cells](../../docs/screenshots/genetics_meiosis_anaphase_ii.webp)<br>Sisters separate in each cell.<br>[Editable SVG](artwork/meiosis/anaphase_ii.drawn.svg) |
+| **Four haploid products**<br>![Four cells, each with a single chromosome](../../docs/screenshots/genetics_meiosis_products.webp)<br>Each haploid product receives one chromatid from the original homolog pair.<br>[Editable SVG](artwork/meiosis/products.drawn.svg) |
 
-[Editable SVG](artwork/meiosis.drawn.svg) | [Python recipe](cell_division/make_chromosome_meiosis_panel.py)
+[Python recipe](cell_division/make_chromosome_meiosis_panel.py)
 
 ### The five stages of prophase I
 
-![Five prophase I substages showing condensation, synapsis, crossover, chiasmata, and a condensed bivalent](../../docs/screenshots/genetics_original_prophase_i.webp)
+| Stage |
+| --- |
+| **Leptotene**<br>![Two separate homologs beginning to condense](../../docs/screenshots/genetics_prophase_i_leptotene.webp)<br>Both homologs already have sister chromatids when condensation begins.<br>[Editable SVG](artwork/prophase_i/leptotene.drawn.svg) |
+| **Zygotene**<br>![Homologs beginning to pair along corresponding regions](../../docs/screenshots/genetics_prophase_i_zygotene.webp)<br>Synapsis begins as corresponding regions of the homologs come together.<br>[Editable SVG](artwork/prophase_i/zygotene.drawn.svg) |
+| **Pachytene**<br>![Paired homologs with the synaptonemal complex and a nonsister exchange labeled](../../docs/screenshots/genetics_prophase_i_pachytene.webp)<br>Synapsis is complete. Corresponding segments exchange between two nonsister chromatids.<br>[Editable SVG](artwork/prophase_i/pachytene.drawn.svg) |
+| **Diplotene**<br>![Separating homologs still joined at a labeled chiasma](../../docs/screenshots/genetics_prophase_i_diplotene.webp)<br>The homologs pull apart and remain connected at chiasmata.<br>[Editable SVG](artwork/prophase_i/diplotene.drawn.svg) |
+| **Diakinesis**<br>![A condensed bivalent with a visible chiasma](../../docs/screenshots/genetics_prophase_i_diakinesis.webp)<br>The bivalent condenses further, and the chiasma persists.<br>[Editable SVG](artwork/prophase_i/diakinesis.drawn.svg) |
 
-Both homologs already contain sister chromatids at the start of prophase I. Chromosomes
-begin condensing in leptotene, and homologs start pairing in zygotene. Synapsis is complete
-in pachytene, when crossing over occurs. In diplotene the homologs pull apart and remain
-connected at chiasmata. In diakinesis the bivalent is highly condensed and chiasmata persist.
-
-[Editable SVG](artwork/prophase_i.drawn.svg) | [Python recipe](cell_division/make_chromosome_prophase_i.py)
+[Python recipe](cell_division/make_chromosome_prophase_i.py)
 
 The [chromosome review generator](chromosome_review/make_chromosome_review.py) also writes
 leptotene and zygotene as `c11.drawn.svg` and diplotene and diakinesis as `c12.drawn.svg`.

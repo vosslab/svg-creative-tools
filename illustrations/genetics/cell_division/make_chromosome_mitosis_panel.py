@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate an original editable diagram of chromosome behavior during mitosis."""
+"""Generate independent editable SVG stages of mitosis."""
 
 import argparse
 import pathlib
@@ -9,10 +9,8 @@ import illustrations.genetics.cell_division.division_panels
 
 #============================================
 def main(output_dir: pathlib.Path) -> None:
-	"""Write the established panel filename to the requested output directory."""
-	output_dir.mkdir(parents=True, exist_ok=True)
-	output = output_dir / 'mitosis_panel.svg'
-	illustrations.genetics.cell_division.division_panels.write_mitosis(output)
+	"""Write independent mitosis stages to the requested output directory."""
+	illustrations.genetics.cell_division.division_panels.write_mitosis_stages(output_dir)
 
 
 if __name__ == '__main__':

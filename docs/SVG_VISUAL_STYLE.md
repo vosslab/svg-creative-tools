@@ -70,16 +70,18 @@ Use the existing text helpers for measurement, wrapping, gene italics, and scrip
 text horizontal when possible, with a consistent visual hierarchy across related panels.
 Preserve labels, values, scientific notation, ordering, and relationship meanings.
 
-Keep the SVG focused on the artwork. Place object labels, panel names, axes, and keys
-next to the features they explain. Use callouts when a direct label would be ambiguous.
-Put the visible figure title, explanatory caption, and exercise instructions in the Djot
-slide or Markdown page. Keep the SVG's non-rendering `title` and `desc` for accessibility.
+Keep the SVG focused on the artwork. Place object labels, axes, and callouts next to the
+features they explain. Export each stage in a sequence as its own SVG, using a consistent
+scale when readers need to compare sizes. Keep a shared legend as a separate asset when
+it needs to travel with the artwork. Put stage order, arrangement, titles, captions, and
+exercise instructions in the Djot slide or Markdown page. Keep the SVG's non-rendering
+`title` and `desc` for accessibility.
 
-For Markdown, use a heading above the WebP and a caption below it. Give figures one row
-each when their labels or details need the full page width on a phone. For a 2-by-2
-comparison that reads clearly on a narrow screen, use a GitHub Flavored Markdown table
-with a header row and put each WebP and its caption in the same cell. Inspect the result
-at both desktop and phone widths. [Genetics artwork examples](../illustrations/genetics/LOCAL_ARTWORK.md)
+For a sequence in GitHub Flavored Markdown, use a table with a header row and put each
+stage name, WebP, and caption in the same cell. Give each stage its own row when labels
+need the full page width on a phone. Use two columns for comparisons that read clearly
+side by side at a narrow width. Inspect the result at both desktop and phone widths.
+[Genetics artwork examples](../illustrations/genetics/LOCAL_ARTWORK.md)
 
 Fit the SVG viewport closely around its visible content, including labels, stroke widths
 and arrowheads, with a small clear margin. Use the assembled parts' painted bounds or an
