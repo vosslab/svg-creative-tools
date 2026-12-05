@@ -3,6 +3,7 @@
 import math
 
 import lxml.etree
+import svgpathtools
 
 import svg_tools._xml
 import svg_tools.parts
@@ -89,3 +90,79 @@ def connector(points: list[tuple[float, float]], *, kind: str = 'activation',
 	bounds = (min(p[0] for p in all_points)-margin, min(p[1] for p in all_points)-margin,
 		max(p[0] for p in all_points)+margin, max(p[1] for p in all_points)+margin)
 	return svg_tools.parts.SvgPart(fragment, bounds, {'start': points[0], 'end': end})
+
+
+#============================================
+def curved_connector(path_d: str, *, color: str = '#344651', stroke_width: float = 2,
+	head: str = 'open', head_size: float = 10) -> svg_tools.parts.SvgPart:
+	"""Draw an authored SVG path with an arrowhead aligned to its final tangent.
+
+	``head='filled'`` provides a native marker-like arrowhead without an SVG ID;
+	``head='open'`` matches :func:`connector` activation heads.
+	"""
+	if (not isinstance(path_d, str) or head not in ('filled', 'open')
+		or not all(math.isfinite(value) and value > 0 for value in (stroke_width, head_size))):
+		raise ValueError('A path, positive paint dimensions, and a known head are required')
+	path = svgpathtools.parse_path(path_d)
+	if not path:
+		raise ValueError('Connector path must contain a segment')
+	final = next((segment for segment in reversed(path) if segment.length() > 0), None)
+	if final is None:
+		raise ValueError('Connector path requires a nonzero segment')
+	tangent = final.unit_tangent(1)
+	if not all(math.isfinite(value) for value in (tangent.real, tangent.imag)):
+		raise ValueError('Connector path must have a finite final tangent')
+	end = final.end
+	ux, uy = tangent.real, tangent.imag
+	px, py = -uy, ux
+	base_left = (end.real-head_size*ux + head_size*.5*px, end.imag-head_size*uy + head_size*.5*py)
+	base_right = (end.real-head_size*ux - head_size*.5*px, end.imag-head_size*uy - head_size*.5*py)
+	end_point = (end.real, end.imag)
+	group = lxml.etree.Element('g', {'fill': 'none', 'stroke': color, 'stroke-width': str(stroke_width),
+		'stroke-linecap': 'round', 'stroke-linejoin': 'round'})
+	lxml.etree.SubElement(group, 'path', {'d': path_d})
+	if head == 'filled':
+		lxml.etree.SubElement(group, 'polygon', {'points': ' '.join(
+			f'{x},{y}' for x, y in (base_left, end_point, base_right)), 'fill': color, 'stroke': 'none'})
+		head_points = (base_left, end_point, base_right)
+	else:
+		lxml.etree.SubElement(group, 'polyline', {'points': ' '.join(
+			f'{x},{y}' for x, y in (base_left, end_point, base_right))})
+		head_points = (base_left, end_point, base_right)
+	xmin, xmax, ymin, ymax = path.bbox()
+	margin = stroke_width/2
+	head_margin = 0 if head == 'filled' else margin
+	bounds = (min(xmin-margin, *(point[0]-head_margin for point in head_points)),
+		min(ymin-margin, *(point[1]-head_margin for point in head_points)),
+		max(xmax+margin, *(point[0]+head_margin for point in head_points)),
+		max(ymax+margin, *(point[1]+head_margin for point in head_points)))
+	fragment = lxml.etree.tostring(group, encoding='unicode')
+	return svg_tools.parts.SvgPart(fragment, bounds,
+		{'start': (path.start.real, path.start.imag), 'end': end_point})
+
+
+#============================================
+def feature_callout(text: str, *, position: tuple[float, float], targets: tuple[tuple[float, float], ...],
+	font_size: float = 24, height: float = 38, fill: str = '#FFFFFF', stroke: str = '#344651',
+	stroke_width: float = 1.6, connector_color: str = '#526E76', connector_width: float = 2.2,
+	head_size: float = 8) -> svg_tools.parts.SvgPart:
+	"""Return a measured label bubble and open leaders to its named features."""
+	if (not isinstance(text, str) or not text or len(position) != 2 or not targets
+		or not all(len(point) == 2 and all(math.isfinite(value) for value in point)
+			for point in (position, *targets))
+		or not all(math.isfinite(value) and value > 0
+			for value in (font_size, height, stroke_width, connector_width, head_size))):
+		raise ValueError('A label, finite feature positions, and positive paint dimensions are required')
+	left, _, right, _ = svg_tools.text.measure_text(text, size=font_size, bold=True)
+	bubble = box([svg_tools.text.TextRun(text, bold=True)], (right-left)*1.23 + 8, height, fill,
+		font_size=font_size, stroke=stroke, stroke_width=stroke_width)
+	bubble = svg_tools.parts.transform(bubble, x=position[0], y=position[1])
+	leaders = []
+	for target in targets:
+		edge = bubble.anchors['bottom' if target[1] > position[1] else 'top']
+		leaders.append(connector([edge, target], color=connector_color,
+			stroke_width=connector_width, head_size=head_size))
+	bounds = svg_tools.parts.union_bounds(bubble.bounds, *(leader.bounds for leader in leaders))
+	anchors = {**bubble.anchors, **{f'target_{index}': target for index, target in enumerate(targets)}}
+	return svg_tools.parts.SvgPart('<g>' + ''.join(leader.fragment for leader in leaders)
+		+ bubble.fragment + '</g>', bounds, anchors)

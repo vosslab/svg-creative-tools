@@ -5,6 +5,7 @@ import lxml.etree
 import svg_tools._xml
 import svg_tools.chromosomes
 import svg_tools.chromosome_surface
+import svg_tools.curves
 import svg_tools.drawing
 
 NS = 'http://www.w3.org/2000/svg'
@@ -23,25 +24,6 @@ BANDS = [(190,219,'#d41489'), (219,235,'#f3ad59'), (235,267,'#258068'),
 CENTERLINES = [((190,55),(301,92),(427,52)), ((190,64),(301,99),(427,61)),
 	((190,169),(301,116),(427,137)), ((190,178),(301,123),(427,146))]
 
-
-#============================================
-def distance_at_y(path: svgpathtools.Path, y: float) -> float:
-	"""Keep each source band at its recorded height on the downward-running spine."""
-	if y == path.start.imag:
-		return 0.0
-	if y == path.end.imag:
-		return path.length()
-	low, high = 0.0, 1.0
-	for _ in range(40):
-		middle = (low + high)/2
-		if path.point(middle).imag < y:
-			low = middle
-		else:
-			high = middle
-	distance = path.length(0, (low + high)/2)
-	return distance
-
-
 #============================================
 def main(destination: pathlib.Path) -> None:
 	"""Keep the source bands and photograph while drawing four smooth sisters."""
@@ -55,7 +37,7 @@ def main(destination: pathlib.Path) -> None:
 		path = svg_tools.chromosome_surface.smooth_centerline(svgpathtools.Path(
 			*(svgpathtools.Line(a, b) for a, b in zip(points, points[1:]))))
 		ys=[BANDS[0][0]]+[b[1] for b in BANDS]
-		distances = [distance_at_y(path, y) for y in ys]
+		distances = [svg_tools.curves.distance_at_coordinate(path, y, axis='y') for y in ys]
 		lengths = [b-a for a, b in zip(distances, distances[1:])]
 		segments = tuple(
 			svg_tools.chromosomes.Segment('', band[2], length)

@@ -1,5 +1,7 @@
 """The inversion exercise uses equally sized bands for schematic loci."""
 
+import pathlib
+
 import lxml.etree
 import pytest
 import svgpathtools
@@ -8,7 +10,7 @@ import illustrations.genetics.inversions_and_translocations.rearrangement_figure
 
 
 #============================================
-def test_gene_band_width_survives_inversion_and_turn(tmp_path) -> None:
+def test_gene_band_width_survives_inversion_and_turn(tmp_path: pathlib.Path) -> None:
 	path = tmp_path / 'inversion.svg'
 	figures.write_inversion_testcross(path, exercise=True)
 	root = lxml.etree.parse(path)

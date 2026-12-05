@@ -91,12 +91,15 @@ two retain their parental segment patterns.
 
 ### Pairing and crossover outcomes
 
-![Inversion pairing and the different crossover products when a centromere is outside or inside the inversion](../../docs/screenshots/genetics_original_inversion_loops.webp)
+![Paired chromatids form a nested inversion loop. Surface ridges follow opposite directions in the paired arch.](../../docs/screenshots/genetics_original_inversion_loops.webp)
 
-The pairing map follows one chromatid from each homolog. An inversion loop lets matching
-regions pair. A single crossover inside a paracentric inversion can produce a dicentric
-chromatid and an acentric fragment. With a pericentric inversion, each recombinant has
-one centromere, a duplication, and a deletion.
+The pairing map follows one chromatid from each homolog. The flanks run side by side, and
+matching B and C loci align around the arch. Follow the subtle surface ridges to see how
+the inverted chromatid runs in the opposite direction along the paired arch.
+
+A single crossover inside a paracentric inversion can produce a dicentric chromatid
+and an acentric fragment. With a pericentric inversion, each recombinant has one
+centromere, a duplication, and a deletion.
 
 [SVG](artwork/inversion_loops.drawn.svg) | [Python recipe](inversions/inversion_loops.py)
 
@@ -129,6 +132,10 @@ provides the teaching context for division and crossing over (Chapter 4,
 Figures 4.3, 4.4, and 4.7 through 4.9) and inversion pairing and outcomes
 (Chapter 6, Figures 6.24 through 6.27). The exercise uses a schematic locus order.
 The figures use newly authored vector geometry and live text.
+
+The inversion loop geometry illustrates the same pairing as the
+[OpenStax diagram](https://s3.amazonaws.com/microsite-cuny-prod/media/courseware/openstax/m66494/Figure_13_03_08.jpg)
+and [Li et al., Figure 1B](https://doi.org/10.1371/journal.pgen.1010702.g001).
 
 The earlier artwork layers and review templates are preserved locally under
 `LOCAL_ONLY/genetics/legacy_artwork/`.

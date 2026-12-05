@@ -156,6 +156,15 @@ def transform(part: SvgPart, x: float = 0, y: float = 0, rotation: float = 0,
 
 
 #============================================
+def place_anchor(part: SvgPart, anchor: str, point: tuple[float, float],
+	rotation: float = 0) -> SvgPart:
+	"""Rotate a part, then place its named anchor at a contact point."""
+	rotated = transform(part, rotation=rotation)
+	x, y = rotated.anchors[anchor]
+	return transform(rotated, x=point[0]-x, y=point[1]-y)
+
+
+#============================================
 def group(parts: dict[str, SvgPart]) -> SvgPart:
 	"""Group named parts, qualifying anchors as name.anchor and isolating IDs.
 

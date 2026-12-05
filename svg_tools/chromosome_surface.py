@@ -1,8 +1,10 @@
 """Build SVG centerlines and map BPQ paint onto their surfaces."""
 
-import math
 import bisect
 import collections.abc
+import dataclasses
+import math
+import re
 
 import lxml.etree
 import svgpathtools
@@ -12,6 +14,33 @@ import svgpathtools
 REFERENCE_HEIGHT = 30
 TEXTURE_STOPS = ((5, 7, 8), (18, 21, 22), (29, 30, 31),
 	(46, 48, 49), (59, 62, 63))
+_CHEVRON_PITCH = 27
+_CHEVRON_BANDS = (
+	((1, 6, 22, 6, 1, 17), '#000000', '.14'),
+	((6, 9, 25, 9, 6, 22), '#FFFFFF', '.15'),
+)
+
+
+#============================================
+@dataclasses.dataclass(frozen=True)
+class DirectionalTexture:
+	"""Directional ridges over a span in display arc units from the path start.
+
+	The ridges point from start toward stop. Phase advances the tile at start to
+	keep its pattern aligned when a visible portion is rendered on a cropped path.
+	"""
+
+	start: float
+	stop: float
+	color: str
+	phase: float = 0
+
+	def __post_init__(self) -> None:
+		if (not all(math.isfinite(value) for value in (self.start, self.stop, self.phase))
+			or min(self.start, self.stop) < 0 or self.start == self.stop):
+			raise ValueError('Directional texture needs distinct nonnegative arc positions and a finite phase')
+		if not isinstance(self.color, str) or not re.fullmatch(r'#[0-9A-Fa-f]{6}', self.color):
+			raise ValueError('Directional texture needs a six-digit hex body fill')
 
 
 #============================================
@@ -375,8 +404,39 @@ class Surface:
 			points.append(self.point(start, half))
 		return self._points_polygon(points)
 
+	def _paint_directional_texture(self, parent: lxml.etree._Element, name: str,
+		span: DirectionalTexture) -> None:
+		"""Replace striations in the selected span with tangent-following ridges."""
+		left, right = sorted((span.start, span.stop))
+		if right > self.length and right - self.length > 2 * math.ulp(self.length):
+			raise ValueError('Directional texture must fit on the rendered centerline')
+		right = min(right, self.length)
+		if left >= right:
+			raise ValueError('Directional texture must have positive length on the rendered centerline')
+		direction = 1 if span.stop > span.start else -1
+		start = left if direction == 1 else right
+		half = self.width/2
+		interval = self.ribbon(left, right, -half, half)
+		layer = lxml.etree.SubElement(parent, 'g', {'data-layer': 'directional-texture'})
+		clip_id = name + '-clip'
+		clip = lxml.etree.SubElement(layer, 'clipPath', {'id': clip_id})
+		lxml.etree.SubElement(clip, 'path', {'d': interval})
+		paint = lxml.etree.SubElement(layer, 'g', {'clip-path': f'url(#{clip_id})'})
+		lxml.etree.SubElement(paint, 'path', {'d': interval, 'fill': span.color})
+		phase = span.phase % _CHEVRON_PITCH
+		tile_count = math.ceil((right - left + phase)/_CHEVRON_PITCH)
+		for profile, color, opacity in _CHEVRON_BANDS:
+			marks = []
+			for tile in range(tile_count):
+				origin = start + direction * (tile * _CHEVRON_PITCH - phase)
+				points = [(origin + direction * along, across)
+					for along, across in zip(profile, (-half, -half, 0, half, half, 0), strict=True)]
+				marks.append(self.polygon(points))
+			lxml.etree.SubElement(paint, 'path', {'d': ' '.join(marks), 'fill': color, 'fill-opacity': opacity})
+
 	def paint(self, parent: lxml.etree._Element, name: str, *, texture: bool = True,
-		texture_spans: tuple[tuple[float, float], ...] | None = None) -> None:
+		texture_spans: tuple[tuple[float, float], ...] | None = None,
+		directional_textures: tuple[DirectionalTexture, ...] = ()) -> None:
 		"""Background texture, foreground sheen, then zero-blur inset shadows."""
 		half = self.width/2
 		if texture:
@@ -402,6 +462,8 @@ class Surface:
 				for marks, color, alpha in ((dark_marks, '#000000', '.09'), (light_marks, '#FFFFFF', '.08')):
 					lxml.etree.SubElement(tile, 'path', {'d': ' '.join(marks), 'fill': color,
 						'fill-opacity': alpha})
+		for number, span in enumerate(directional_textures):
+			self._paint_directional_texture(parent, f'{name}-directional-texture-{number}', span)
 		layer = lxml.etree.SubElement(parent, 'g', {'data-layer': 'sheen'})
 		if self.straight:
 			gradient = lxml.etree.SubElement(layer, 'linearGradient', {'id': name+'-sheen',

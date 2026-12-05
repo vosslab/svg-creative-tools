@@ -5,6 +5,7 @@ import pathlib
 import lxml.etree
 import svg_tools._xml
 import svg_tools.chromosomes
+import svg_tools.curves
 import svgpathtools
 import svg_tools.drawing
 
@@ -33,26 +34,12 @@ paths = {
 		'310 410 185 455 185 C 500 185 500 60 590 60', OCHRE, BROWN)],
 }
 
-
-def distance_at_x(curve: svgpathtools.Path, x: float) -> float:
-	"""Return the arc distance of one known locus on a left-to-right chromatid."""
-	low, high = 0., 1.
-	for _ in range(40):
-		middle = (low + high) / 2
-		if curve.point(middle).real < x:
-			low = middle
-		else:
-			high = middle
-	distance = curve.length(0, (low + high) / 2)
-	return distance
-
-
 def chromatid_segments(curve: svgpathtools.Path, crossover: float, proximal: str, distal: str,
 	alleles: tuple[str, str]) -> tuple[svg_tools.chromosomes.Segment, ...]:
 	"""Place the two established loci as contrasting, labelled chromosome regions."""
 	markers = []
 	for x, allele in zip((275., 550.), alleles):
-		center = distance_at_x(curve, x)
+		center = svg_tools.curves.distance_at_coordinate(curve, x, axis='x')
 		markers.append((center-18, center+18, allele))
 	boundaries = sorted({0., crossover, curve.length(),
 		*(value for marker in markers for value in marker[:2])})
@@ -77,7 +64,7 @@ def main(output_dir: pathlib.Path) -> None:
 		for i, (path, left, right) in enumerate(strands):
 			curve = svgpathtools.parse_path(path)
 			cross_x = 455 if name == 'four_strand_dco_to_npd' and i in (0, 3) else 350
-			before = distance_at_x(curve, float(cross_x))
+			before = svg_tools.curves.distance_at_coordinate(curve, float(cross_x), axis='x')
 			alleles = ('A' if left == BROWN else 'a', 'B' if right == BROWN else 'b')
 			model = svg_tools.chromosomes.Chromosome(
 				chromatid_segments(curve, before, left, right, alleles))

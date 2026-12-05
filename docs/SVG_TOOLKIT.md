@@ -67,6 +67,8 @@ other origins. Consult their examples and anchors rather than assuming all origi
 
 - `transform(part, x=0, y=0, rotation=0, scale=1)` scales, rotates in degrees around the
   local origin, then translates; it returns updated bounds and anchors. Scale must be positive.
+- `place_anchor(part, anchor, point, rotation=0)` rotates the part and places its named
+  anchor at the requested point. Use it to align contact points on separate parts.
 - `align(parts, edge, coordinate)` accepts `left`, `right`, `top`, `bottom`, `center_x` or
   `center_y`; alignment uses painted bounds.
 - `distribute(parts, axis, gap)` spaces bounds in input order along `x` or `y`, with a positive
@@ -117,8 +119,12 @@ and size are drawing units; colors are caller choices. They describe meaning or 
   diamond at the origin, and rejects labels that do not fit. `connector(points,
   kind='activation', ...)` follows authored points; kinds also include `inhibition`, `binding`,
   `indirect`, `bracket`, and `callout`. Label branches separately.
+- `annotations.curved_connector(path_d, ...)` draws an arrow along an authored path.
+  `annotations.feature_callout` combines a measured label bubble and arrows to caller-supplied targets.
 - `curves.sample_curve(path_d, spacing=...)` returns `(x, y, tangent_degrees)` at regular path
   distances; the endpoint appears only when it falls on a spacing interval.
+- `curves.distance_at_coordinate(path, coordinate, axis=...)` finds the arc distance at a
+  unique `x` or `y` coordinate on a path that progresses along that axis.
 - `signaling.membrane(path_d, spacing=..., thickness=..., color=..., gaps=())` samples an open
   centerline. Gaps are inclusive distance intervals; allow head and stroke clearance. Side and
   midpoint anchors remain defined even in a gap. `protein(width=..., height=..., color=...,
@@ -131,9 +137,10 @@ and size are drawing units; colors are caller choices. They describe meaning or 
 - `cells.cell_envelope(kind=..., width=..., height=..., color=..., wall_color=None)` accepts
   `animal`, `bacterial`, `yeast`, `fused_yeast`, and `plant`; plant requires a wall color.
   Place `nucleus` and `nucleolus` separately. `organelle(kind=..., width=..., height=...,
-  color=...)` accepts `mitochondrion`, `chloroplast`, `er`, `golgi`, `lysosome`, `vesicle`.
-  ER is generic; lysosome and vesicle contents are caller-composed. Cardinal boundary anchors
-  exclude stroke.
+  color=...)` accepts `mitochondrion`, `chloroplast`, `er`, `rough_er`, `golgi`, `lysosome`,
+  and `vesicle`. Use `er` for generic ER and `rough_er` for stacked sheets with a representative
+  ramp and cytosolic ribosomes. Compose lysosome and vesicle contents in the calling recipe.
+  Cardinal boundary anchors exclude stroke. [ORGANELLE_REFERENCES.md](ORGANELLE_REFERENCES.md)
 - `binding.antibody`, `antigen`, and `enzyme_tag` each take keyword width, height and color.
   Antibody exposes `Fab_left`, `Fab_right`, and `Fc`; antigen and enzyme tag expose cardinal
   contact anchors. Author actual contacts, labels and ordering.
@@ -147,6 +154,9 @@ and size are drawing units; colors are caller choices. They describe meaning or 
   `landmark_part`, and `operon_part` compose supplied directions and offsets. The detailed
   [chromosome and gene-track reference](../svg_tools/README.md#chromosome-drawing-tool)
   documents sizes, boundaries, source maps and rearrangement limits.
+- `chromosomes.render_path(..., directional_textures=(DirectionalTexture(start, stop, color),))`
+  paints subtle chevrons from `start` toward `stop`. Distances are display arc units from
+  the start of the path. Set `phase` to carry the pattern across a cropped drawing.
 - `svg_import.import_svg(markup, name=..., size=None)` imports supported static SVG markup;
   `size` sets width and bounds are the clipped viewport, not tight paint bounds. Use distinct
   names or `group` for repeated instances. The parser disables entity expansion and external

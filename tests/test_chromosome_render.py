@@ -62,6 +62,23 @@ def test_flat_path_keeps_chromosome_body_and_anchors() -> None:
 
 
 #============================================
+def test_directional_texture_follows_the_requested_arc_order() -> None:
+	model = topology.chromosome('banded', length=120)
+	for start, stop in ((25, 95), (95, 25)):
+		span = chromosomes.DirectionalTexture(start, stop, '#3479A8')
+		part = chromosomes.render_path('banded', model, 'M 0 0 H 120', width=20,
+			palette={('banded', 'body'): '#3479A8'}, directional_textures=(span,))
+		root = lxml.etree.fromstring(part.fragment)
+		body = root.find('./g[@data-layer="body"]')
+		texture = body.find('./g[@data-layer="directional-texture"]')
+		assert body.index(texture) < body.index(body.find('./g[@data-layer="sheen"]'))
+		bounds = svgpathtools.parse_path(texture.find('./clipPath/path').get('d')).bbox()
+		assert bounds[:2] == pytest.approx((25, 95))
+		marks = svgpathtools.parse_path(texture.find('./g/path[@fill="#000000"]').get('d'))
+		assert (marks[1].end.real > marks[1].start.real) == (start < stop)
+
+
+#============================================
 def test_split_fragment_has_only_its_native_end_cap() -> None:
 	model = topology.chromosome('A', length=100)
 	pieces = topology.split(model, .4)

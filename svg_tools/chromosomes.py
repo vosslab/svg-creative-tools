@@ -24,6 +24,7 @@ CentromereStyle = svg_tools.chromosome_models.CentromereStyle
 Chromosome = svg_tools.chromosome_models.Chromosome
 ChromosomeLayout = svg_tools.chromosome_models.ChromosomeLayout
 Cytoband = svg_tools.chromosome_models.Cytoband
+DirectionalTexture = svg_tools.chromosome_surface.DirectionalTexture
 Segment = svg_tools.chromosome_models.Segment
 SegmentAnchor = svg_tools.chromosome_models.SegmentAnchor
 delete_segments = svg_tools.chromosome_models.delete_segments
@@ -349,7 +350,8 @@ def _paint_chromatid(name: str, segments: collections.abc.Sequence[Segment],
 	texture: bool = True, shading: bool = True, junctions: tuple[int, ...] = (),
 	marker_size: tuple[float, float] | None = None,
 	loci: tuple[svg_tools.parts.SvgPart, ...] = (),
-	draw_centromeres: bool = True) -> svg_tools.parts.SvgPart:
+	draw_centromeres: bool = True,
+	directional_textures: tuple[DirectionalTexture, ...] = ()) -> svg_tools.parts.SvgPart:
 	"""Use one clipped BPQ body surface for legacy and source-backed chromatids."""
 	path, thickness, length = surface.path, surface.width, surface.length
 	if not all(a < b for a, b in zip(distances, distances[1:])):
@@ -407,7 +409,8 @@ def _paint_chromatid(name: str, segments: collections.abc.Sequence[Segment],
 		if right > left:
 			texture_spans.append((left, right))
 	if shading:
-		surface.paint(paint, name, texture=texture and bool(texture_spans), texture_spans=texture_spans)
+		surface.paint(paint, name, texture=texture and bool(texture_spans), texture_spans=texture_spans,
+			directional_textures=directional_textures)
 	for terminal, (left, right) in zip(terminal_ends, ((0, cap_length), (length-cap_length, length))):
 		if terminal:
 			lxml.etree.SubElement(paint, 'path', {
@@ -483,6 +486,7 @@ def _render_topology_chromatid(name: str, model: svg_tools.chromosome_topology.C
 	gene_palette: dict[tuple[str, str], str], allow_external_genes: bool,
 	outward: complex = 0j, closed: bool = False, draw_centromeres: bool = True,
 	marker_size: tuple[float, float] | None = None, shading: bool = True,
+	directional_textures: tuple[DirectionalTexture, ...] = (),
 	) -> tuple[svg_tools.parts.SvgPart, list[svg_tools.parts.SvgPart]]:
 	"""Project source features once into the existing BPQ paint and label inputs."""
 	topology = svg_tools.chromosome_topology
@@ -564,7 +568,8 @@ def _render_topology_chromatid(name: str, model: svg_tools.chromosome_topology.C
 	draw_centromeres = draw_centromeres and not outward
 	part = _paint_chromatid(name, segments, surface, distances, paint_sites, closed=closed,
 		terminal_ends=terminal_ends, texture=texture, junctions=junctions, loci=tuple(loci),
-		draw_centromeres=draw_centromeres, marker_size=marker_size, shading=shading)
+		draw_centromeres=draw_centromeres, marker_size=marker_size, shading=shading,
+		directional_textures=directional_textures)
 	bounds = part.bounds
 	if draw_centromeres:
 		# The rounded rectangle is an inset rectangle plus the corner and stroke radii.
@@ -727,9 +732,11 @@ def render_path(name: str, model: svg_tools.chromosome_topology.Chromatid,
 	centromere_styles: dict[tuple[str, str], CentromereStyle] | None = None,
 	gene_palette: dict[tuple[str, str], str] | None = None,
 	allow_external_genes: bool = False, draw_centromeres: bool = True,
-	marker_size: tuple[float, float] | None = None) -> svg_tools.parts.SvgPart:
+	marker_size: tuple[float, float] | None = None,
+	directional_textures: tuple[DirectionalTexture, ...] = ()) -> svg_tools.parts.SvgPart:
 	"""Render one chromatid on an authored open path without rescaling the pose.
 
+	Directional textures replace the background pattern on selected arcs.
 	Set shading=False to omit decorative surface layers, including texture.
 	"""
 	if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', name):
@@ -745,7 +752,7 @@ def render_path(name: str, model: svg_tools.chromosome_topology.Chromatid,
 	part, external = _render_topology_chromatid(name, model, surface, palette,
 		sites=sites, centromere_styles=centromere_styles or {}, texture=texture, shading=shading,
 		gene_palette=gene_palette or {}, allow_external_genes=allow_external_genes,
-		draw_centromeres=draw_centromeres, marker_size=marker_size)
+		draw_centromeres=draw_centromeres, marker_size=marker_size, directional_textures=directional_textures)
 	return _with_external_loci(part, external)
 
 

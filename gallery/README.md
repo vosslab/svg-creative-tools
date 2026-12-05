@@ -38,9 +38,13 @@ Each example includes a WebP preview, the SVG artwork, and its Python recipe.
 
 ### Organelles
 
-![Six organelles shown separately and assembled into an animal cell](organelles.webp)
+[![Six organelles and an animal cell assembled from reusable parts](organelles.webp)](organelles.drawn.svg)
 
-[SVG](organelles.drawn.svg) | [Python source](../svg_tools/examples/organelles.py)
+The animal cell places rough ER near the nucleus with the membrane junction outside the
+illustrated plane. The chloroplast appears in the standalone display. The schematics are
+not to scale. [SVG](organelles.drawn.svg) |
+[Python source](../svg_tools/examples/organelles.py) |
+[Organelle drawing references](../docs/ORGANELLE_REFERENCES.md)
 
 ### Membranes
 

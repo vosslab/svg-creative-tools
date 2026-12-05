@@ -55,10 +55,18 @@
   reversed chevrons, a tinted interval, and consistent colors for each marker locus.
 - Describe SVGs as reusable scientific artwork and document recipe-based changes as the
   default. Explain that LibreOffice editability belongs to the Djot slide workflow.
+- Refresh the organelle gallery with continuous mitochondrial cristae and chloroplast
+  thylakoid connections, a rough ER part, distinct Golgi rims and vesicles, and recipe-defined
+  lysosome contents. Document the anatomical sources and schematic choices.
 - Give the inversion exercise saturated chromosome bodies with the shared sheen and a
   directional tread pattern. Space the locus bands so they render at equal widths.
 - Add measured label bubbles and feature arrows to the standalone mitosis and meiosis
   stages. Refresh their WebP previews in the genetics gallery.
+- Use the inversion exercise as the style guide's exemplar for chromosome rearrangements.
+- Redraw the inversion pairing map with closely aligned flanks, a compact nested loop,
+  and directional sheen shared with the inversion exercise.
+- Share anchor placement, path-coordinate lookup, curved arrows, and feature callouts
+  in the toolkit. Render directional chromosome texture inside the shared surface painter.
 
 ![Gene features preview from the themed README gallery](../gallery/gene_features.webp)
 

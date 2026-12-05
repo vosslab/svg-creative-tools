@@ -8,9 +8,10 @@ import math
 
 import lxml.etree
 
+import svg_tools._rough_er
+import svg_tools._style
 import svg_tools._xml
 import svg_tools.parts
-import svg_tools._style
 
 
 #============================================
@@ -90,8 +91,7 @@ def _oval(width: float, height: float, color: str) -> svg_tools.parts.SvgPart:
 #============================================
 def _shape(path: str, width: float, height: float, color: str,
 	anchors: dict[str, tuple[float, float]], wall_color: str | None = None) -> svg_tools.parts.SvgPart:
-	if not all(math.isfinite(value) and value > 0 for value in (width, height)):
-		raise ValueError('Width and height must be finite and positive')
+	_validate_dimensions(width, height)
 	group = lxml.etree.Element('g', svg_tools._style.outline(width, height))
 	shape = svg_tools._style.scaled_path(path, width, height)
 	if wall_color is not None:
@@ -125,33 +125,51 @@ def _shape(path: str, width: float, height: float, color: str,
 
 
 #============================================
+def _validate_dimensions(width: float, height: float) -> None:
+	if not all(math.isfinite(value) and value > 0 for value in (width, height)):
+		raise ValueError('Width and height must be finite and positive')
+
+
+#============================================
 def organelle(*, kind: str, width: float, height: float, color: str) -> svg_tools.parts.SvgPart:
 	"""Draw a schematic organelle, centered at the origin, without a label.
 
-	Kinds are mitochondrion, chloroplast, er, golgi, lysosome and vesicle.
-	ER shows generic cisternae; it does not distinguish rough and smooth ER.
+	Kinds are mitochondrion, chloroplast, er, rough_er, golgi, lysosome and vesicle.
+	ER shows generic cisternae. Rough ER shows ribosomes on the cytosolic face.
 	Lysosome and vesicle are generic outlines; callers compose their contents.
-	Cardinal anchors mark the body boundary, excluding stroke.
+	Cardinal anchors mark the body boundary, excluding stroke and nearby vesicles.
 	"""
+	if kind == 'rough_er':
+		_validate_dimensions(width, height)
+		return svg_tools._rough_er.render(width, height, color)
 	features = {
 		'mitochondrion': [
 			('M -.44 0 C -.44 -.21 -.34 -.35 -.20 -.35 C -.04 -.35 .04 -.22 '
 				'.19 -.27 C .33 -.32 .44 -.18 .44 0 C .44 .23 .24 .37 .02 .37 '
 				'C -.23 .37 -.44 .24 -.44 0 Z'),
 			# A single closed matrix boundary leaves each crista lumen open to the intermembrane space.
-			('M -.37 0 C -.37 -.13 -.33 -.24 -.27 -.27 C -.25 -.28 -.23 -.27 '
-				'-.23 -.24 L -.21 .06 C -.21 .12 -.16 .13 -.16 .07 L -.17 -.19 '
-				'C -.172 -.22 -.17 -.23 -.15 -.23 C -.12 -.23 -.09 -.21 -.085 -.205 '
-				'C -.07 -.20 -.067 -.19 -.065 -.17 L -.045 .11 C -.04 .17 .01 .17 '
-				'.005 .10 L -.005 -.15 C -.008 -.17 -.003 -.18 .015 -.18 C .065 -.175 '
-				'.11 -.18 .14 -.195 C .155 -.20 .16 -.19 .165 -.17 L .19 .025 '
-				'C .20 .09 .25 .09 .245 .015 L .225 -.175 C .22 -.195 .22 -.205 .24 -.205 '
-				'C .30 -.20 .37 -.12 .37 0 C .37 .13 .29 .24 .20 .28 C .17 .29 '
-				'.15 .30 .145 .30 C .13 .30 .13 .285 .127 .265 L .095 -.025 '
-				'C .09 -.085 .04 -.085 .045 -.025 L .062 .25 C .065 .275 .065 .28 .05 .285 '
-				'C .02 .30 0 .30 -.02 .29 C -.035 .285 -.036 .27 -.04 .25 L -.10 -.06 '
-				'C -.11 -.115 -.16 -.10 -.15 -.045 L -.133 .23 C -.13 .25 -.13 .26 '
-				'-.15 .255 C -.26 .24 -.37 .15 -.37 0 Z'),
+			('M -.369 0 C -.369 -.144 -.312 -.275 -.240 -.285 '
+				'C -.223 -.287 -.215 -.283 -.213 -.263 '
+				'C -.208 -.214 -.224 -.149 -.214 -.087 '
+				'C -.200 .004 -.162 .114 -.123 .100 '
+				'C -.098 .091 -.116 .048 -.139 .005 '
+				'C -.182 -.075 -.191 -.148 -.177 -.263 '
+				'C -.174 -.283 -.163 -.280 -.149 -.276 '
+				'C -.064 -.253 .009 -.188 .139 -.211 '
+				'C .158 -.214 .168 -.217 .172 -.195 '
+				'C .179 -.142 .162 -.114 .150 -.079 '
+				'C .135 -.031 .143 .012 .166 .014 '
+				'C .198 .016 .216 -.110 .208 -.192 '
+				'C .206 -.214 .217 -.217 .234 -.218 '
+				'C .313 -.216 .370 -.113 .370 .008 '
+				'C .370 .145 .278 .233 .158 .274 '
+				'C .112 .290 .070 .300 .041 .300 '
+				'C .026 .300 .019 .299 .020 .281 '
+				'C .024 .198 .068 .159 .081 .094 '
+				'C .088 .056 .077 .027 .054 .040 '
+				'C .010 .066 -.014 .172 -.015 .276 '
+				'C -.015 .295 -.019 .300 -.038 .299 '
+				'C -.212 .288 -.369 .192 -.369 0 Z'),
 		],
 		'chloroplast': [
 			('M -.44 0 C -.44 -.22 -.25 -.35 0 -.35 C .25 -.35 .44 -.21 .44 0 '
@@ -174,14 +192,22 @@ def organelle(*, kind: str, width: float, height: float, color: str) -> svg_tool
 				'-.26 .29 -.36 .36 C -.40 .39 -.43 .32 -.38 .29 Z'),
 		],
 		'golgi': [
-			('M -.28 -.39 Q 0 -.24 .28 -.39 Q .34 -.42 .35 -.36 Q .35 -.33 '
-				'.30 -.31 Q 0 -.16 -.30 -.31 Q -.35 -.33 -.35 -.36 Q -.34 -.42 -.28 -.39 Z'),
-			('M -.36 -.22 Q 0 -.06 .36 -.22 Q .42 -.25 .43 -.19 Q .43 -.16 '
-				'.38 -.14 Q 0 .02 -.38 -.14 Q -.43 -.16 -.43 -.19 Q -.42 -.25 -.36 -.22 Z'),
-			('M -.40 -.03 Q 0 .13 .40 -.03 Q .46 -.06 .47 0 Q .47 .03 .42 .05 '
-				'Q 0 .21 -.42 .05 Q -.47 .03 -.47 0 Q -.46 -.06 -.40 -.03 Z'),
-			('M -.34 .16 Q 0 .31 .34 .16 Q .40 .13 .41 .19 Q .41 .22 .36 .24 '
-				'Q 0 .39 -.36 .24 Q -.41 .22 -.41 .19 Q -.40 .13 -.34 .16 Z'),
+			('M -.249 -.327 C -.098 -.270 .087 -.267 .221 -.333 '
+				'C .272 -.357 .292 -.385 .312 -.355 C .328 -.331 .306 -.294 .273 -.285 '
+				'C .082 -.219 -.110 -.226 -.260 -.262 C -.293 -.270 -.309 -.297 -.302 -.324 '
+				'C -.294 -.349 -.275 -.338 -.249 -.327 Z'),
+			('M -.293 -.163 C -.108 -.100 .094 -.113 .271 -.193 '
+				'C .304 -.210 .327 -.217 .337 -.195 C .349 -.163 .325 -.142 .294 -.138 '
+				'C .090 -.067 -.112 -.047 -.304 -.093 C -.334 -.100 -.355 -.120 -.346 -.158 '
+				'C -.338 -.184 -.320 -.173 -.293 -.163 Z'),
+			('M -.323 .012 C -.127 .076 .097 .047 .281 -.036 '
+				'C .315 -.055 .340 -.054 .350 -.030 C .366 .004 .339 .023 .303 .024 '
+				'C .099 .089 -.119 .125 -.337 .080 C -.369 .072 -.382 .045 -.374 .019 '
+				'C -.368 -.002 -.351 .003 -.323 .012 Z'),
+			('M -.276 .194 C -.104 .240 .087 .210 .240 .140 '
+				'C .288 .115 .308 .102 .319 .126 C .337 .159 .315 .192 .273 .195 '
+				'C .089 .263 -.101 .295 -.297 .261 C -.330 .256 -.354 .236 -.345 .203 '
+				'C -.335 .172 -.310 .185 -.276 .194 Z'),
 		],
 		'lysosome': [], 'vesicle': [],
 	}
@@ -211,15 +237,18 @@ def organelle(*, kind: str, width: float, height: float, color: str) -> svg_tool
 			if index == 1:
 				attributes.update(fill='#ffffff', **{'fill-opacity': '.45'})
 		if kind == 'chloroplast' and index == 1:
-			attributes.update(fill='#ffffff', **{'fill-opacity': '.25'})
+			attributes.update(fill='#ffffff', **{'fill-opacity': '.48'})
+		if kind == 'golgi':
+			attributes['data-role'] = 'cisterna'
 		lxml.etree.SubElement(group, 'path', attributes)
 		if kind == 'mitochondrion' and index == 0:
 			for plane, shade, opacity in (
 				(('M -.41 .09 C -.28 .31 .05 .33 .23 .25 C .36 .19 .40 .08 .40 -.06 '
 					'C .44 .19 .25 .37 .02 .37 C -.20 .37 -.38 .25 -.41 .09 Z'),
 					'#344651', '.18'),
-				(('M -.415 -.04 C -.40 -.22 -.32 -.32 -.20 -.32 C -.09 -.32 -.01 -.25 '
-					'.07 -.25 C -.06 -.28 -.10 -.30 -.20 -.30 C -.31 -.30 -.38 -.19 -.395 -.04 Z'),
+				(('M -.415 -.04 C -.402 -.201 -.326 -.319 -.214 -.321 '
+					'C -.161 -.322 -.122 -.312 -.089 -.297 C -.131 -.304 -.165 -.302 -.209 -.300 '
+					'C -.310 -.297 -.377 -.192 -.394 -.045 Z'),
 					'#ffffff', '.50'),
 			):
 				lxml.etree.SubElement(group, 'path', {
@@ -232,28 +261,56 @@ def organelle(*, kind: str, width: float, height: float, color: str) -> svg_tool
 			lxml.etree.SubElement(group, 'path', {
 				'd': svg_tools._style.scaled_path(join, width, height), 'fill': 'none',
 				'stroke': color, 'stroke-width': str(.03 * min(width, height))})
+	if kind == 'golgi':
+		for highlight in (
+			'M -.255 -.310 C -.099 -.253 .083 -.249 .252 -.326',
+			'M -.303 -.147 C -.107 -.083 .091 -.096 .289 -.181',
+			'M -.332 .029 C -.129 .092 .095 .067 .308 -.026',
+			'M -.295 .205 C -.105 .260 .082 .227 .272 .142',
+		):
+			lxml.etree.SubElement(group, 'path', {
+				'd': svg_tools._style.scaled_path(highlight, width, height), 'fill': 'none',
+				'stroke': '#ffffff', 'stroke-opacity': '.55',
+				'stroke-width': str(.65 * stroke_width)})
+		# The lower-left cis face is toward the ER in the animal-cell vignette.
+		for x, y, radius in ((-.422, .214, .052), (.410, -.266, .066)):
+			lxml.etree.SubElement(group, 'circle', {
+				'cx': str(x * width), 'cy': str(y * height), 'r': str(radius * min(width, height)),
+				'fill': color, 'stroke-width': str(.8 * stroke_width), 'data-role': 'golgi-vesicle'})
 	if kind == 'chloroplast':
-		# Narrow sacs connect the grana; all stack counts are schematic.
+		# Each bridge and the two thylakoids it joins share one outline.
+		thylakoid_stroke = str(.44 * stroke_width)
 		for lamella in (
-			'M -.24 .015 C -.14 .015 -.11 -.045 0 -.045 L 0 -.025 C -.11 -.025 -.14 .035 -.24 .035 Z',
-			'M 0 .015 C .10 .015 .14 .035 .23 .035 L .23 .055 C .14 .055 .10 .035 0 .035 Z',
+			'M -.276 .006 C -.242 .000 -.208 .000 -.174 .006 '
+			'C -.132 .014 -.102 -.069 -.052 -.083 '
+			'C -.020 -.089 .016 -.089 .051 -.083 C .070 -.080 .070 -.051 .051 -.049 '
+			'C .014 -.044 -.021 -.044 -.054 -.049 C -.094 -.044 -.126 .042 -.174 .040 '
+			'C -.208 .045 -.242 .045 -.276 .040 C -.295 .037 -.295 .009 -.276 .006 Z',
+			'M -.051 .023 C -.019 .017 .016 .017 .051 .023 '
+			'C .103 .025 .129 -.010 .174 -.016 C .208 -.022 .242 -.022 .276 -.016 '
+			'C .295 -.013 .295 .015 .276 .018 C .242 .023 .208 .023 .174 .018 '
+			'C .134 .020 .106 .055 .051 .057 C .016 .062 -.020 .062 -.051 .057 '
+			'C -.070 .054 -.070 .026 -.051 .023 Z',
 		):
 			lxml.etree.SubElement(group, 'path', {
 				'd': svg_tools._style.scaled_path(lamella, width, height),
-				'fill': color, 'stroke-width': str(.4 * stroke_width),
+				'fill': color, 'stroke-width': thylakoid_stroke,
 				'data-role': 'stroma-lamella'})
-		for x, top, count in ((-.23, -.11, 4), (0, -.17, 5), (.23, -.09, 4)):
-			for layer in range(count):
-				y = top + .06 * layer
-				sac = (f'M {x - .075} {y} C {x - .075} {y - .022} {x + .075} {y - .022} {x + .075} {y} '
-					f'L {x + .075} {y + .023} C {x + .075} {y + .047} {x - .075} {y + .047} {x - .075} {y + .023} Z')
+		for x, layers in ((-.225, (-.099, -.046, .060)), (0, (-.135, -.029, .077)),
+			(.225, (-.068, .038, .091))):
+			for y in layers:
+				left, right = x - .051, x + .051
+				sac = (f'M {left} {y} C {x - .017} {y - .003} {x + .017} {y - .003} {right} {y} '
+					f'C {right + .019} {y + .003} {right + .019} {y + .029} {right} {y + .032} '
+					f'C {x + .017} {y + .035} {x - .017} {y + .035} {left} {y + .032} '
+					f'C {left - .019} {y + .029} {left - .019} {y + .003} {left} {y} Z')
 				lxml.etree.SubElement(group, 'path', {
 					'd': svg_tools._style.scaled_path(sac, width, height), 'fill': color,
-					'stroke-width': str(.4 * stroke_width), 'data-role': 'thylakoid'})
-				lxml.etree.SubElement(group, 'ellipse', {
-					'cx': str(x * width), 'cy': str(y * height), 'rx': str(.075 * width),
-					'ry': str(.018 * height), 'fill': '#ffffff', 'fill-opacity': '.30',
-					'stroke-width': str(.3 * stroke_width)})
+					'stroke-width': thylakoid_stroke, 'data-role': 'thylakoid'})
+			lxml.etree.SubElement(group, 'ellipse', {
+				'cx': str(x * width), 'cy': str((layers[0] + .012) * height),
+				'rx': str(.045 * width), 'ry': str(.009 * height),
+				'fill': '#ffffff', 'fill-opacity': '.45', 'stroke': 'none'})
 		for edge, shade, opacity in (
 			('M -.405 -.03 C -.39 -.19 -.24 -.315 -.04 -.315', '#ffffff', '.65'),
 			('M -.22 .285 C -.02 .36 .25 .29 .36 .14', '#344651', '.22'),
@@ -273,7 +330,7 @@ def organelle(*, kind: str, width: float, height: float, color: str) -> svg_tool
 		anchors.update(top=(-.2323 * width, -.3741 * height), bottom=(.1773 * width, .4259 * height),
 			left=(-.4812 * width, -.0661 * height), right=(.4811 * width, -.2544 * height))
 	elif kind == 'golgi':
-		anchors.update(top=(.3144 * width, -.40 * height), bottom=(0, .315 * height),
-			left=(-.47 * width, 0), right=(.47 * width, 0))
+		anchors.update(top=(.2925 * width, -.3680 * height), bottom=(-.1367 * width, .2747 * height),
+			left=(-.3763 * width, .0339 * height), right=(.3547 * width, -.0113 * height))
 	return svg_tools.parts.SvgPart(lxml.etree.tostring(group, encoding='unicode'),
 		part.bounds, anchors)

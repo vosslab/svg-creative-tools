@@ -3,12 +3,12 @@
 import pathlib
 
 import lxml.etree
-import svgpathtools
 
 import svg_tools._xml
 import svg_tools.chromosome_surface
 import svg_tools.chromosome_topology as topology
 import svg_tools.chromosomes as chromosomes
+import svg_tools.curves
 import svg_tools.drawing as drawing
 import svg_tools.parts as parts
 
@@ -28,22 +28,6 @@ def _write(root: lxml.etree._Element, path: pathlib.Path) -> None:
 	drawing.remove_canvas_background(root)
 	path.write_bytes(lxml.etree.tostring(drawing.svg_root(root), encoding='ascii'))
 
-
-#============================================
-def _distance_at_height(path: svgpathtools.Path, height: float) -> float:
-	"""Project one horizontal source band boundary onto its downward spine."""
-	if height == path.start.imag:
-		return 0
-	low, high = 0.0, 1.0
-	for _ in range(40):
-		middle = (low+high)/2
-		if path.point(middle).imag < height:
-			low = middle
-		else:
-			high = middle
-	return path.length(0, (low+high)/2)
-
-
 #============================================
 def _preparation(path: pathlib.Path) -> None:
 	"""Keep the image and source labels while regenerating the four diagram chromatids."""
@@ -61,7 +45,7 @@ def _preparation(path: pathlib.Path) -> None:
 			for top, center, bottom in homolog)
 		spine = paths[0]
 		length = spine.length()
-		regions = tuple((_distance_at_height(spine, height)/length, f'band-{number}')
+		regions = tuple((svg_tools.curves.distance_at_coordinate(spine, height, axis='y')/length, f'band-{number}')
 			for number, (height, _) in enumerate(bands))
 		centromere = regions[6][0]
 		model = topology.chromosome(name, length=length, centromere=centromere, regions=regions)

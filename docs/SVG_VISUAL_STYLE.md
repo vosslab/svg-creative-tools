@@ -5,7 +5,7 @@ for locally authored scientific illustrations. Judge the figure at its intended 
 size. Make repeatable changes in the authored inputs or Python recipe and regenerate the
 SVG. See [SVG_TOOLKIT.md](SVG_TOOLKIT.md) for the API and composition contract.
 
-![Six organelles shown separately and assembled into an animal cell](../gallery/organelles.webp)
+![Six standalone organelles beside an animal cell assembled from reusable parts](../gallery/organelles.webp)
 
 ## Visual direction
 
@@ -95,10 +95,12 @@ branching lineages. A crop changes the viewport rather than the biological geome
 | Family | Feature that must carry identity | Treatment |
 | --- | --- | --- |
 | Cells and nuclei | Cell envelope, wall where specified, and separately authored nuclear counts | Use a soft silhouette and a modest lower plane. Preserve fused yeast continuity and caller-placed contents. |
-| Mitochondria | Envelope and folded inner membrane | Distinguish membrane boundaries and open fold spaces; shading supports the body. |
-| Chloroplasts | Envelope, stacked thylakoids, and connecting lamellae | Make stacks legible as structures rather than decorative stripes. |
-| ER and Golgi | Distinct cisternal arrangements | Keep generic ER generic; use layered curved Golgi sacs with clear gaps. |
-| Lysosomes and vesicles | Membrane boundary and caller-defined contents | Keep simplified identities explicit in labels; invent no diagnostic contents. |
+| Mitochondria | Smooth outer membrane and continuous folded inner membrane | Leave visible junctions between crista lumens and the intermembrane space, with open matrix between folds. |
+| Chloroplasts | Double envelope, grana, and stroma lamellae | Join selected thylakoid layers to the lamellae and leave open stroma around the network. |
+| Rough ER | Connected sheets with cytosolic ribosomes | Separate sheet levels with clear gaps and use a visible rim through a representative ramp. Place dots on the cytosolic faces. |
+| Golgi apparatus | Stack of separate cisternae and nearby vesicles | Keep gaps between the curved cisternae, widen selected rims, and detach vesicle profiles from the stack. |
+| Lysosomes and vesicles | One membrane around caller-defined contents | Use sparse irregular lumen marks to suggest lysosomal digestion. Leave generic transport cargo unspecified. |
+| Nucleoli | Compact, membrane-free bodies | Use a fill-defined edge within the nucleus. Place each body explicitly. |
 | Membranes | Two leaflets, heads outward, tails inward, deliberate gaps | Keep the bilayer readable along bends; do not obscure insertion or receptor contacts. |
 | Proteins and ligands | Distinct silhouettes and binding/contact sites | Use smooth locally authored lobes and contained planes; preserve active/inactive labels and phosphorylation independence. |
 | Antibodies and binding | Two Fab arms, Fc stem, correct contact topology | Round the body without moving contact anchors; show binding through contact, not mere proximity. |
@@ -111,6 +113,8 @@ branching lineages. A crop changes the viewport rather than the biological geome
 These are drawing conventions for the existing schematic toolkit. They do not authorize new
 anatomical claims, content inference, automatic organelle counts, or changed biological states.
 Check the source facts whenever a visual alteration could change meaning.
+See [ORGANELLE_REFERENCES.md](ORGANELLE_REFERENCES.md) for the gallery's drawing choices
+and anatomical sources.
 
 ## Chromosome family authority
 
@@ -124,6 +128,11 @@ renderers for specific bends, loops, and crossings.
 Apply the Biology Problems surface polish to condensed chromosome bodies. Uncondensed chromatin, including
 stringy DNA in early prophase, uses simple constant-width paths that preserve its source
 geometry. Choose the surface treatment from the represented condensation state.
+
+The inversion exercise is an exemplar for chromosome rearrangements. Saturated homologs share
+the same base color and sheen. The detached interval makes the turn visible, and subtle surface
+ridges and marker order both show the reversal. Equal-width marker bands keep the same locus
+colors across all three views. [Inversion exercise](../illustrations/genetics/LOCAL_ARTWORK.md#trace-a-crossover)
 
 - Draw single chromatids as mostly straight, modestly rounded rods. Replicated chromosomes
   have independently constructed, joined sisters; separate homologs remain separate objects.

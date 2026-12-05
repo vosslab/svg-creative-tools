@@ -9,15 +9,18 @@ import pathlib
 import svgpathtools
 import lxml.etree
 import svg_tools._xml
+import svg_tools.chromosome_topology as topology
 import svg_tools.chromosomes as chromosomes
 import svg_tools.chromosome_surface
 import svg_tools.drawing
 import svg_tools.parts
-import illustrations.genetics.inversions.inversion_alignments
+import illustrations.genetics.inversions.inversion_alignments as alignments
 
 
 HERE = pathlib.Path(__file__).resolve().parent
 NS = 'http://www.w3.org/2000/svg'
+LOOP_WIDTH = 34
+LOCUS_COLORS = {'A': '#D1E3BF', 'B': '#BFE3DC', 'C': '#E3CCBF', 'D': '#FFFFCC'}
 
 
 
@@ -183,18 +186,77 @@ def render_source(name: str, source: dict) -> lxml.etree._Element:
 
 
 #============================================
+def _loop_chromatid(name: str, path_d: str, color: str, loci: dict[str, complex]
+	) -> tuple[str, dict[str, tuple[float, float]]]:
+	"""Render paired loci on one schematic pose, with the tread following material order."""
+	pose = svg_tools.chromosome_surface.authored_centerline(path_d, closed=False)
+	length = pose.length()
+	genes = {locus: svg_tools.chromosome_surface.nearest_distance(pose, point)/length
+		for locus, point in loci.items()}
+	centromere = (215 - pose.start.real)/length
+	model = topology.chromosome(name, length=length, centromere=centromere, genes=genes)
+	start, stop = pose[0].length(), length - pose[-1].length()
+	tread = chromosomes.DirectionalTexture(start, stop, color, phase=start)
+	part = chromosomes.render_path(name, model, pose.d(), width=LOOP_WIDTH,
+		palette={(name, 'body'): color}, gene_palette={(name, locus): fill for locus, fill in LOCUS_COLORS.items()},
+		draw_centromeres=False, directional_textures=(tread,))
+	position = part.anchors['centromere']
+	fragment = part.fragment + alignments.site(*position, '*', color)
+	return fragment, part.anchors
+
+
+#============================================
+def _loop_overpass(path_d: str) -> str:
+	"""Continue the foreground arm across the small self-crossing at the base."""
+	pose = svg_tools.chromosome_surface.authored_centerline(path_d, closed=False)
+	start = sum(segment.length() for segment in pose[:-2]) - LOOP_WIDTH
+	stop = pose.length() - pose[-1].length() + LOOP_WIDTH
+	front = pose.cropped(pose.ilength(start), pose.ilength(stop))
+	name = 'loop-overpass'
+	length = front.length()
+	model = topology.chromosome(name, length=length)
+	tread = chromosomes.DirectionalTexture(0, length, alignments.ORANGE, phase=start)
+	part = chromosomes.render_path(name, model, front.d(), width=LOOP_WIDTH,
+		palette={(name, 'body'): alignments.ORANGE}, texture=False, directional_textures=(tread,))
+	return ('<defs><clipPath id="loop-crossing"><rect x="502" y="345" width="196" height="76"/>'
+		f'</clipPath></defs><g clip-path="url(#loop-crossing)">{part.fragment}</g>')
+
+
+#============================================
+def _paired_loop() -> str:
+	"""Draw the homologs close along the flanks and around the arch."""
+	standard_path = ('M 90 340 H 318 C 380 340 383 320 390 270 '
+		'C 405 155 477 77 600 77 C 723 77 795 155 810 270 '
+		'C 817 320 820 340 882 340 H 1110')
+	inverted_path = ('M 90 393 H 429 C 513 393 650 381 711 330 '
+		'C 744 302 769 282 760 230 C 747 157 694 123 600 123 '
+		'C 506 123 453 157 440 230 C 431 282 456 302 489 330 '
+		'C 550 381 687 393 771 393 H 1110')
+	standard, standard_points = _loop_chromatid('standard-loop', standard_path, alignments.BLUE,
+		{'A': 143+340j, 'B': 485+107j, 'C': 715+107j, 'D': 1057+340j})
+	inverted, inverted_points = _loop_chromatid('inverted-loop', inverted_path, alignments.ORANGE,
+		{'A': 143+393j, 'C': 701+141j, 'B': 499+141j, 'D': 1057+393j})
+	guides = []
+	for key in ('gene_A', 'gene_B', 'gene_C', 'gene_D', 'centromere'):
+		x1, y1 = standard_points[key]
+		x2, y2 = inverted_points[key]
+		guides.append(alignments.guide(f'M {x1:g} {y1:g} L {x2:g} {y2:g}'))
+	legend = alignments.stroke('M 143 462 h 43', alignments.BLUE, 10)
+	legend += alignments.label(201, 471, 'Standard order', anchor='start')
+	legend += alignments.stroke('M 493 462 h 43', alignments.ORANGE, 10)
+	legend += alignments.label(551, 471, 'Inverted order', anchor='start')
+	legend += alignments.site(900, 462, '*', alignments.BLUE)
+	legend += alignments.label(926, 471, 'Centromere', anchor='start')
+	return ''.join(guides) + standard + inverted + _loop_overpass(inverted_path) + legend
+
+
+#============================================
 def write_original_loop(path: pathlib.Path) -> None:
-	"""Draw an editable pairing map that teaches why homologous loci form a loop."""
-	illustrations.genetics.inversions.inversion_alignments.write_pairing(
-		path, crossover=False)
-	root = svg_tools._xml.read(path)
-	root.attrib.update({'height': '875', 'viewBox': '0 0 1200 875'})
-	root.find(f'{{{NS}}}title').text = 'Inversion pairing and crossover products'
-	root.find(f'{{{NS}}}desc').text = (
-		'Matching loci align in the inversion loop. The two recombinant products of a single '
-		'inside-loop crossover have two and zero centromeres in a paracentric inversion, '
-		'or one centromere apiece with reciprocal gains and losses in a pericentric inversion.'
-	)
+	"""Draw aligned loci in a loop and show two possible classes of crossover products."""
+	description = ('One chromatid from each homolog stays aligned along the flanks and around the loop. '
+		'Opposing surface ridges show the reversal between matching loci B and C. A single crossover '
+		'inside the loop yields products with two and zero centromeres for a paracentric inversion, '
+		'or one centromere apiece with reciprocal gains and losses for a pericentric inversion.')
 	cards = '''
 	<g font-family="Atkinson Hyperlegible Next" fill="#263B43">
 		<rect x="82" y="518" width="500" height="320" rx="18" fill="#FFF1E9"/>
@@ -215,9 +277,8 @@ def write_original_loop(path: pathlib.Path) -> None:
 		<text x="868" y="690" text-anchor="middle" font-size="26">1 centromere in each product</text>
 		<text x="868" y="783" text-anchor="middle" font-size="26">Each has a gain and a loss</text>
 	</g>'''
-	root.append(svg_tools._xml.parse(cards))
-	path.write_bytes(lxml.etree.tostring(svg_tools.drawing.svg_root(root), encoding='ascii',
-		xml_declaration=True))
+	svg_tools.drawing.write_svg(path, 1200, 875, 'Inversion pairing and crossover products',
+		description, _paired_loop() + cards)
 
 
 #============================================
