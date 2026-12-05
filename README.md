@@ -4,7 +4,30 @@ Give your coding agent this README and describe what you want to draw. The Pytho
 provides reusable parts and recipes for editable SVGs of chromosomes, cells, molecular
 diagrams, and plots.
 
-![Gallery of SVG examples including cells, chromosomes, labels, and plots](gallery/index.webp)
+## SVG examples
+
+Browse the [full gallery](gallery/README.md) for editable SVGs and Python recipes, or
+skip to [Draw a figure](#draw-a-figure).
+
+### Chromosomes and inheritance
+
+![An operon with forward and reverse genes and two exon tracks](gallery/gene_features.webp)
+
+### Cells and organelles
+
+![Labeled animal, bacterial, yeast, fused yeast, and plant cell envelopes](gallery/cells.webp)
+
+### Molecular interactions
+
+![Receptors and signaling proteins in active, inactive, and phosphorylated states](gallery/signaling.webp)
+
+### Data plots
+
+![Line plot, bar chart, error bars, and histogram](gallery/plots.webp)
+
+### Drawing and typography
+
+![A flowchart using signal strength to activate or pause a response](gallery/annotations.webp)
 
 ## Browse illustrations
 

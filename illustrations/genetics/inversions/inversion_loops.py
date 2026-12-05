@@ -196,8 +196,8 @@ def image_006(body: lxml.etree._Element, source: dict) -> lxml.etree._Element:
 		group.extend(copy.deepcopy(item) for item in items if item.get('id', '').startswith(prefix))
 	group.extend(copy.deepcopy(item) for item in items if item.get('class') == 'gene-label')
 	lxml.etree.SubElement(root, f'{{{NS}}}image', {'x': '400', 'y': '325', 'width': '384', 'height': '142',
-		'href': 'data:image/png;base64,' + base64.b64encode(
-			(HERE / source['callout_png']).read_bytes()).decode('ascii')})
+		'href': 'data:image/webp;base64,' + base64.b64encode(
+			(HERE / source['callout_webp']).read_bytes()).decode('ascii')})
 	return root
 
 

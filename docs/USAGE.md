@@ -58,8 +58,9 @@ Check the recipe to see which files it reads and where it writes.
 
 ## Build the gallery
 
+Browse the [themed gallery](../gallery/README.md) for previews, editable SVGs, and recipe links.
 The gallery builder's `EXAMPLES` list defines which demos it runs. The builder writes an editable
-SVG and a white-background WebP preview for each demo, plus the [gallery index](../gallery/index.webp).
+SVG and a white-background WebP preview for each demo, plus the original contact sheet.
 [build_gallery.py](../svg_tools/examples/build_gallery.py)
 
 Build into a scratch directory before refreshing the checked-in gallery.
@@ -70,8 +71,7 @@ source source_me.sh && MPLCONFIGDIR="$PWD/_temp/mplconfig" \
 ```
 
 Omit `--output-dir` when refreshing the project's checked-in [gallery/](../gallery/).
-The gallery builder uses `rsvg-convert`. Review the individual previews and index after a
-drawing change.
+The gallery builder uses `rsvg-convert`. Review the individual previews after a drawing change.
 
 Four files have separate origins from the gallery build. The earlier specimen is
 [chromosome_tool.drawn.svg](../gallery/chromosome_tool.drawn.svg). The separately generated

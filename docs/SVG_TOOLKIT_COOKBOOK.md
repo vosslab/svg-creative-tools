@@ -1,7 +1,7 @@
 # SVG toolkit cookbook
 
 Run these recipes from the repository root. [SVG_TOOLKIT.md](SVG_TOOLKIT.md) lists the
-available parts and examples. The [gallery](../gallery/index.webp) shows rendered
+available parts and examples. The [gallery](../gallery/README.md) shows rendered
 compositions, and [SVG_VISUAL_STYLE.md](SVG_VISUAL_STYLE.md) explains their visual style
 and provenance guidance.
 

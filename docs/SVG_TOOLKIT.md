@@ -1,7 +1,7 @@
 # SVG toolkit capability catalogue
 
 Use `svg_tools` to author editable static SVG illustrations. Start with the
-[gallery](../gallery/index.webp) and the [cookbook](SVG_TOOLKIT_COOKBOOK.md) for complete
+[gallery](../gallery/README.md) and the [cookbook](SVG_TOOLKIT_COOKBOOK.md) for complete
 compositions. Follow [SVG_VISUAL_STYLE.md](SVG_VISUAL_STYLE.md) for original geometry,
 line hierarchy, color, and provenance. The author supplies geometry, labels, data and
 relationships.

@@ -2,7 +2,7 @@
 
 See [SVG_TOOLKIT.md](../docs/SVG_TOOLKIT.md) for the API catalogue,
 [SVG_VISUAL_STYLE.md](../docs/SVG_VISUAL_STYLE.md) for drawing conventions, and the
-[gallery](../gallery/index.webp) for examples.
+[gallery](../gallery/README.md) for examples.
 
 
 [drawing.py](drawing.py) provides small SVG fragments and a complete SVG writer.

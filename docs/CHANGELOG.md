@@ -22,6 +22,8 @@
 - Document the roles of reusable drawing code, figure recipes, SVG inputs, checked-in specimens,
   and scratch renders. Explain the requirements for viewport normalization, which previews the
   gallery builder regenerates, and where to find the separate chromosome 7 recipe.
+- Migrate 19 genetics artwork and mask inputs to lossless WebP. Update figure recipes and input
+  checksums, and show the artwork and masks in a browsable gallery.
 
 ### Fixes and Maintenance
 
@@ -31,6 +33,8 @@
   guide.
 - Explain how to brief a coding agent in the README and give readers a copyable SVG request in the
   usage guide.
+- Replace the README contact sheet with large previews grouped by theme. Add a gallery page with
+  all 17 previews and links to their editable SVGs and Python recipes.
 
 ### Removals and Deprecations
 

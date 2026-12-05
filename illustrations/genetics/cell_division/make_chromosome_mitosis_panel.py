@@ -20,10 +20,10 @@ SOURCES = DIRECTORY / 'mitosis_panel'
 
 
 #============================================
-def embedded_png(path: pathlib.Path) -> str:
+def embedded_webp(path: pathlib.Path) -> str:
 	"""Keep the finished SVG portable and independent of local raster paths."""
 	encoded = base64.b64encode(path.read_bytes()).decode('ascii')
-	result = '<image href="data:image/png;base64,' + encoded
+	result = '<image href="data:image/webp;base64,' + encoded
 	result += '" width="1037" height="1311"/>'
 	return result
 
@@ -87,8 +87,8 @@ def main(output_dir: pathlib.Path) -> None:
 	if len(objects) != 48 or sum(len(item['paths']) for item in objects) != 64:
 		raise ValueError('Source inventory requires 48 chromosomes and 64 chromatids')
 	overlay = chromosome_overlay(ledger)
-	body = embedded_png(SOURCES / 'background.png') + overlay
-	body += embedded_png(SOURCES / 'protected-leaders.png')
+	body = embedded_webp(SOURCES / 'background.webp') + overlay
+	body += embedded_webp(SOURCES / 'protected-leaders.webp')
 	output = output_dir / 'mitosis_panel.svg'
 	output.parent.mkdir(parents=True, exist_ok=True)
 	svg_tools.drawing.write_svg(output, 1037, 1311,

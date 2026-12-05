@@ -65,8 +65,8 @@ def source_bodies() -> tuple:
 def clean_bodies(root: lxml.etree._Element) -> None:
 	"""Use the reviewed frozen pixel layer, preserving all source annotations."""
 	image = root.find('.//{'+SVG+'}image[@id="artwork-1"]')
-	data = (BASE/'sources/cleaned_artwork.png').read_bytes()
-	image.set('{'+XLINK+'}href','data:image/png;base64,'+base64.b64encode(data).decode())
+	data = (BASE/'sources/cleaned_artwork.webp').read_bytes()
+	image.set('{'+XLINK+'}href','data:image/webp;base64,'+base64.b64encode(data).decode())
 
 
 def build(output_dir: pathlib.Path) -> None:

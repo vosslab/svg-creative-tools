@@ -51,8 +51,8 @@ def integrate_loci(root: lxml.etree._Element, source: dict) -> None:
 def generate(source_path: pathlib.Path, output_root: pathlib.Path) -> None:
 	"""Keep authored text/composition and replace source-data chromosome placeholders."""
 	sources = json.loads(source_path.read_text())
-	image_name = 'inversion_exercise_source.png'
-	image_uri = 'data:image/png;base64,' + base64.b64encode(
+	image_name = 'inversion_exercise_source.webp'
+	image_uri = 'data:image/webp;base64,' + base64.b64encode(
 		(source_path.parent / 'source_artwork' / image_name).read_bytes()).decode('ascii')
 	for relative, source in sources.items():
 		artwork = (source_path.parent / source['artwork']).read_text()

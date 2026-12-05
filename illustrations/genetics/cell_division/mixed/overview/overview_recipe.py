@@ -154,11 +154,11 @@ def build(output_dir: pathlib.Path) -> None:
 		fragment = chromosomes.sister_chromatid_parts(name,chromatids,
 			thickness=width,texture=False,labels=False).fragment
 		fragments.append(f'<g transform="translate({x} {y})">{fragment}</g>')
-	patch_data = (BASE/'sources/body_cleanup.png').read_bytes()
+	patch_data = (BASE/'sources/body_cleanup.webp').read_bytes()
 	overlay = lxml.etree.Element(f'{{{SVG}}}g', {'id':'shared-chromosome-migration',
 		'transform':'translate(21 78) scale(0.474375 0.4738955823)'})
 	lxml.etree.SubElement(overlay,f'{{{SVG}}}image',{'x':'0','y':'0','width':'1600','height':'747',
-		f'{{{XLINK}}}href':'data:image/png;base64,'+base64.b64encode(patch_data).decode()})
+		f'{{{XLINK}}}href':'data:image/webp;base64,'+base64.b64encode(patch_data).decode()})
 	for fragment in fragments:
 		overlay.append(svg_tools._xml.parse(fragment))
 	group.insert(1,overlay)

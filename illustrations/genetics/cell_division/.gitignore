@@ -1,19 +1,10 @@
-# Local artwork and prepared layers that retain its source pixels.
+# Local source artwork used by the recipes.
 /mitosis_panel/mitosis.jpg
-/mitosis_panel/background.png
-/mitosis_panel/protected-leaders.png
 /meiosis_panel/original.jpg
-/meiosis_panel/background.png
 /mixed/crossovers/sources/crossovers_chiasmata.svg
-/mixed/intro/sources/before_cleaned.png
 /mixed/intro/sources/chromatid_separation.svg
 /mixed/intro/sources/chromosome_before_replication.svg
 /mixed/intro/sources/chromosome_replication.svg
-/mixed/intro/sources/replication_cleaned.png
-/mixed/intro/sources/separation_cleaned.png
-/mixed/overview/sources/body_cleanup.png
 /mixed/overview/sources/meiosis_overview.svg
-/mixed/overview/sources/original_artwork.png
-/mixed/recombination/sources/cleaned_artwork.png
 /mixed/recombination/sources/recombinant_chromosomes.svg
 /mixed/recombination/sources/recombinant_chromosomes_review.svg

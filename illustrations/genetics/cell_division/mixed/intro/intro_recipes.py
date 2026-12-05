@@ -49,9 +49,9 @@ def panel_bodies(key: str) -> str:
 def replace_old_body_pixels(root: lxml.etree._Element, key: str) -> None:
 	"""Use the reviewed frozen pixel layer; source preservation is checked by the package."""
 	image = next(element for element in root.iter() if element.attrib.get('id') == 'artwork-1')
-	data = (SOURCE_DIR / f'{key}_cleaned.png').read_bytes()
+	data = (SOURCE_DIR / f'{key}_cleaned.webp').read_bytes()
 	image.set('{http://www.w3.org/1999/xlink}href',
-		'data:image/png;base64,' + base64.b64encode(data).decode('ascii'))
+		'data:image/webp;base64,' + base64.b64encode(data).decode('ascii'))
 
 
 #============================================

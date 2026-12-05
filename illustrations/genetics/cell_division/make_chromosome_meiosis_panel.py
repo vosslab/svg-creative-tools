@@ -17,7 +17,7 @@ SOURCES = DIRECTORY / 'meiosis_panel'
 
 def data_uri(path: pathlib.Path) -> str:
 	"""Embed the fixed prepared pixel layer without reprocessing it."""
-	return 'data:image/png;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
+	return 'data:image/webp;base64,' + base64.b64encode(path.read_bytes()).decode('ascii')
 
 
 def render() -> str:
@@ -44,8 +44,8 @@ def render() -> str:
 		part = svg_tools.chromosomes.chromosome_path_part(record['name'], model, path.d(),
 			thickness=record['width'], labels=False)
 		fragments.append(part.fragment)
-	background = data_uri(SOURCES / 'background.png')
-	protection = data_uri(SOURCES / 'foreground-protection.png')
+	background = data_uri(SOURCES / 'background.webp')
+	protection = data_uri(SOURCES / 'foreground-protection.webp')
 	svg = (
 		'<svg xmlns="http://www.w3.org/2000/svg" '
 		'xmlns:xlink="http://www.w3.org/1999/xlink" '
