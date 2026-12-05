@@ -2,52 +2,40 @@
   "source_archive": "Original meiosis/translocation illustration archive",
   "components": {
     "translocated_2_normal_2_subset.drawn.svg": {
-      "artwork": "source_artwork/component_translocated_2_normal_2_subset.svg",
-      "sha256": "6683d02220e0bd7772e6deab8387695db23c2b7ea86ea2b7a09e40547c7ab22a"
+      "artwork": "source_artwork/component_translocated_2_normal_2_subset.svg"
     },
     "reciprocal_translocation_gamete_products.drawn.svg": {
-      "artwork": "source_artwork/component_reciprocal_translocation_gamete_products.svg",
-      "sha256": "c66075b2d0c2400cf4474a7ecbf9f04df50bf27a7a8c19a83531d2e7b51c833b"
+      "artwork": "source_artwork/component_reciprocal_translocation_gamete_products.svg"
     },
     "normal_y_translocated_2_subset.drawn.svg": {
-      "artwork": "source_artwork/component_normal_y_translocated_2_subset.svg",
-      "sha256": "41f48b35a22e1694497dd5dbf2e1f17d3369461cd4361fa0ef08d551a3c90533"
+      "artwork": "source_artwork/component_normal_y_translocated_2_subset.svg"
     },
     "translocated_x_chromosome_strip.drawn.svg": {
-      "artwork": "source_artwork/component_translocated_x_chromosome_strip.svg",
-      "sha256": "892918c4bbfba57eb33eaa2c30174401d984875004aab7beab30a93f5562529d"
+      "artwork": "source_artwork/component_translocated_x_chromosome_strip.svg"
     },
     "ruby_translocation_chromosome_set.drawn.svg": {
-      "artwork": "source_artwork/component_ruby_translocation_chromosome_set.svg",
-      "sha256": "ef05fb57ecd0b426d87bd0142d21f3d0a32375a4b36e8f7f818f31ca619b2cf0"
+      "artwork": "source_artwork/component_ruby_translocation_chromosome_set.svg"
     },
     "translocated_2_chromosome_strip.drawn.svg": {
-      "artwork": "source_artwork/component_translocated_2_chromosome_strip.svg",
-      "sha256": "e33ecc184d38b3a61a6de43b3dc1a64b2860514826a6122e0524fe4d0bf15769"
+      "artwork": "source_artwork/component_translocated_2_chromosome_strip.svg"
     },
     "ruby-male.drawn.svg": {
-      "artwork": "source_artwork/component_ruby_male.svg",
-      "sha256": "9a4ae20890d6984058fd578396ef131d27b211fcb5128cd0cacad59fb548b2f3"
+      "artwork": "source_artwork/component_ruby_male.svg"
     },
     "translocated_x_normal_y_subset.drawn.svg": {
-      "artwork": "source_artwork/component_translocated_x_normal_y_subset.svg",
-      "sha256": "a3a1c5908fe4fe26074263dc9563d144aa32ff8b913b56b33ef1562211534a2c"
+      "artwork": "source_artwork/component_translocated_x_normal_y_subset.svg"
     },
     "normal_y_chromosome_strip.drawn.svg": {
-      "artwork": "source_artwork/component_normal_y_chromosome_strip.svg",
-      "sha256": "4d2be3ea1d36a663a345b798e60407eefa9f0ca6a6e28f461a5573dd64af4850"
+      "artwork": "source_artwork/component_normal_y_chromosome_strip.svg"
     },
     "pairing-spindle.drawn.svg": {
-      "artwork": "source_artwork/component_pairing_spindle.svg",
-      "sha256": "b66bbc4a269927cf19318ca9e969954f2c6ff63623a7df5505d2ad00a99eb00e"
+      "artwork": "source_artwork/component_pairing_spindle.svg"
     },
     "translocation-heterozygote.drawn.svg": {
-      "artwork": "source_artwork/component_translocation_heterozygote.svg",
-      "sha256": "18341987e531d87517b004feb8e650492c8f3eb60aeb21f65ea942f459553267"
+      "artwork": "source_artwork/component_translocation_heterozygote.svg"
     },
     "normal_chromosome_2_strip.drawn.svg": {
-      "artwork": "source_artwork/component_normal_chromosome_2_strip.svg",
-      "sha256": "1399e03adf39636dcf929f0f5027db41686b750b4cb56db929fdc37b8f33e248"
+      "artwork": "source_artwork/component_normal_chromosome_2_strip.svg"
     }
   },
   "figures": {

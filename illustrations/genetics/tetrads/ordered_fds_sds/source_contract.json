@@ -1,7 +1,6 @@
 {
   "ordered_before_meiosis": {
     "source": "ordered_before_meiosis.drawn.svg",
-    "sha256": "45ba47fd2790a20534a6a8c0b87b632fb19a840b0fb4be5261c3eff7e2243b34",
     "viewBox": "0 0 1200 500",
     "labels": {
       "First-Division Segregation": 1,
@@ -307,7 +306,6 @@
   },
   "ordered_meiosis_ii": {
     "source": "ordered_meiosis_ii.drawn.svg",
-    "sha256": "f260f49de9293425fd750b9ea827970bc4bb6626e34c4ee8ab846876e6a84fd4",
     "viewBox": "0 0 1200 750",
     "labels": {
       "First-Division Segregation": 1,
@@ -1048,7 +1046,6 @@
   },
   "ordered_mitosis": {
     "source": "ordered_mitosis.drawn.svg",
-    "sha256": "992c1245719a2b7b3a4cb31baab98c5939f9be9f7a51e277baae3afb6f168c46",
     "viewBox": "0 0 1200 940",
     "labels": {
       "First-Division Segregation": 1,

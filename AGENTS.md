@@ -4,6 +4,7 @@ docs/REPO_STYLE.md
 docs/PYTHON_STYLE.md
 docs/MARKDOWN_STYLE.md
 docs/PYTEST_STYLE.md
+docs/HUMAN_GUIDANCE.md
 
 Record edits in docs/CHANGELOG.md.
 

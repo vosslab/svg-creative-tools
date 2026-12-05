@@ -27,8 +27,8 @@ source source_me.sh && python3 -m illustrations.genetics.cell_division.make_chro
 
 The full karyotype batch requires the local artwork template
 `illustrations/genetics/karyotypes/templates/karyotype_preparation.svg` from the authoring
-checkout. It provides the empirical image for `karyotype_preparation.image.svg`. Check the
-template's location and checksum in [LOCAL_ARTWORK.md](LOCAL_ARTWORK.md) before running the batch.
+checkout. It provides the empirical image for `karyotype_preparation.image.svg`. See
+[LOCAL_ARTWORK.md](LOCAL_ARTWORK.md#local-empirical-inputs) for the required local inputs.
 The remaining figures cover chromosome forms, karyotyping, mitosis, and chromosome movement.
 [karyotype_figures.py](karyotypes/karyotype_figures.py)
 

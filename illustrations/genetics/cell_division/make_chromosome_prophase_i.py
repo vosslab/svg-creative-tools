@@ -16,7 +16,7 @@ ORANGE = '#C86A35'
 CELL = '#F2F7F7'
 FRAME = '#D5E4E5'
 WIDTH = 1100
-HEIGHT = 1660
+HEIGHT = 1560
 
 
 #============================================
@@ -32,7 +32,7 @@ def label(x: float, y: float, value: str, size: float, *, bold: bool = False,
 
 
 #============================================
-def panel(y: float, stage: str, subtitle: str, number: int) -> str:
+def panel(y: float, stage: str, number: int) -> str:
 	"""Make a numbered panel with an intentionally calm cell boundary."""
 	return (
 		f'<g id="{stage.lower()}-stage">'
@@ -42,7 +42,6 @@ def panel(y: float, stage: str, subtitle: str, number: int) -> str:
 		f'<text x="84" y="{y + 51:g}" text-anchor="middle" '
 		f'font-family="Atkinson Hyperlegible Next, sans-serif" font-size="22" fill="white">{number}</text>'
 		+ label(123, y + 51, stage, 31, bold=True, anchor='start')
-		+ label(123, y + 80, subtitle, 19, anchor='start')
 		+ f'<rect x="76" y="{y + 101:g}" width="948" height="145" rx="72" fill="{CELL}" '
 		f'stroke="#A8C4CA" stroke-width="2"/>'
 		'</g>'
@@ -80,7 +79,17 @@ def draw_chromatid(name: str, model: topology.Chromatid,
 
 
 #============================================
-def recombinants(blue: topology.Chromatid, orange: topology.Chromatid) -> tuple[topology.Chromatid, topology.Chromatid]:
+def draw_chromatid_path(name: str, model: topology.Chromatid, path_d: str,
+	*, thickness: float = 13) -> str:
+	"""Render a chromatid on the exact authored path used by this teaching pose."""
+	return svg_tools.chromosomes.render_path(
+		name, model, path_d, width=thickness, palette=palette_for(model), texture=False,
+	).fragment
+
+
+#============================================
+def recombinants(blue: topology.Chromatid,
+	orange: topology.Chromatid) -> tuple[topology.Chromatid, topology.Chromatid]:
 	"""Exchange distal material between two nonsister chromatids after their centromeres."""
 	blue_left, blue_right = topology.split(blue, .62)
 	orange_left, orange_right = topology.split(orange, .62)
@@ -101,10 +110,7 @@ def build(output: pathlib.Path, *, stage_slice: str = 'all') -> None:
 	orange_pair = topology.replicate(orange)
 	blue_orange, orange_blue = recombinants(blue_pair.first, orange_pair.first)
 
-	body = '<rect width="1100" height="1660" fill="#FFFFFF"/>'
-	body += label(550, 54, 'Prophase I: one homolog pair becomes a connected bivalent', 34, bold=True)
-	body += label(550, 84, 'Sister chromatids were made before meiosis. This is a simplified, not-to-scale teaching diagram.', 19)
-	body += '<g id="key">'
+	body = '<g id="key">'
 	body += '<path d="M 80 113 H 112" stroke="#167C9A" stroke-width="13" stroke-linecap="round"/>'
 	body += label(123, 119, 'one homolog', 17, anchor='start')
 	body += '<path d="M 324 113 H 356" stroke="#C86A35" stroke-width="13" stroke-linecap="round"/>'
@@ -114,39 +120,54 @@ def build(output: pathlib.Path, *, stage_slice: str = 'all') -> None:
 	body += label(1018, 119, 'paired strands = sisters', 17, anchor='end')
 	body += '</g>'
 
-	stages = (
-		(150, 'Leptotene', 'Chromosomes condense; homologs are not yet paired.'),
-		(450, 'Zygotene', 'Synapsis begins; this schematic starts at a paired tip and spreads like a zipper.'),
-		(750, 'Pachytene', 'Synapsis is complete; one nonsister exchange is shown.'),
-		(1050, 'Diplotene', 'Synapsis ends; homologs remain held at a chiasma.'),
-		(1350, 'Diakinesis', 'Maximum condensation; the chiasma persists before division I.'),
-	)
-	for number, (y, stage, subtitle) in enumerate(stages, start=1):
-		body += panel(y, stage, subtitle, number)
+	stages = ((150, 'Leptotene'), (450, 'Zygotene'), (750, 'Pachytene'),
+		(1050, 'Diplotene'), (1350, 'Diakinesis'))
+	for number, (y, stage) in enumerate(stages, start=1):
+		body += panel(y, stage, number)
 
 	# Leptotene: long, independently condensed duplicated homologs.
 	body += '<g id="leptotene-chromosomes">'
-	body += draw_sisters('leptotene-blue', blue_pair, ((365, 376), (345, 330), (365, 279)), thickness=12)
-	body += draw_sisters('leptotene-orange', orange_pair, ((708, 376), (730, 330), (708, 279)), thickness=12)
-	body += label(536, 420, 'duplicated homologs remain separate', 17)
+	body += draw_chromatid_path('leptotene-blue-first', blue_pair.first,
+		'M 354 373 C 330 334, 336 305, 357 274', thickness=12)
+	body += draw_chromatid_path('leptotene-blue-second', blue_pair.second,
+		'M 371 373 C 347 334, 353 305, 374 274', thickness=12)
+	body += draw_chromatid_path('leptotene-orange-first', orange_pair.first,
+		'M 699 373 C 723 334, 717 305, 696 274', thickness=12)
+	body += draw_chromatid_path('leptotene-orange-second', orange_pair.second,
+		'M 716 373 C 740 334, 734 305, 713 274', thickness=12)
 	body += '</g>'
 
 	# Zygotene: tips approach first, while lower regions remain separate.
 	body += '<g id="zygotene-synapsis">'
-	body += '<path d="M 535 548 C 542 541, 551 541, 558 548" fill="none" stroke="#BFD2D5" stroke-width="15" stroke-linecap="round"/>'
-	body += draw_sisters('zygotene-blue', blue_pair, ((403, 676), (445, 620), (535, 548)), thickness=13)
-	body += draw_sisters('zygotene-orange', orange_pair, ((690, 676), (648, 620), (558, 548)), thickness=13)
-	body += label(550, 720, 'paired at the tips', 17)
+	body += (
+		'<path d="M 534 569 C 544 562, 556 562, 566 569" fill="none" '
+		'stroke="#BFD2D5" stroke-width="15" stroke-linecap="round"/>'
+	)
+	body += draw_chromatid_path('zygotene-blue-first', blue_pair.first,
+		'M 397 673 C 432 631, 480 590, 543 569', thickness=13)
+	body += draw_chromatid_path('zygotene-blue-second', blue_pair.second,
+		'M 414 677 C 449 636, 493 599, 551 577', thickness=13)
+	body += draw_chromatid_path('zygotene-orange-first', orange_pair.first,
+		'M 703 673 C 668 631, 620 590, 557 569', thickness=13)
+	body += draw_chromatid_path('zygotene-orange-second', orange_pair.second,
+		'M 686 677 C 651 636, 607 599, 549 577', thickness=13)
 	body += '</g>'
 
 	# Pachytene: four chromatids, with a material-conserving exchange in the two inner chromatids.
 	body += '<g id="pachytene-tetrad">'
-	body += '<path d="M 486 969 C 510 926, 510 874, 486 830" fill="none" stroke="#B9CCD0" stroke-width="46" stroke-linecap="round"/>'
-	body += draw_chromatid('pachytene-blue-outer', blue_pair.second, ((451, 970), (447, 900), (451, 830)))
-	body += draw_chromatid('pachytene-blue-orange', blue_orange, ((486, 970), (490, 900), (486, 830)))
-	body += draw_chromatid('pachytene-orange-blue', orange_blue, ((520, 970), (516, 900), (520, 830)))
-	body += draw_chromatid('pachytene-orange-outer', orange_pair.second, ((555, 970), (559, 900), (555, 830)))
-	body += '<path d="M 488 907 C 500 892, 507 892, 518 907" fill="none" stroke="#FFFFFF" stroke-width="5"/>'
+	body += (
+		'<path d="M 488 964 C 508 933, 508 892, 488 864" fill="none" stroke="#B9CCD0" '
+		'stroke-width="46" stroke-linecap="round"/>'
+	)
+	body += draw_chromatid_path('pachytene-blue-outer', blue_pair.second,
+		'M 455 966 C 451 930, 451 900, 455 866')
+	body += draw_chromatid_path('pachytene-blue-orange', blue_orange,
+		'M 488 966 C 492 930, 492 900, 488 866')
+	body += draw_chromatid_path('pachytene-orange-blue', orange_blue,
+		'M 522 966 C 518 930, 518 900, 522 866')
+	body += draw_chromatid_path('pachytene-orange-outer', orange_pair.second,
+		'M 555 966 C 559 930, 559 900, 555 866')
+	body += '<path d="M 490 906 C 501 891, 509 891, 520 906" fill="none" stroke="#FFFFFF" stroke-width="5"/>'
 	body += label(715, 873, 'synaptonemal', 16, anchor='start')
 	body += label(715, 893, 'complex (simplified)', 16, anchor='start')
 	body += '<path d="M 680 918 H 545" stroke="#526E76" stroke-width="2" marker-end="url(#prophase-arrow)"/>'
@@ -156,24 +177,30 @@ def build(output: pathlib.Path, *, stage_slice: str = 'all') -> None:
 
 	# Diplotene: homologs pull apart but are physically retained at the exchange point.
 	body += '<g id="diplotene-chiasma">'
-	body += draw_chromatid('diplotene-blue-outer', blue_pair.second, ((362, 1277), (410, 1226), (468, 1178)), thickness=15)
-	body += draw_chromatid('diplotene-blue-orange', blue_orange, ((396, 1278), (452, 1234), (550, 1205)), thickness=15)
-	body += draw_chromatid('diplotene-orange-blue', orange_blue, ((704, 1278), (648, 1234), (550, 1205)), thickness=15)
-	body += draw_chromatid('diplotene-orange-outer', orange_pair.second, ((738, 1277), (690, 1226), (632, 1178)), thickness=15)
-	body += '<circle cx="550" cy="1205" r="13" fill="none" stroke="#76538D" stroke-width="5"/>'
-	body += '<path d="M 680 1205 H 567" stroke="#526E76" stroke-width="2" marker-end="url(#prophase-arrow)"/>'
-	body += label(704, 1213, 'chiasma', 18, anchor='start')
-	body += label(704, 1234, 'retains the bivalent', 16, anchor='start')
+	body += draw_chromatid_path('diplotene-blue-outer', blue_pair.second,
+		'M 362 1277 C 406 1235, 432 1206, 468 1178', thickness=15)
+	body += draw_chromatid_path('diplotene-blue-orange', blue_orange,
+		'M 396 1278 C 448 1236, 496 1228, 585 1188', thickness=15)
+	body += draw_chromatid_path('diplotene-orange-blue', orange_blue,
+		'M 704 1278 C 652 1236, 604 1228, 515 1188', thickness=15)
+	body += draw_chromatid_path('diplotene-orange-outer', orange_pair.second,
+		'M 738 1277 C 694 1235, 668 1206, 632 1178', thickness=15)
+	body += '<circle cx="550" cy="1212" r="15" fill="none" stroke="#76538D" stroke-width="5"/>'
+	body += '<path d="M 690 1212 H 568" stroke="#526E76" stroke-width="2" marker-end="url(#prophase-arrow)"/>'
+	body += label(714, 1220, 'chiasma', 18, anchor='start')
 	body += '</g>'
 
 	# Diakinesis: shorter, thicker sister pairs still linked at a single visible chiasma.
 	body += '<g id="diakinesis-bivalent">'
-	body += draw_chromatid('diakinesis-blue-outer', blue_pair.second, ((401, 1582), (460, 1547), (510, 1486)), thickness=20)
-	body += draw_chromatid('diakinesis-blue-orange', blue_orange, ((440, 1585), (492, 1550), (550, 1528)), thickness=20)
-	body += draw_chromatid('diakinesis-orange-blue', orange_blue, ((660, 1585), (608, 1550), (550, 1528)), thickness=20)
-	body += draw_chromatid('diakinesis-orange-outer', orange_pair.second, ((699, 1582), (640, 1547), (590, 1486)), thickness=20)
-	body += '<circle cx="550" cy="1528" r="14" fill="none" stroke="#76538D" stroke-width="5"/>'
-	body += label(550, 1620, 'condensed bivalent, still connected at one chiasma', 17)
+	body += draw_chromatid_path('diakinesis-blue-outer', blue_pair.second,
+		'M 401 1582 C 450 1550, 476 1514, 510 1486', thickness=20)
+	body += draw_chromatid_path('diakinesis-blue-orange', blue_orange,
+		'M 440 1585 C 484 1557, 520 1549, 575 1510', thickness=20)
+	body += draw_chromatid_path('diakinesis-orange-blue', orange_blue,
+		'M 660 1585 C 616 1557, 580 1549, 525 1510', thickness=20)
+	body += draw_chromatid_path('diakinesis-orange-outer', orange_pair.second,
+		'M 699 1582 C 650 1550, 624 1514, 590 1486', thickness=20)
+	body += '<circle cx="550" cy="1536" r="15" fill="none" stroke="#76538D" stroke-width="5"/>'
 	body += '</g>'
 
 	body += ('<defs><marker id="prophase-arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" '
@@ -183,6 +210,8 @@ def build(output: pathlib.Path, *, stage_slice: str = 'all') -> None:
 		'pachytene, diplotene, and diakinesis. Teal and orange distinguish homologs; paired '
 		'strands show sisters; pale collars show centromeres and purple rings show chiasmata.'
 	)
+	if stage_slice == 'all':
+		body = f'<g transform="translate(0 -95)">{body}</g>'
 	svg_tools.drawing.write_svg(output, WIDTH, HEIGHT, 'Five substages of prophase I', description, body)
 	if stage_slice != 'all':
 		write_stage_slice(output, stage_slice)
@@ -192,6 +221,7 @@ def build(output: pathlib.Path, *, stage_slice: str = 'all') -> None:
 def write_stage_slice(output: pathlib.Path, stage_slice: str) -> None:
 	"""Keep either early or late stage pair in a compact review-ready SVG."""
 	selected = {'early': ('leptotene', 'zygotene'), 'late': ('diplotene', 'diakinesis')}[stage_slice]
+	stage_names = {'early': 'leptotene and zygotene', 'late': 'diplotene and diakinesis'}
 	root = svg_tools._xml.read(output)
 	for child in list(root):
 		identifier = child.get('id', '')
@@ -202,9 +232,13 @@ def write_stage_slice(output: pathlib.Path, stage_slice: str) -> None:
 	for child in root:
 		if child.get('id', '').split('-', 1)[0] in selected:
 			child.set('transform', f'translate(0 {shift})')
-	root.set('height', '768')
-	root.set('viewBox', '0 0 1100 768')
+	root.set('height', '655')
+	root.set('viewBox', '0 95 1100 655')
 	root.find('{http://www.w3.org/2000/svg}title').text = f'Prophase I {stage_slice} substages'
+	root.find('{http://www.w3.org/2000/svg}desc').text = (
+		f'Original teaching schematic of the prophase I substages {stage_names[stage_slice]}. '
+		'Teal and orange distinguish homologs; paired strands show sisters.'
+	)
 	output.write_bytes(lxml.etree.tostring(svg_tools.drawing.svg_root(root), encoding='ascii'))
 
 

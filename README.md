@@ -1,8 +1,8 @@
 # SVG Creative Tools
 
-Give your coding agent this README and describe what you want to draw. The Python toolkit
-provides reusable parts and recipes for editable SVGs of chromosomes, cells, molecular
-diagrams, and plots.
+Python tools for drawing editable scientific SVGs from authored data and geometry.
+The toolkit composes chromosomes, cells, molecular schematics, diagrams, and plots from parts
+with painted bounds and named attachment points.
 
 ## SVG examples
 

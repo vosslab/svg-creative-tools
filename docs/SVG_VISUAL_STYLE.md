@@ -70,9 +70,16 @@ Use the existing text helpers for measurement, wrapping, gene italics, and scrip
 text horizontal when possible, with a consistent visual hierarchy across related panels.
 Preserve labels, values, scientific notation, ordering, and relationship meanings.
 
-Place labels next to their objects with clear whitespace. Use callouts only when a direct
-label is ambiguous. Put associated object labels in the SVG. Keep explanatory captions
-with the surrounding publication. Review the complete figure at its intended display size.
+Keep the SVG focused on the artwork. Place object labels, panel names, axes, and keys
+next to the features they explain. Use callouts when a direct label would be ambiguous.
+Put the visible figure title, explanatory caption, and exercise instructions in the Djot
+slide or Markdown page. Keep the SVG's non-rendering `title` and `desc` for accessibility.
+
+For Markdown, use a heading above the WebP and a caption in prose next to it. Use a
+two-column GitHub Flavored Markdown table with a header row for a 2-by-2 comparison
+that remains legible at half width. Put the WebP and its caption in the same cell.
+Inspect the images at their display size and give dense figures the full page width.
+[Genetics artwork examples](../illustrations/genetics/LOCAL_ARTWORK.md)
 
 Fit the SVG viewport closely around its visible content, including labels, stroke widths
 and arrowheads, with a small clear margin. Use the assembled parts' painted bounds or an

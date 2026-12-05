@@ -26,12 +26,12 @@ def label(x: float, y: float, value: str, size: float, *, bold: bool = False,
 
 
 #============================================
-def frame(x: float, y: float, width: float, height: float, title: str, subtitle: str) -> str:
-	"""Draw one self-contained panel with its own title and reading cue."""
+def frame(x: float, y: float, width: float, height: float, title: str) -> str:
+	"""Draw one self-contained panel with its stage label."""
 	panel_id = title.lower().replace(' ', '-').replace('+', 'and')
 	return (f'<g id="{panel_id}"><rect x="{x}" y="{y}" width="{width}" height="{height}" rx="24" '
 		f'fill="#FFFFFF" stroke="#D4E3E7" stroke-width="3"/>{label(x + 28, y + 42, title, 30, bold=True, anchor="start")}'
-		f'{label(x + 28, y + 76, subtitle, 20, anchor="start")}</g>')
+		'</g>')
 
 
 #============================================
@@ -94,17 +94,13 @@ def part(item: svg_tools.parts.SvgPart) -> str:
 def mitosis_body() -> str:
 	"""Return a four-stage mitosis schematic using one homolog pair throughout."""
 	teal, orange, teal_pair, orange_pair, palette = chromosome_models()
-	body = label(600, 48, 'Mitosis sorts sister chromatids into matching cells', 36, bold=True)
-	body += label(600, 80, 'One teal and one orange homolog are followed through every panel.', 21)
-	for x, y, title, subtitle in ((45, 120, 'Prophase', 'Duplicated chromosomes condense'),
-		(630, 120, 'Metaphase', 'Centromeres share one plate'),
-		(45, 515, 'Anaphase', 'Sisters move to opposite poles'),
-		(630, 515, 'Telophase + cytokinesis', 'Nuclei reform; cells divide')):
-		body += frame(x, y, 525, 350, title, subtitle)
+	body = ''
+	for x, y, title in ((45, 120, 'Prophase'), (630, 120, 'Metaphase'),
+		(45, 515, 'Anaphase'), (630, 515, 'Telophase + cytokinesis')):
+		body += frame(x, y, 525, 350, title)
 	body += cell(98, 215, 420, 190, 'mitosis-prophase-cell') + nucleus(308, 310, 73, 'mitosis-prophase-nucleus')
 	body += part(render('mitosis-prophase-teal', teal_pair, (252, 267), (252, 353), palette))
 	body += part(render('mitosis-prophase-orange', orange_pair, (363, 267), (363, 353), palette))
-	body += label(308, 438, 'Each chromosome has two sister chromatids.', 18)
 	body += cell(683, 215, 420, 190, 'mitosis-metaphase-cell')
 	body += '<path d="M 893 238 V 382" stroke="#738E9B" stroke-width="2" stroke-dasharray="7 7"/>'
 	meta_teal = render('mitosis-metaphase-teal', teal_pair, (843, 270), (943, 270), palette)
@@ -120,14 +116,12 @@ def mitosis_body() -> str:
 	body += fibers((126, 705), (490, 705), (left_teal.anchors['centromere'], left_orange.anchors['centromere']),
 		(right_teal.anchors['centromere'], right_orange.anchors['centromere']), 'mitosis-anaphase-fibers')
 	body += ''.join(part(item) for item in (left_teal, left_orange, right_teal, right_orange))
-	body += label(308, 833, 'Each pole receives one copy of each chromosome.', 18)
 	body += cell(684, 610, 185, 190, 'mitosis-daughter-left-cell')
 	body += cell(917, 610, 185, 190, 'mitosis-daughter-right-cell')
 	for x, suffix in ((776, 'left'), (1009, 'right')):
 		body += nucleus(x, 705, 62, f'mitosis-daughter-{suffix}-nucleus')
 		body += part(render(f'mitosis-daughter-{suffix}-teal', teal, (x - 22, 670), (x - 22, 740), palette, width=15))
 		body += part(render(f'mitosis-daughter-{suffix}-orange', orange, (x + 22, 670), (x + 22, 740), palette, width=15))
-	body += label(893, 833, 'Two matching daughter cells', 18)
 	return body
 
 
@@ -135,37 +129,30 @@ def mitosis_body() -> str:
 def meiosis_body() -> str:
 	"""Return a six-stage, two-column sorting schematic of meiosis."""
 	teal, orange, teal_pair, orange_pair, palette = chromosome_models()
-	body = label(600, 48, 'Meiosis sorts one homolog pair into four haploid products', 35, bold=True)
-	body += label(600, 80, 'Teal and orange are one homolog pair. This figure focuses on chromosome sorting.', 20)
-	for x, y, title, subtitle in ((45, 120, 'Prophase I', 'Homologs pair'),
-		(630, 120, 'Metaphase I', 'Homologs face opposite poles'),
-		(45, 555, 'After meiosis I', 'One homolog per cell; sisters stay joined'),
-		(630, 555, 'Metaphase II', 'Sister chromatids prepare to separate'),
-		(45, 990, 'Anaphase II', 'Sisters separate in each cell'),
-		(630, 990, 'Four products', 'Each product is haploid')):
-		body += frame(x, y, 525, 385, title, subtitle)
+	body = ''
+	for x, y, title in ((45, 120, 'Prophase I'), (630, 120, 'Metaphase I'),
+		(45, 555, 'After meiosis I'), (630, 555, 'Metaphase II'),
+		(45, 990, 'Anaphase II'), (630, 990, 'Four products')):
+		body += frame(x, y, 525, 385, title)
 	body += cell(110, 225, 395, 195, 'meiosis-prophase-one-cell')
 	body += part(render('meiosis-prophase-one-teal', teal_pair, (250, 268), (250, 372), palette))
 	body += part(render('meiosis-prophase-one-orange', orange_pair, (364, 268), (364, 372), palette))
-	body += label(308, 454, 'Homologs are adjacent; sister pairs are still intact.', 18)
 	body += cell(695, 225, 395, 195, 'meiosis-metaphase-one-cell')
 	meta_teal = render('meiosis-metaphase-one-teal', teal_pair, (793, 323), (865, 323), palette)
 	meta_orange = render('meiosis-metaphase-one-orange', orange_pair, (920, 323), (992, 323), palette)
 	body += '<path d="M 893 248 V 398" stroke="#738E9B" stroke-width="2" stroke-dasharray="7 7"/>'
 	body += fibers((725, 323), (1060, 323), (meta_teal.anchors['centromere'],),
 		(meta_orange.anchors['centromere'],), 'meiosis-metaphase-one-fibers')
-	body += part(meta_teal) + part(meta_orange) + label(893, 454, 'Each homolog attaches to its own pole.', 18)
+	body += part(meta_teal) + part(meta_orange) + label(893, 454, 'metaphase plate', 18)
 	for x, model, color_name in ((173, teal_pair, 'teal'), (392, orange_pair, 'orange')):
 		body += cell(x - 76, 670, 152, 170, f'meiosis-one-{color_name}-cell')
 		body += part(render(f'meiosis-one-{color_name}-pair', model, (x, 710), (x, 800), palette))
-	body += label(308, 873, 'Chromosome number is halved; no DNA replication follows.', 18)
 	for x, model, color_name in ((755, teal_pair, 'teal'), (1030, orange_pair, 'orange')):
 		body += cell(x - 92, 670, 184, 170, f'meiosis-two-{color_name}-cell')
 		model_part = render(f'meiosis-two-{color_name}-pair', model, (x - 42, 754), (x + 42, 754), palette)
 		center = (model_part.anchors['centromere'],)
 		body += fibers((x - 72, 754), (x + 72, 754), center, center, f'meiosis-two-{color_name}-fibers')
 		body += part(model_part)
-	body += label(893, 873, 'The two cells divide independently.', 18)
 	for x, model, color_name in ((173, teal, 'teal'), (392, orange, 'orange')):
 		body += cell(x - 76, 1105, 152, 170, f'anaphase-two-{color_name}-cell')
 		left = render(f'anaphase-two-{color_name}-left', model, (x - 43, 1143), (x - 43, 1228), palette, width=14)
@@ -173,26 +160,23 @@ def meiosis_body() -> str:
 		body += fibers((x - 63, 1185), (x + 63, 1185), (left.anchors['centromere'],),
 			(right.anchors['centromere'],), f'anaphase-two-{color_name}-fibers')
 		body += part(left) + part(right)
-	body += label(308, 1308, 'Each original sister pair sends one chromatid to each pole.', 18)
 	for x, model, suffix in ((720, teal, 'one'), (838, teal, 'two'), (956, orange, 'three'), (1074, orange, 'four')):
 		body += cell(x - 47, 1140, 94, 135, f'meiosis-product-{suffix}')
 		body += part(render(f'meiosis-product-{suffix}-chromatid', model, (x, 1167), (x, 1248), palette, width=13))
-	body += label(893, 1308, 'Four products: two teal and two orange in this example.', 18)
-	body += label(600, 1438, 'This panel follows chromosome sorting. See the crossover figure for exchange.', 18)
 	return body
 
 
 #============================================
 def write_mitosis(path: pathlib.Path) -> None:
 	"""Write the original mitosis panel to the requested path."""
-	svg_tools.drawing.write_svg(path, 1200, 880, 'Mitosis chromosome sorting',
+	svg_tools.drawing.write_svg(path, 1200, 780, 'Mitosis chromosome sorting',
 		'Four panels follow one homolog pair through prophase, metaphase, anaphase, and telophase with cytokinesis.',
-		mitosis_body())
+		f'<g transform="translate(0 -100)">{mitosis_body()}</g>')
 
 
 #============================================
 def write_meiosis(path: pathlib.Path) -> None:
 	"""Write the original meiosis panel to the requested path."""
-	svg_tools.drawing.write_svg(path, 1200, 1475, 'Meiosis chromosome sorting',
+	svg_tools.drawing.write_svg(path, 1200, 1300, 'Meiosis chromosome sorting',
 		'Six panels follow one homolog pair through meiosis I and meiosis II to four haploid products. '
-		'The crossover figure shows an exchange.', meiosis_body())
+		'The crossover figure shows an exchange.', f'<g transform="translate(0 -100)">{meiosis_body()}</g>')

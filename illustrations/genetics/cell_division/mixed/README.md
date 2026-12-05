@@ -13,5 +13,5 @@ divisions, chromosome exchange, and the resulting chromatids. They draw the chro
 bodies and labels with the toolkit's SVG parts. See the
 [genetics artwork gallery](../../LOCAL_ARTWORK.md) for the editable gallery specimens.
 
-[frozen_input_hashes.json](frozen_input_hashes.json) and [provenance.json](provenance.json)
-record the source artwork and builds from the earlier composite versions.
+[provenance.json](provenance.json) records the source and output paths from the earlier composite
+versions.

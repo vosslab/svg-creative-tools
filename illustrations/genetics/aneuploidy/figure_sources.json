@@ -9,8 +9,7 @@
       773.858285522461,
       488.6220434570312
     ],
-    "live_text_nodes": 12,
-    "sha256": "2ce1beba02dcb6b9c7c6222594cb033aedf975916d85cb1ae409a15fe7c29595"
+    "live_text_nodes": 12
   },
   {
     "asset": "gene_density.svg",
@@ -22,8 +21,7 @@
       746.0787573242187,
       488.6220434570312
     ],
-    "live_text_nodes": 10,
-    "sha256": "6c63e104eb983a6e7e7e9d5057ff09c51f376dab4457aa2091487fca82fb144c"
+    "live_text_nodes": 10
   },
   {
     "asset": "amniocentesis.svg",
@@ -35,8 +33,7 @@
       627.0236364746094,
       491.1023583984375
     ],
-    "live_text_nodes": 24,
-    "sha256": "76fcfe1992153563c5b19b0e58322a6c1e8ced03c40a1db42518bb7a579545da"
+    "live_text_nodes": 24
   },
   {
     "asset": "chorionic_villus_sampling.svg",
@@ -48,8 +45,7 @@
       619.0866284179688,
       491.1023583984375
     ],
-    "live_text_nodes": 22,
-    "sha256": "6289ac62b0eecc88b2dfe7f420e4b8e41488e784b6aac14c4b498de19ad936d9"
+    "live_text_nodes": 22
   },
   {
     "asset": "nondisjunction_meiosis_i.svg",
@@ -61,8 +57,7 @@
       690.5197009277343,
       131.45669189453125
     ],
-    "live_text_nodes": 4,
-    "sha256": "9cc5353ff3ee6e6ba78246412f080b17b4a77cd99faf0d397e153625084d064e"
+    "live_text_nodes": 4
   },
   {
     "asset": "nondisjunction_meiosis_ii.svg",
@@ -74,8 +69,7 @@
       690.5197009277343,
       312.5196826171875
     ],
-    "live_text_nodes": 8,
-    "sha256": "b000afcedabec3b407a63fab1224d655c737528810e3292b3aafb68de91b199e"
+    "live_text_nodes": 8
   },
   {
     "asset": "nondisjunction_gametes.svg",
@@ -87,7 +81,6 @@
       690.5197009277343,
       491.1023583984375
     ],
-    "live_text_nodes": 47,
-    "sha256": "ddd335912f25fb7d45289bfa59cdcbe2d9959dada2cd31ab5f1f78738b1c8b47"
+    "live_text_nodes": 47
   }
 ]

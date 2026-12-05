@@ -2,7 +2,6 @@
 """Compose reciprocal translocation components with source-backed associations."""
 
 import argparse
-import hashlib
 import json
 import pathlib
 
@@ -27,8 +26,6 @@ def compose(name: str, specification: dict,
 			markup = path.read_bytes()
 		else:
 			markup = (HERE / component['artwork']).read_bytes()
-			if hashlib.sha256(markup).hexdigest() != component['sha256']:
-				raise ValueError(f"Frozen component hash differs: {placement['asset']}")
 		component_root = svg_tools._xml.parse_document(markup)
 		svg_tools.drawing.remove_canvas_background(component_root)
 		markup = lxml.etree.tostring(component_root, encoding='unicode')
@@ -67,7 +64,7 @@ def main() -> None:
 	parser = argparse.ArgumentParser(description=__doc__)
 	parser.add_argument('--output-dir', type=pathlib.Path, required=True)
 	parser.add_argument('--components-dir', type=pathlib.Path,
-		help='Use shared-geometry component SVGs instead of frozen source bodies.')
+		help='Use shared-geometry component SVGs in place of the bundled source artwork.')
 	args = parser.parse_args()
 	data_path = HERE / 'reciprocal_composition_models.json'
 	data: dict = json.loads(data_path.read_text())

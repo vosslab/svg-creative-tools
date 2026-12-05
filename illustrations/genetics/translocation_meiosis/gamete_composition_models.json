@@ -1923,7 +1923,6 @@
     ]
   },
   "reference": "reciprocal_translocation_gamete_products.drawn.svg",
-  "reference_sha256": "c66075b2d0c2400cf4474a7ecbf9f04df50bf27a7a8c19a83531d2e7b51c833b",
   "models": {
     "1": {
       "segments": [
@@ -2633,7 +2632,6 @@
   },
   "robertsonian": {
     "reference": "robertsonian_gamete_products.drawn.svg",
-    "reference_sha256": "ee543b048bd17f5e53e0b8d29ba6a6afd43a5ca29c81abcd172f7e29f1d5dcba",
     "source_figure_numbers": [
       57,
       58

@@ -37,10 +37,15 @@
   guide.
 - Explain how to brief a coding agent in the README and give readers a copyable SVG request in the
   usage guide.
+- Open the README with a description of the Python toolkit and its editable SVG parts.
 - Replace the README contact sheet with large previews grouped by theme. Add a gallery page with
   all 17 previews and links to their editable SVGs and Python recipes.
 - Add rendered examples throughout the repository's Markdown, including recipe indexes,
   provenance pages, and toolkit guides.
+- Remove redundant SVG checksums from figure recipes and source records. Accept metadata-only
+  edits to SVG inputs while keeping XML and layout validation.
+- Keep visible figure titles, captions, and exercise instructions in Markdown or Djot.
+  Regenerate the editable genetics artwork and its WebP previews around the labeled drawings.
 
 ![Gene features preview from the themed README gallery](../gallery/gene_features.webp)
 
@@ -54,3 +59,4 @@
 - Review repository organization and plan improvements to recipe discovery, gallery
   regeneration, and the placement example.
 - Document Python checks that honor the repository's bytecode suppression setting.
+- Record pre-production design guidance for changing foundational contracts and fixing root causes.

@@ -30,7 +30,7 @@ def label(x: int, y: int, text: str, size: int, *, bold: bool = False) -> str:
 
 #============================================
 def write_inversion_testcross(path: pathlib.Path, *, exercise: bool) -> None:
-	"""Draw the parent map, and add the testcross observations in the exercise."""
+	"""Draw parent maps and observed gamete classes for an inversion testcross."""
 	left_x, length = 100, 840
 	start, stop = .22, .78
 	standard = topology.chromosome('standard', length=length, centromere=.18,
@@ -43,10 +43,10 @@ def write_inversion_testcross(path: pathlib.Path, *, exercise: bool) -> None:
 	topology.validate_conservation((other,), (inverted,))
 
 	title = 'Inversion testcross' if exercise else 'Marker order in an inversion heterozygote'
-	body = label(520, 60, title, 38, bold=True)
+	body = ''
 	for y, heading, color, model in (
-		(164, 'Standard homolog', BLUE, standard),
-		(310, 'Inverted homolog', ORANGE, inverted),
+		(105, 'Standard homolog', BLUE, standard),
+		(251, 'Inverted homolog', ORANGE, inverted),
 	):
 		body += label(520, y - 41, heading, 29, bold=True)
 		source_id = model.spans[0].source.id
@@ -55,22 +55,12 @@ def write_inversion_testcross(path: pathlib.Path, *, exercise: bool) -> None:
 			palette={(source_id, 'body'): color}, texture=False,
 		).fragment
 	start_x, stop_x = (left_x + length * fraction for fraction in (start, stop))
-	body += (f'<path d="M {start_x} 356 v 17 H {stop_x} v -17" fill="none" '
+	body += (f'<path d="M {start_x} 297 v 17 H {stop_x} v -17" fill="none" '
 		f'stroke="{INK}" stroke-width="3"/>')
-	body += label(520, 408, 'Inverted interval', 28)
+	body += label(520, 349, 'Inverted interval', 28)
 	description = ('The standard homolog carries m, n, q, r, s. The inversion reverses '
 		'the order of R, Q, and N on the homolog with uppercase alleles.')
-	height = 440
-	if exercise:
-		body += '<rect x="65" y="443" width="910" height="251" rx="16" fill="#EEF5F7"/>'
-		body += label(520, 488, 'Cross to a tester homozygous for m n q r s.', 29, bold=True)
-		body += label(520, 527, 'Gamete classes in M N Q R S marker-name order', 24)
-		body += label(520, 564, 'Usual: MNQRS or mnqrs. Rare: MNqRS.', 27)
-		body += label(520, 616, 'Which exchanges can account for the rare gamete?', 27)
-		body += label(520, 658, 'Write its marker order. Is the chromosome inverted?', 27)
-		description += (' The testcross reveals a rare gamete with the lowercase q allele '
-			'and uppercase alleles at the other four loci.')
-		height = 720
+	height = 382
 	svg_tools.drawing.write_svg(path, 1040, height, title, description, body)
 
 
