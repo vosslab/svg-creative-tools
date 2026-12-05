@@ -3,8 +3,8 @@
 These editable SVGs show how chromosomes replicate, pair, exchange segments, and separate.
 Chromosome lengths and cell shapes are schematic.
 
-[Cell division](#cell-division) | [Replication and recombination](#replication-and-recombination) |
-[Inversions](#inversions)
+[Cell division](#cell-division) | [Prophase I](#the-five-stages-of-prophase-i) |
+[Replication and recombination](#replication-and-recombination) | [Inversions](#inversions)
 
 ## Cell division
 
@@ -20,11 +20,19 @@ orange chromosome.
 
 ### Meiosis
 
+![One homolog pair followed through meiosis I and II to four products](../../docs/screenshots/genetics_mixed_meiosis.webp)
+
+Homologs separate in meiosis I. Sister chromatids separate in meiosis II. The overview
+follows chromosome sorting for one homolog pair.
+
+[Editable SVG](artwork/meiosis_overview.drawn.svg) | [Python recipe](cell_division/mixed/overview/overview_recipe.py)
+
+### Meiosis stage by stage
+
 ![Meiosis stages from homolog pairing through the formation of four haploid products](../../docs/screenshots/genetics_original_meiosis.webp)
 
-Homologs separate in meiosis I. Each resulting cell is haploid, and its chromosome still
-has two sister chromatids. The sisters separate in meiosis II. There is no round of DNA
-replication between the divisions.
+After meiosis I, each cell is haploid and its chromosome still has two joined sister
+chromatids. The two cells enter meiosis II without replicating their DNA again.
 
 [Editable SVG](artwork/meiosis.drawn.svg) | [Python recipe](cell_division/make_chromosome_meiosis_panel.py)
 
@@ -44,12 +52,32 @@ leptotene and zygotene as `c11.drawn.svg` and diplotene and diakinesis as `c12.d
 
 ## Replication and recombination
 
-Compare what happens to individual chromatids with what happens to the homolog pair.
+### Replication and sister separation
 
-| Individual chromatids | Homolog pair |
-| --- | --- |
-| ![One chromatid, joined sisters, and two separated chromosomes](../../docs/screenshots/genetics_original_replication.webp)<br>**Replication and sister separation.** Replication produces two sister chromatids joined at the centromere region. They count as one chromosome until they separate.<br>[Editable SVG](artwork/replication_and_separation.drawn.svg) / [Python recipe](cell_division/mixed/original_diagrams.py) | ![Two nonsisters exchange segments and remain connected at a chiasma](../../docs/screenshots/genetics_original_crossovers.webp)<br>**Crossover and chiasma.** Two nonsisters exchange distal segments. The chiasma marks the connection that remains as the homologs begin to separate.<br>[Editable SVG](artwork/crossovers.drawn.svg) / [Python recipe](cell_division/mixed/crossovers/crossovers_recipe.py) |
-| ![Two parental and two recombinant chromatids with color-coded segments](../../docs/screenshots/genetics_original_recombination.webp)<br>**Recombinant products.** The two chromatids that exchanged segments now have tips from the other homolog. The other two retain their parental segment patterns.<br>[Editable SVG](artwork/recombination.drawn.svg) / [Python recipe](cell_division/mixed/recombination/recombination_recipes.py) | ![One homolog pair followed through meiosis I and II to four products](../../docs/screenshots/genetics_mixed_meiosis.webp)<br>**Sorting through meiosis.** Homologs separate in meiosis I and sisters separate in meiosis II. This overview follows chromosome sorting without modeling a crossover.<br>[Editable SVG](artwork/meiosis_overview.drawn.svg) / [Python recipe](cell_division/mixed/overview/overview_recipe.py) |
+![One chromatid, joined sisters, and two separated chromosomes](../../docs/screenshots/genetics_original_replication.webp)
+
+Replication produces two sister chromatids joined at the centromere region. They count as
+one chromosome until they separate.
+
+[Editable SVG](artwork/replication_and_separation.drawn.svg) | [Python recipe](cell_division/mixed/original_diagrams.py)
+
+### Crossover and chiasma
+
+![Two nonsisters exchange segments and remain connected at a chiasma](../../docs/screenshots/genetics_original_crossovers.webp)
+
+Two nonsister chromatids exchange distal segments. The chiasma marks the connection that
+remains as the homologs begin to separate.
+
+[Editable SVG](artwork/crossovers.drawn.svg) | [Python recipe](cell_division/mixed/crossovers/crossovers_recipe.py)
+
+### Recombinant products
+
+![Two parental and two recombinant chromatids with color-coded segments](../../docs/screenshots/genetics_original_recombination.webp)
+
+The two chromatids that exchanged segments now have tips from the other homolog. The other
+two retain their parental segment patterns.
+
+[Editable SVG](artwork/recombination.drawn.svg) | [Python recipe](cell_division/mixed/recombination/recombination_recipes.py)
 
 ## Inversions
 
@@ -66,7 +94,11 @@ one centromere, a duplication, and a deletion.
 
 ### Trace a crossover
 
-![Standard and inverted homologs showing marker positions and the inverted interval](../../docs/screenshots/genetics_original_inversion_exercise.webp)
+![The interval between two breakpoints turns end for end, reversing the chevrons and marker order](../../docs/screenshots/genetics_original_inversion_exercise.webp)
+
+The dashed guides mark the breakpoints. The middle interval turns end for end and takes
+on a blue-violet tint. The centromere and flanks stay in place. Each locus keeps its
+color, and letter case distinguishes the alleles on the two homologs.
 
 Cross the heterozygote shown above to a tester homozygous for `m n q r s`. The table reports
 alleles in a fixed marker-name order, `M N Q R S`, for gametes from the heterozygote.

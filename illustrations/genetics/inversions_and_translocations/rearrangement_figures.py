@@ -18,8 +18,6 @@ import svg_tools.text
 
 
 INK = '#263B43'
-BLUE = '#24578F'
-ORANGE = '#A64A19'
 
 
 #============================================
@@ -29,39 +27,79 @@ def label(x: int, y: int, text: str, size: int, *, bold: bool = False) -> str:
 
 
 #============================================
+def interval_direction(name: str, start: tuple[float, float], end: tuple[float, float]) -> str:
+	"""Paint a directional sheen between the evenly spaced loci of the interval."""
+	dx, dy = end[0] - start[0], end[1] - start[1]
+	length = math.hypot(dx, dy)
+	angle = math.degrees(math.atan2(dy, dx))
+	chevrons = []
+	for fraction in (.07, .33, .67, .93):
+		x = fraction * length
+		chevrons.append(f'M {x-7:g} -10 l 12 10 -12 10')
+	return (f'<g id="{name}" transform="translate({start[0]:g} {start[1]:g}) rotate({angle:g})">'
+		f'<path d="{" ".join(chevrons)}" fill="none" stroke="{INK}" opacity=".56" '
+		'stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></g>')
+
+
+#============================================
 def write_inversion_testcross(path: pathlib.Path, *, exercise: bool) -> None:
-	"""Draw parent maps and observed gamete classes for an inversion testcross."""
-	left_x, length = 100, 840
+	"""Show the interval turning between standard and inverted marker orders."""
+	left_x, length = 50, 840
+	right_x = left_x + length
+	center_x = left_x + length // 2
 	start, stop = .22, .78
-	standard = topology.chromosome('standard', length=length, centromere=.18,
-		genes=dict(zip('mnqrs', (.09, .31, .50, .69, .91), strict=True)))
+	start_x, stop_x = (left_x + length * fraction for fraction in (start, stop))
+	standard_y, turn_y, inverted_y = 92, 273, 466
+	# Pale fills from the shared palette identify loci across both homologs.
+	loci = {'m': (.09, '#D1E3BF'), 'n': (.31, '#BFE3DC'), 'q': (.50, '#E3CCBF'),
+		'r': (.69, '#E3BFD7'), 's': (.91, '#FFFFCC')}
+	standard = topology.chromosome('standard', length=length, centromere=.16,
+		genes={locus: position for locus, (position, _) in loci.items()},
+		regions=((0, 'left'), (start, 'interval'), (stop, 'right')))
 	other = topology.homolog(standard, 'inverted',
-		alleles={allele: allele.upper() for allele in 'mnqrs'})
+		alleles={locus: locus.upper() for locus in loci})
 	left, remainder = topology.split(other, start)
-	middle, right = topology.split(remainder, (stop-start)/(1-start))
+	middle, right = topology.split(remainder, (stop - start) / (1 - start))
 	inverted = topology.join(left, topology.reverse(middle), right)
 	topology.validate_conservation((other,), (inverted,))
 
-	title = 'Inversion testcross' if exercise else 'Marker order in an inversion heterozygote'
-	body = ''
-	for y, heading, color, model in (
-		(105, 'Standard homolog', BLUE, standard),
-		(251, 'Inverted homolog', ORANGE, inverted),
+	# Show the same intact interval nearing the end of its turn, with its labels upright.
+	tilt = math.radians(19)
+	dx, dy = middle.length / 2 * math.cos(tilt), middle.length / 2 * math.sin(tilt)
+	turn_start, turn_end = (center_x + dx, turn_y - dy), (center_x - dx, turn_y + dy)
+	body = ('<defs><marker id="turn-arrow" markerWidth="9" markerHeight="9" refX="7.5" refY="4.5" '
+		'orient="auto" markerUnits="userSpaceOnUse">'
+		f'<path d="M 0 0 L 9 4.5 L 0 9 Z" fill="{INK}"/></marker></defs>')
+	body += (f'<path d="M {start_x:g} 116 V 442 M {stop_x:g} 116 V 442" '
+		'fill="none" stroke="#A8BDC8" stroke-width="2" stroke-dasharray="5 6"/>')
+	base, reversed_fill = '#C0D5E2', '#BFC8E3'
+	for name, model, first, last, interval_fill in (
+		('standard', standard, (left_x, standard_y), (right_x, standard_y), base),
+		('turn-left', left, (left_x, turn_y), (start_x, turn_y), base),
+		('turn-interval', middle, turn_start, turn_end, reversed_fill),
+		('turn-right', right, (stop_x, turn_y), (right_x, turn_y), base),
+		('inverted', inverted, (left_x, inverted_y), (right_x, inverted_y), reversed_fill),
 	):
-		body += label(520, y - 41, heading, 29, bold=True)
 		source_id = model.spans[0].source.id
-		body += svg_tools.chromosomes.render(
-			source_id, model, points=((left_x, y), (left_x + length, y)), width=48,
-			palette={(source_id, 'body'): color}, texture=False,
+		region_palette = {(source_id, 'left'): base, (source_id, 'interval'): interval_fill,
+			(source_id, 'right'): base}
+		gene_palette = {(source_id, locus): color for locus, (_, color) in loci.items()}
+		body += svg_tools.chromosomes.render_path(
+			name, model, f'M {first[0]:g} {first[1]:g} L {last[0]:g} {last[1]:g}', width=52,
+			palette=region_palette, gene_palette=gene_palette, texture=False,
 		).fragment
-	start_x, stop_x = (left_x + length * fraction for fraction in (start, stop))
-	body += (f'<path d="M {start_x} 297 v 17 H {stop_x} v -17" fill="none" '
-		f'stroke="{INK}" stroke-width="3"/>')
-	body += label(520, 349, 'Inverted interval', 28)
-	description = ('The standard homolog carries m, n, q, r, s. The inversion reverses '
-		'the order of R, Q, and N on the homolog with uppercase alleles.')
-	height = 382
-	svg_tools.drawing.write_svg(path, 1040, height, title, description, body)
+	body += interval_direction('standard-direction', (start_x, standard_y), (stop_x, standard_y))
+	body += interval_direction('turn-direction', turn_start, turn_end)
+	body += interval_direction('inverted-direction', (stop_x, inverted_y), (start_x, inverted_y))
+	body += (f'<path d="M 419 224 C 433 187 495 185 530 209" fill="none" stroke="{INK}" '
+		'stroke-width="2.5" stroke-linecap="round" marker-end="url(#turn-arrow)"/>')
+	for y, stage in ((39, 'Standard homolog'), (166, '180-degree turn'), (411, 'Inverted homolog')):
+		body += label(center_x, y, stage, 30, bold=True)
+	title = 'Inversion testcross' if exercise else 'Marker order in an inversion heterozygote'
+	description = ('The standard homolog shows m, n, q, r, s. In the middle row, the other homolog has an interval '
+		'turning end for end. The interval is tinted and its chevrons point left in the inverted homolog, '
+		'which reads M, R, Q, N, S. Matching loci keep the same colors. The centromere stays outside the interval.')
+	svg_tools.drawing.write_svg(path, 940, 517, title, description, body)
 
 
 #============================================

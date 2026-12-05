@@ -75,11 +75,11 @@ next to the features they explain. Use callouts when a direct label would be amb
 Put the visible figure title, explanatory caption, and exercise instructions in the Djot
 slide or Markdown page. Keep the SVG's non-rendering `title` and `desc` for accessibility.
 
-For Markdown, use a heading above the WebP and a caption in prose next to it. Use a
-two-column GitHub Flavored Markdown table with a header row for a 2-by-2 comparison
-that remains legible at half width. Put the WebP and its caption in the same cell.
-Inspect the images at their display size and give dense figures the full page width.
-[Genetics artwork examples](../illustrations/genetics/LOCAL_ARTWORK.md)
+For Markdown, use a heading above the WebP and a caption below it. Give figures one row
+each when their labels or details need the full page width on a phone. For a 2-by-2
+comparison that reads clearly on a narrow screen, use a GitHub Flavored Markdown table
+with a header row and put each WebP and its caption in the same cell. Inspect the result
+at both desktop and phone widths. [Genetics artwork examples](../illustrations/genetics/LOCAL_ARTWORK.md)
 
 Fit the SVG viewport closely around its visible content, including labels, stroke widths
 and arrowheads, with a small clear margin. Use the assembled parts' painted bounds or an

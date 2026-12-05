@@ -46,6 +46,10 @@
   edits to SVG inputs while keeping XML and layout validation.
 - Keep visible figure titles, captions, and exercise instructions in Markdown or Djot.
   Regenerate the editable genetics artwork and its WebP previews around the labeled drawings.
+- Give the genetics gallery previews full-width rows for legible labels on narrow screens.
+  Put the short meiosis overview ahead of its detailed stage sequence.
+- Show the inversion interval turning through 180 degrees in the testcross figure. Use
+  reversed chevrons, a tinted interval, and consistent colors for each marker locus.
 
 ![Gene features preview from the themed README gallery](../gallery/gene_features.webp)
 
