@@ -24,6 +24,9 @@
   gallery builder regenerates, and where to find the separate chromosome 7 recipe.
 - Migrate 19 genetics artwork and mask inputs to lossless WebP. Update figure recipes and input
   checksums, and show the artwork and masks in a browsable gallery.
+- Redraw chromosome replication, mitosis, meiosis, recombination, and inversion figures as
+  editable teaching schematics. Use the new artwork in the genetics gallery and the affected
+  chromosome review recipes.
 
 ### Fixes and Maintenance
 

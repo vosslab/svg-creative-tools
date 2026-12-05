@@ -2,12 +2,9 @@
 """Regenerate source-based inversion figures using shared chromosome geometry."""
 
 import argparse
-import base64
-import copy
 import json
 import math
 import pathlib
-import shutil
 
 import svgpathtools
 import lxml.etree
@@ -186,54 +183,47 @@ def render_source(name: str, source: dict) -> lxml.etree._Element:
 
 
 #============================================
-def image_006(body: lxml.etree._Element, source: dict) -> lxml.etree._Element:
-	"""Use the reference crop and callout with its four editable chromatids."""
-	root = lxml.etree.Element(f'{{{NS}}}svg', {'width': '784', 'height': '467',
-		'viewBox': '0 0 784 467', 'role': 'img'})
-	lxml.etree.SubElement(root, f'{{{NS}}}title').text = 'Inversion loop'
-	lxml.etree.SubElement(root, f'{{{NS}}}desc').text = 'Four chromatids pair in an inversion loop without crossing over.'
-	group = lxml.etree.SubElement(root, f'{{{NS}}}g', {'transform': 'translate(-55 -55) scale(0.70)'})
-	items = list(body)
-	for prefix in ('chromatid-', 'lect13b-inversion_loop_without_crossover-marker-'):
-		group.extend(copy.deepcopy(item) for item in items if item.get('id', '').startswith(prefix))
-	group.extend(copy.deepcopy(item) for item in items if item.get('class') == 'gene-label')
-	lxml.etree.SubElement(root, f'{{{NS}}}image', {'x': '400', 'y': '325', 'width': '384', 'height': '142',
-		'href': 'data:image/webp;base64,' + base64.b64encode(
-			(HERE / source['callout_webp']).read_bytes()).decode('ascii')})
-	return root
-
-
-#============================================
 def write_original_loop(path: pathlib.Path) -> None:
 	"""Draw an editable pairing map that teaches why homologous loci form a loop."""
 	illustrations.genetics.inversions.inversion_alignments.write_pairing(
 		path, crossover=False)
+	root = svg_tools._xml.read(path)
+	root.attrib.update({'height': '840', 'viewBox': '0 0 1200 840'})
+	cards = '''
+	<g font-family="Atkinson Hyperlegible Next" fill="#263B43">
+		<text x="600" y="560" text-anchor="middle" font-size="34">One exchange changes the outcome</text>
+		<rect x="82" y="600" width="500" height="180" rx="18" fill="#FFF1E9"/>
+		<rect x="618" y="600" width="500" height="180" rx="18" fill="#EAF5F8"/>
+		<text x="332" y="646" text-anchor="middle" font-size="31">Paracentric inversion</text>
+		<text x="868" y="646" text-anchor="middle" font-size="31">Pericentric inversion</text>
+		<text x="332" y="690" text-anchor="middle" font-size="26">recombinants: 0 and 2 centromeres</text>
+		<text x="868" y="690" text-anchor="middle" font-size="26">both recombinants: 1 centromere</text>
+		<text x="332" y="736" text-anchor="middle" font-size="25">acentric fragment + dicentric bridge</text>
+		<text x="868" y="736" text-anchor="middle" font-size="25">each has duplication and deletion</text>
+		<text x="332" y="822" text-anchor="middle" font-size="23">centromere outside the inverted interval</text>
+		<text x="868" y="822" text-anchor="middle" font-size="23">centromere inside the inverted interval</text>
+	</g>'''
+	root.append(svg_tools._xml.parse(cards))
+	path.write_bytes(lxml.etree.tostring(svg_tools.drawing.svg_root(root), encoding='ascii',
+		xml_declaration=True))
 
 
 #============================================
 def main(out: pathlib.Path) -> None:
 	sources = json.loads((HERE / 'inversion_loop_models.json').read_text())
 	out.mkdir(parents=True, exist_ok=True)
-	loop = None
 	for name, source in sources.items():
 		if name == 'image_006':
 			continue
 		root = render_source(name, source)
-		if name == 'inversion_loop_without_crossover':
-			loop = root
 		svg_tools.drawing.remove_canvas_background(root)
 		(out / (name + '.drawn.svg')).write_bytes(
 			lxml.etree.tostring(
 				svg_tools.drawing.svg_root(root), encoding='ascii', xml_declaration=True,
 			)
 		)
-	if loop is None:
-		raise ValueError('Missing inversion loop source')
 	output = out / 'image_006_replacement.svg'
 	write_original_loop(output)
-	artwork = HERE.parent / 'artwork'
-	artwork.mkdir(parents=True, exist_ok=True)
-	shutil.copyfile(output, artwork / 'inversion_loops.drawn.svg')
 
 
 if __name__ == '__main__':

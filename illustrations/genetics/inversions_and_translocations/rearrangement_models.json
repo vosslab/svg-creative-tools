@@ -1049,7 +1049,7 @@
     ]
   },
   "inversion-problem-829.drawn.svg": {
-    "artwork": "source_artwork/inversion_problem_829.svg",
+    "render": "authored_exercise",
     "parts": [
       {
         "path": "M40 80 H845",
@@ -1930,7 +1930,7 @@
     ]
   },
   "inversion_problem_829_exercise.svg": {
-    "artwork": "source_artwork/inversion_problem_829_exercise.svg",
+    "render": "authored_exercise",
     "parts": [
       {
         "path": "M216 389 H614",

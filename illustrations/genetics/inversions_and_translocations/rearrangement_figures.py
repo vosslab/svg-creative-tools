@@ -2,11 +2,9 @@
 """Render inversions and translocations with shared chromosome geometry."""
 
 import argparse
-import base64
 import json
 import math
 import pathlib
-import shutil
 
 import svgpathtools
 import lxml.etree
@@ -39,32 +37,33 @@ def marker(x: int, y: int, text: str, color: str) -> str:
 
 #============================================
 def write_original_exercise(path: pathlib.Path) -> None:
-	"""Draw an original crossover exercise with its answer space separated."""
-	rows = ((150, BLUE, 'standard homolog', ('A', 'B', 'C', 'D', 'E')),
-		(265, ORANGE, 'inverted homolog', ('A', 'D', 'C', 'B', 'E')))
+	"""Draw a testcross exercise about a rare recombinant from an inversion."""
+	rows = ((190, BLUE, 'standard homolog', ('M', 'N', 'Q', 'R', 'S')),
+		(305, ORANGE, 'inverted homolog', ('M', 'R', 'Q', 'N', 'S')))
 	positions = (210, 350, 500, 650, 790)
-	body = label(500, 44, 'Inversion crossover exercise', 34)
-	body += label(500, 78, 'Trace one exchange within the inverted interval.', 23)
+	centromere_x = 280
+	body = label(500, 44, 'Inversion testcross: explain the rare progeny', 32)
+	body += label(500, 78, 'Heterozygote M N Q R S / M R Q N S × tester m n q r s / m n q r s', 20)
+	body += label(500, 108, 'Common progeny: MNQRS and mnqrs. Rare progeny: MNqRS.', 22)
 	for y, color, title, loci in rows:
 		body += svg_tools.drawing.text(78, y + 8, title, size=23, color=INK, anchor='start')
 		body += (f'<path d="M 175 {y} H 825" fill="none" stroke="{color}" '
 			'stroke-width="28" stroke-linecap="round"/>')
 		for x, locus in zip(positions, loci, strict=True):
 			body += marker(x, y, locus, color)
-		body += (f'<rect x="{positions[1]-21}" y="{y-21}" width="42" height="42" rx="5" '
+		body += (f'<path d="M {centromere_x} {y-21} l 21 21 -21 21 -21 -21 Z" '
 			f'fill="{CENTROMERE}" stroke="{INK}" stroke-width="3"/>')
-		body += label(positions[1], y + 9, 'C', 18)
-	body += (f'<path d="M 425 128 l 34 34 M 459 128 l -34 34" stroke="{EXCHANGE}" '
+	body += (f'<path d="M 575 168 l 34 34 M 609 168 l -34 34" stroke="{EXCHANGE}" '
 		'stroke-width="5" stroke-linecap="round"/>')
-	body += label(442, 118, 'exchange', 21)
-	body += '<rect x="105" y="342" width="790" height="132" rx="14" fill="#EEF5F7"/>'
-	body += label(500, 382, 'Record recombinant products', 27)
-	body += svg_tools.drawing.text(160, 430, 'centromeres:', size=24, color=INK, anchor='start')
-	body += svg_tools.drawing.text(500, 430, 'duplicated / deleted regions:', size=24, color=INK)
+	body += label(592, 158, 'candidate exchange', 21)
+	body += '<rect x="92" y="382" width="816" height="140" rx="14" fill="#EEF5F7"/>'
+	body += label(500, 424, 'Use the rare genotype to infer the meiosis event.', 26)
+	body += label(500, 464, 'Is the marker order in MNqRS normal or inverted?', 25)
+	body += label(500, 500, 'Name the participating chromatids and the crossover interval.', 23)
 	svg_tools.drawing.write_svg(
-		path, 1000, 500, 'Inversion crossover exercise',
-		'Two homologous chromatids have opposite gene order in the inverted interval. '
-		'The lower panel leaves room to record the products of one exchange.', body)
+		path, 1000, 550, 'Inversion testcross exercise',
+		'A heterozygote with normal and inverted marker orders is testcrossed. Common '
+		'and rare progeny identify a crossover within the inversion.', body)
 
 
 #============================================
@@ -102,20 +101,17 @@ def integrate_loci(root: lxml.etree._Element, source: dict) -> None:
 def generate(source_path: pathlib.Path, output_root: pathlib.Path) -> None:
 	"""Keep authored text/composition and replace source-data chromosome placeholders."""
 	sources = json.loads(source_path.read_text())
-	image_name = 'inversion_exercise_source.webp'
-	image_uri = 'data:image/webp;base64,' + base64.b64encode(
-		(source_path.parent / 'source_artwork' / image_name).read_bytes()).decode('ascii')
 	for relative, source in sources.items():
-		if relative.endswith('inversion_problem_829_exercise.svg'):
+		if relative.endswith((
+			'inversion-problem-829.drawn.svg',
+			'inversion_problem_829_exercise.svg',
+		)):
 			path = output_root / relative
 			path.parent.mkdir(parents=True, exist_ok=True)
 			write_original_exercise(path)
-			artwork = source_path.parent.parent / 'artwork'
-			artwork.mkdir(parents=True, exist_ok=True)
-			shutil.copyfile(path, artwork / 'inversion_exercise.drawn.svg')
 			continue
 		artwork = (source_path.parent / source['artwork']).read_text()
-		root = svg_tools._xml.parse(artwork.replace('local-image:' + image_name, image_uri))
+		root = svg_tools._xml.parse(artwork)
 		if relative.endswith('inversion-double-crossover-problem.drawn.svg'):
 			integrate_loci(root, source)
 		position_effect_loci = ()

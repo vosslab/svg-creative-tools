@@ -37,9 +37,9 @@ source source_me.sh && python3 -m illustrations.genetics.karyotypes.karyotype_fi
   --output-dir _temp/karyotypes
 ```
 
-Also browse [hybrid chromosome illustrations](cell_division/mixed/README.md),
-[chromosome transfer](chromosome_transfer/), and [fertilization](fertilization/). The hybrid
-figures and mitosis and meiosis panels use local artwork listed in [LOCAL_ARTWORK.md](LOCAL_ARTWORK.md).
+Browse the [original cell division and chromosome artwork](LOCAL_ARTWORK.md) for editable
+mitosis, meiosis, replication, and recombination figures. See also
+[chromosome transfer](chromosome_transfer/) and [fertilization](fertilization/).
 
 ## Inheritance
 
@@ -83,8 +83,10 @@ source source_me.sh && python3 -m illustrations.genetics.inversions.inversion_al
 
 Also browse [deletions](deletions/), [duplications](duplications/),
 [inversions and translocations](inversions_and_translocations/), and
-[translocation meiosis](translocation_meiosis/). Some deletion and inversion recipes use
-raster inputs listed in [LOCAL_ARTWORK.md](LOCAL_ARTWORK.md).
+[translocation meiosis](translocation_meiosis/). The
+[genetics artwork gallery](LOCAL_ARTWORK.md#inversions) shows the inversion schematics
+and exercise. Its [local empirical inputs](LOCAL_ARTWORK.md#local-empirical-inputs) section lists
+the deletion micrographs.
 
 ## Sequence and genome evidence
 

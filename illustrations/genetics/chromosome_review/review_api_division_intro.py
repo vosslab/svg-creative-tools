@@ -1,8 +1,9 @@
 """Rebuild review specimens C07-C10 from cell division evidence and topology."""
 
-import json
 import math
 import pathlib
+import shutil
+import tempfile
 
 import lxml.etree
 import svgpathtools
@@ -14,11 +15,12 @@ import svg_tools.chromosomes
 import svg_tools.drawing
 import svg_tools.parts
 
+from illustrations.genetics.cell_division import division_panels
+from illustrations.genetics.cell_division.mixed.intro import intro_recipes
+
 
 HERE = pathlib.Path(__file__).resolve().parent
 MITOSIS_MODELS = HERE.parent / 'cell_division'
-REVIEW_SOURCES = HERE / 'templates'
-PANEL_SOURCES = MITOSIS_MODELS / 'mitosis_panel'
 SVG = '{http://www.w3.org/2000/svg}'
 LABEL_FONT = 'Atkinson Hyperlegible Next, sans-serif'
 
@@ -33,34 +35,19 @@ def _write(root: lxml.etree._Element, path: pathlib.Path) -> None:
 
 
 #============================================
+def _copy_generated(source: pathlib.Path, destination: pathlib.Path) -> None:
+	"""Keep review specimen filenames stable while sharing the original recipe output."""
+	shutil.copyfile(source, destination)
+
+
+#============================================
 def _intro(output_dir: pathlib.Path) -> None:
-	"""Keep the source callouts and images, showing a single rod and its equal-length sisters."""
-	model = topology.chromosome('intro-chromosome', length=80, centromere=20/62)
-	sisters = topology.replicate(model)
-	palette = {('intro-chromosome', 'body'): '#8A7BC4'}
-	single = svg_tools.chromosomes.render('shared-single', model,
-		points=((342, 63), (342, 143)), width=18, palette=palette, texture=False)
-	pair = svg_tools.chromosomes.render('shared-sisters', sisters,
-		points=((341.8, 223), (341.8, 303)), width=18, palette=palette, texture=False)
-	sources = (
-		('c07', 'chromosome_before_replication.image.svg', (single,)),
-		('c08', 'chromosome_replication.image.svg', (single, pair)),
-	)
-	for sample, filename, parts in sources:
-		root = svg_tools._xml.read(REVIEW_SOURCES / filename)
-		bodies = lxml.etree.Element('g', id='shared-chromosome-bodies')
-		for part in parts:
-			bodies.append(svg_tools._xml.parse(part.fragment))
-		canvas = root.find(SVG + 'g')
-		canvas.insert(1, bodies)
-		root.find(SVG + 'desc').text = (
-			'Source artwork, DNA and source callouts. The chromosomes show the same 80-unit '
-			'length and 18-unit width before and after DNA replication.'
-			if sample == 'c08' else
-			'Source artwork, DNA and source callouts. One chromosome with one chromatid, '
-			'with the centromere and one arm indicated.'
-		)
-		_write(root, output_dir / f'{sample}.image.svg')
+	"""Expose the original replication figures through the established review aliases."""
+	with tempfile.TemporaryDirectory() as temporary_directory:
+		temporary_output = pathlib.Path(temporary_directory)
+		intro_recipes.build(temporary_output)
+		_copy_generated(temporary_output / 'chromosome_before_replication.svg', output_dir / 'c07.image.svg')
+		_copy_generated(temporary_output / 'chromosome_replication.svg', output_dir / 'c08.image.svg')
 
 
 #============================================
@@ -110,46 +97,8 @@ def _marker(name: str, path_data: tuple[str, ...], position: complex,
 
 #============================================
 def _mitosis_panel(output_dir: pathlib.Path) -> None:
-	"""Keep the 48 source chromosomes in their measured poses and frozen image layers."""
-	ledger_path = PANEL_SOURCES / 'source-ledger.json'
-	ledger = json.loads(ledger_path.read_text())
-	objects = ledger['objects']
-	width, height = ledger['source_dimensions']
-	sources = {}
-	for record in objects:
-		if record['stage'] == 'prophase':
-			path_data = ' '.join(record['paths'][0])
-			position = complex(*record['centromere'])
-			identity = record['identity']
-			model = _material(f'mitosis-{identity}', _centerline(path_data), position)
-			sources[identity] = topology.replicate(model)
-
-	layers = svg_tools._xml.read(REVIEW_SOURCES / 'mitosis_panel_layers.image.svg')
-	background, leaders = (layer.attrib['href'] for layer in layers.findall(SVG + 'image'))
-	body = [f'<image href="{background}" width="{width}" height="{height}"/>']
-	for record in objects:
-		name, stage, identity = (record[key] for key in ('id', 'stage', 'identity'))
-		# The left copy of the large blue pair is colored light blue in the ledger.
-		pair = sources['blue' if identity == 'lightblue' else identity]
-		paths = tuple(' '.join(sections) for sections in record['paths'])
-		state = 'replicated' if len(paths) == 2 else 'single-chromatid'
-		group = lxml.etree.Element('g', {'id': name, 'data-state': state})
-		models = ((pair.first, pair.second) if len(paths) == 2
-			else (pair.second if stage.endswith('-left') else pair.first,))
-		thickness = record['thickness']
-		for index, (model, path_d, color) in enumerate(zip(models, paths, record['colors'], strict=True), 1):
-			chromatid = _body(f'{name}-chromatid-{index}', model, path_d, thickness, ledger['colors'][color],
-				texture=not stage.startswith('mini-'))
-			group.append(chromatid)
-		if record['centromere'] is not None:
-			marker_name = f'{name}-belt' if len(paths) == 2 else name
-			group.append(_marker(marker_name, paths, complex(*record['centromere']), thickness))
-		body.append(lxml.etree.tostring(group, encoding='unicode'))
-	body.append(f'<image href="{leaders}" width="{width}" height="{height}"/>')
-	svg_tools.drawing.write_svg(output_dir / 'c09.image.svg', width, height, 'Stages of mitosis',
-		'Chromosomes condense in prophase and align at metaphase. Sister chromatids separate in '
-		'anaphase, and two daughter nuclei form in telophase. Enlarged and miniature views '
-		'show these stages.', ''.join(body))
+	"""Expose the original mitosis panel through the established review alias."""
+	division_panels.write_mitosis(output_dir / 'c09.image.svg')
 
 
 #============================================

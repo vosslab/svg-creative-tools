@@ -481,6 +481,6 @@
     ]
   },
   "image_006": {
-    "callout_webp": "source_artwork/inversion_loop_callout.webp"
+    "render": "authored_loop"
   }
 }
