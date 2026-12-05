@@ -10,6 +10,8 @@ Record edits in docs/CHANGELOG.md.
 ## Python environment
 
 Run Python with `source source_me.sh && python3`.
+Use `python3 -m pyflakes` for static checks and run the recipe or pytest to verify behavior.
+Bytecode suppression applies to imports. Explicit compilation writes `.pyc` files.
 
 ## SVG rendering
 

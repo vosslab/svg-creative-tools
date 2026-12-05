@@ -26,7 +26,8 @@
   checksums, and show the artwork and masks in a browsable gallery.
 - Redraw chromosome replication, mitosis, meiosis, recombination, and inversion figures as
   editable teaching schematics. Use the new artwork in the genetics gallery and the affected
-  chromosome review recipes.
+  chromosome review recipes, and preserve replaced artwork layers in the local archive.
+- Add a five-stage prophase I figure showing synapsis, crossover, and chiasmata in sequence.
 
 ### Fixes and Maintenance
 
@@ -52,3 +53,4 @@
 
 - Review repository organization and plan improvements to recipe discovery, gallery
   regeneration, and the placement example.
+- Document Python checks that honor the repository's bytecode suppression setting.

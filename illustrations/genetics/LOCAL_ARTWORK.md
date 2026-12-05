@@ -4,6 +4,9 @@ These editable SVGs explain chromosome behavior using the toolkit's own shapes, 
 and labels. They are teaching schematics. Chromosome lengths, cell shapes, and colors
 represent the relationships described in each figure.
 
+[Cell division](#cell-division) | [Replication and recombination](#replication-and-recombination) |
+[Inversions](#inversions)
+
 ## Cell division
 
 ### Mitosis
@@ -28,6 +31,17 @@ separations easy to compare.
 ![One homolog pair followed through the first and second meiotic divisions](../../docs/screenshots/genetics_mixed_meiosis.webp)
 
 [Editable overview SVG](artwork/meiosis_overview.drawn.svg) | [Python recipe](cell_division/mixed/overview/overview_recipe.py)
+
+### The five stages of prophase I
+
+Chromosomes begin condensing in leptotene and start pairing in zygotene. Synapsis is
+complete in pachytene, when crossing over occurs. In diplotene the homologs pull apart
+and remain connected at chiasmata. In diakinesis the bivalent is highly condensed
+and chiasmata persist.
+
+![Five prophase I substages showing condensation, synapsis, crossover, chiasmata, and a condensed bivalent](../../docs/screenshots/genetics_original_prophase_i.webp)
+
+[Editable SVG](artwork/prophase_i.drawn.svg) | [Python recipe](cell_division/make_chromosome_prophase_i.py)
 
 ## Replication and recombination
 
@@ -72,9 +86,10 @@ and deletions.
 
 ### Trace a crossover
 
-Use the marked sites to follow the chromatids and track the order of their loci.
+Use the parental marker orders and the rare testcross offspring to infer which exchanges
+occurred and how the markers are ordered on the recombinant chromosome.
 
-![Inversion exercise showing aligned chromatids and marked crossover sites](../../docs/screenshots/genetics_original_inversion_exercise.webp)
+![Inversion exercise with two parental marker orders and the common and rare classes revealed by a testcross](../../docs/screenshots/genetics_original_inversion_exercise.webp)
 
 [Editable SVG](artwork/inversion_exercise.drawn.svg) | [Python recipe](inversions_and_translocations/rearrangement_figures.py)
 
@@ -85,6 +100,9 @@ provides the teaching context for division and crossing over (Chapter 4,
 Figures 4.3, 4.4, and 4.7 through 4.9) and inversion pairing and outcomes
 (Chapter 6, Figures 6.24 through 6.27). The exercise uses a schematic locus order.
 The editable figures use newly authored vector geometry and live text.
+
+The earlier artwork layers and review templates are preserved locally under
+`LOCAL_ONLY/genetics/legacy_artwork/`.
 
 ## Local empirical inputs
 

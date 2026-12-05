@@ -188,20 +188,34 @@ def write_original_loop(path: pathlib.Path) -> None:
 	illustrations.genetics.inversions.inversion_alignments.write_pairing(
 		path, crossover=False)
 	root = svg_tools._xml.read(path)
-	root.attrib.update({'height': '840', 'viewBox': '0 0 1200 840'})
+	root.attrib.update({'height': '945', 'viewBox': '0 0 1200 945'})
+	root.find(f'{{{NS}}}title').text = 'Inversion pairing and crossover products'
+	root.find(f'{{{NS}}}desc').text = (
+		'Matching loci align in the inversion loop. The two recombinant products of a single '
+		'inside-loop crossover have two and zero centromeres in a paracentric inversion, '
+		'or one centromere apiece with reciprocal gains and losses in a pericentric inversion.'
+	)
 	cards = '''
 	<g font-family="Atkinson Hyperlegible Next" fill="#263B43">
-		<text x="600" y="560" text-anchor="middle" font-size="34">One exchange changes the outcome</text>
-		<rect x="82" y="600" width="500" height="180" rx="18" fill="#FFF1E9"/>
-		<rect x="618" y="600" width="500" height="180" rx="18" fill="#EAF5F8"/>
-		<text x="332" y="646" text-anchor="middle" font-size="31">Paracentric inversion</text>
-		<text x="868" y="646" text-anchor="middle" font-size="31">Pericentric inversion</text>
-		<text x="332" y="690" text-anchor="middle" font-size="26">recombinants: 0 and 2 centromeres</text>
-		<text x="868" y="690" text-anchor="middle" font-size="26">both recombinants: 1 centromere</text>
-		<text x="332" y="736" text-anchor="middle" font-size="25">acentric fragment + dicentric bridge</text>
-		<text x="868" y="736" text-anchor="middle" font-size="25">each has duplication and deletion</text>
-		<text x="332" y="822" text-anchor="middle" font-size="23">centromere outside the inverted interval</text>
-		<text x="868" y="822" text-anchor="middle" font-size="23">centromere inside the inverted interval</text>
+		<text x="600" y="510" text-anchor="middle" font-size="25">One chromatid from each homolog in a paracentric loop</text>
+		<text x="600" y="555" text-anchor="middle" font-size="34">Recombinants after one crossover inside the loop</text>
+		<rect x="82" y="588" width="500" height="320" rx="18" fill="#FFF1E9"/>
+		<rect x="618" y="588" width="500" height="320" rx="18" fill="#EAF5F8"/>
+		<text x="332" y="635" text-anchor="middle" font-size="32">Paracentric inversion</text>
+		<text x="868" y="635" text-anchor="middle" font-size="32">Pericentric inversion</text>
+		<text x="332" y="672" text-anchor="middle" font-size="25">Centromere outside the inversion</text>
+		<text x="868" y="672" text-anchor="middle" font-size="25">Centromere inside the inversion</text>
+		<g stroke-width="16" stroke-linecap="round" fill="none">
+			<path d="M 159 712 H 332 M 230 805 H 332 M 716 712 H 868 M 750 805 H 868" stroke="#24578F"/>
+			<path d="M 332 712 H 505 M 332 805 H 434 M 868 712 H 1020 M 868 805 H 986" stroke="#A64A19"/>
+		</g>
+		<path d="M 213 696 l 16 16 -16 16 -16 -16 Z M 451 696 l 16 16 -16 16 -16 -16 Z
+			M 790 696 l 16 16 -16 16 -16 -16 Z M 943 789 l 16 16 -16 16 -16 -16 Z"
+			fill="#61428B" stroke="white" stroke-width="3"/>
+		<text x="332" y="760" text-anchor="middle" font-size="26">Dicentric: 2 centromeres</text>
+		<text x="332" y="853" text-anchor="middle" font-size="26">Acentric: 0 centromeres</text>
+		<text x="868" y="760" text-anchor="middle" font-size="26">1 centromere in each product</text>
+		<text x="868" y="853" text-anchor="middle" font-size="26">Each has a gain and a loss</text>
 	</g>'''
 	root.append(svg_tools._xml.parse(cards))
 	path.write_bytes(lxml.etree.tostring(svg_tools.drawing.svg_root(root), encoding='ascii',

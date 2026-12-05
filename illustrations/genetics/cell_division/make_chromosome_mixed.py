@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate seven hybrid figures from frozen source layers and shared bodies."""
+"""Generate editable figures for chromosome replication, meiosis, and recombination."""
 
 import argparse
 import pathlib
@@ -12,7 +12,7 @@ from illustrations.genetics.cell_division.mixed.recombination import recombinati
 
 
 def main(output_dir: pathlib.Path) -> None:
-	"""Write the seven hybrid figures using the frozen source layers."""
+	"""Write the seven chromosome teaching figures to the requested directory."""
 	for recipe in (intro_recipes, overview_recipe, crossovers_recipe, recombination_recipes):
 		recipe.build(output_dir)
 
