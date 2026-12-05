@@ -53,20 +53,6 @@ def test_invalid_color(color: str | None) -> None:
 		icon('dna', size=24, color=color)
 
 
-def test_missing_dependency(monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path) -> None:
-	import svg_tools.icons as icons
-	monkeypatch.setattr(icons, '_PACKAGE', tmp_path)
-	with pytest.raises(FileNotFoundError, match='npm ci'):
-		search_icons('dna')
-
-
-def test_non_square_viewport_keeps_aspect(
-		monkeypatch: pytest.MonkeyPatch, tmp_path: pathlib.Path) -> None:
-	import svg_tools.icons as icons
-	icon_dir = tmp_path / 'svgs/solid'
-	icon_dir.mkdir(parents=True)
-	(tmp_path / 'LICENSE.txt').write_text('License')
-	(icon_dir / 'wide.svg').write_text(
-		'<svg viewBox="0 0 20 10"><!-- Font Awesome Free --><path fill="currentColor" d="M0 0L20 10"/></svg>')
-	monkeypatch.setattr(icons, '_PACKAGE', tmp_path)
-	assert icon('wide', size=40, color='blue').bounds == (0, 0, 40, 20)
+def test_non_square_viewport_keeps_aspect() -> None:
+	# The arrows-left-right icon has a 576 by 512 viewport.
+	assert icon('arrows-left-right', size=36, color='blue').bounds == (0, 0, 36, 32)

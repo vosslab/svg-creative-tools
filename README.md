@@ -41,7 +41,6 @@ Source code is licensed under [LGPL-3.0](LICENSE.LGPL-3.0).
 
 Bundled [Atkinson Hyperlegible Next](assets/fonts/licenses/Atkinson-Hyperlegible-Next-OFL-1.1.txt)
 and [Atkinson Hyperlegible Mono](assets/fonts/licenses/Atkinson-Hyperlegible-Mono-OFL-1.1.txt)
-fonts carry their own SIL Open Font License notices. Font Awesome Free icon attribution is
-retained in the generated markup. License terms are included in the npm package at
-`node_modules/@fortawesome/fontawesome-free/LICENSE.txt`. Preserve the
-notices and any artwork or data provenance when sharing an output.
+fonts carry their own SIL Open Font License notices. The bundled Font Awesome Free 7.3.1
+solid SVG icons carry CC BY 4.0 attribution, which is retained in the generated markup.
+See the [upstream icon license notice](assets/fontawesome_free/LICENSE.txt).

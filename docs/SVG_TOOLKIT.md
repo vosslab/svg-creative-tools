@@ -150,9 +150,9 @@ and size are drawing units; colors are caller choices. They describe meaning or 
   names or `group` for repeated instances. The parser disables entity expansion and external
   resource loading. Raster artists and unsupported SVG features are
   rejected; consult [the importer](../svg_tools/svg_import.py) and example for its scope.
-- `icons.search_icons(query)` searches installed Font Awesome Free solid icon names;
+- `icons.search_icons(query)` searches the bundled Font Awesome Free solid icon names;
   `icons.icon(name, size=..., color=...)` loads one SVG, retaining its attribution comment.
-  Install project npm dependencies for the offline assets. Icons are filled shapes; `size` sets
+  Icons are filled shapes; `size` sets
   their width and preserves the original aspect ratio.
 - `plots.plot_style(color='#24578f')` scopes Matplotlib styling; `figure_to_part(figure,
   name=..., size=None)` imports the caller's vector figure without closing it or changing its

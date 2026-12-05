@@ -1,7 +1,7 @@
 # Install
 
 On macOS, start Bash by running `bash` in Terminal. Run the remaining commands from the
-repository root. Homebrew installs Python 3.12, Node.js, and librsvg. Install the Python
+repository root. Homebrew installs Python 3.12 and librsvg. Install the Python
 packages in a virtual environment because Homebrew manages the system-wide packages.
 
 ```bash
@@ -9,13 +9,12 @@ brew bundle
 source source_me.sh && PATH="$(brew --prefix python@3.12)/libexec/bin:$PATH" python3 -m venv _temp/venv
 source _temp/venv/bin/activate
 source source_me.sh && python3 -m pip install -r pip_requirements.txt
-npm ci
 ```
 
 In each new Bash session, return to the repository root and run `source _temp/venv/bin/activate`
 before using the Python commands in the examples.
 
-Node.js installs the offline Font Awesome Free assets used by the icon helpers.
+The Font Awesome Free solid icons are bundled and available offline.
 `rsvg-convert` from librsvg renders gallery previews and measures drawings for viewport
 normalization. The other drawing helpers can write SVG files directly.
 

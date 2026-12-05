@@ -12,3 +12,4 @@
 - Install Python dependencies in a repository-local virtual environment on macOS and
   keep that environment active when loading the shell bootstrap.
 - Document the headless librsvg preview workflow in the agent instructions.
+- Bundle Font Awesome Free 7.3.1 solid icons for offline use from Python and remove the Node.js setup step.
