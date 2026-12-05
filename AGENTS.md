@@ -13,6 +13,18 @@ Run Python with `source source_me.sh && python3`.
 Use `python3 -m pyflakes` for static checks and run the recipe or pytest to verify behavior.
 Bytecode suppression applies to imports. Explicit compilation writes `.pyc` files.
 
+## SVG Content
+
+SVG conceptual rule: SVG art is the content whereas titles and captions are outside of th SVG. Best practices
+with our local artwork. SVG is supposed to be the art, and some of the art needs labels, but the SVG should not
+contain a replacement for textboxes on the top and bottom.
+
+For example, the Djot slide creation pipeline is designed to handle titles and captions in a more robust and
+editable way.
+
+For the GFM markdown pages in the repo, for a 2x2 grid of SVG images that tell a story, use a table of webp
+images and captions and a GFM table header.
+
 ## SVG rendering
 
 Use librsvg's `rsvg-convert` for previews, crop measurements, and animation frames.
