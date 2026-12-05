@@ -9,6 +9,8 @@ source source_me.sh && python3 -m illustrations.genetics.meiosis_assortment.seed
   _temp/seed_cross.drawn.svg
 ```
 
+![Dihybrid cross grid showing seed color and shape in a 9 to 3 to 3 to 1 ratio](../../docs/screenshots/seed_cross.webp)
+
 ## Chromosome structure and division
 
 The X-linked figures use adjacent JSON models and SVG templates to draw chromosome complements,
@@ -20,6 +22,8 @@ sex determination, and inheritance as individual SVGs. See the
 source source_me.sh && python3 -m illustrations.genetics.cell_division.make_chromosome_xlinked \
   --output-dir _temp/xlinked
 ```
+
+![X and Y chromosome inheritance through meiosis and fertilization](../../docs/screenshots/genetics_xlinked.webp)
 
 The full karyotype batch requires the local artwork template
 `illustrations/genetics/karyotypes/templates/karyotype_preparation.svg` from the authoring
@@ -74,6 +78,8 @@ and crossover exercises from geometry in its source. [inversion_alignments.py](i
 source source_me.sh && python3 -m illustrations.genetics.inversions.inversion_alignments \
   --output-dir _temp/inversions
 ```
+
+![Pericentric inversion alignment showing paired homologous chromosome segments](../../docs/screenshots/genetics_inversion_alignment.webp)
 
 Also browse [deletions](deletions/), [duplications](duplications/),
 [inversions and translocations](inversions_and_translocations/), and

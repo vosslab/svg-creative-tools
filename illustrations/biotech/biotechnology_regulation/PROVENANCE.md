@@ -1,5 +1,7 @@
 # Biotechnology regulation
 
+![Four U.S. authorities with distinct oversight questions for a Bt corn product](../../../docs/screenshots/biotech_regulation_agency_map.webp)
+
 From the repository root, run:
 
 ```bash

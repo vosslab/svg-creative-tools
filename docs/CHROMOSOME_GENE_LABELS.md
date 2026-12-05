@@ -3,6 +3,8 @@
 Use this shared gene-label convention and rendering pipeline for straight, curved,
 and replicated chromosome illustrations.
 
+![The w and m allele labels on the same homolog in cis and on separate homologs in trans](screenshots/genetics_linkage_cis_trans.webp)
+
 ## What the label identifies
 
 - A gene or allele belongs to a locus on one explicitly identified chromatid. Show a

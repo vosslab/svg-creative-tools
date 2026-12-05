@@ -35,6 +35,8 @@ drawing.write_svg('_temp/linked.drawn.svg', 280, 80, 'Two linked loci',
 	'A single chromatid carries w and m at separate loci.', part.fragment)
 ```
 
+![A blue chromatid with w and m on opposite sides of a pale centromere](screenshots/toolkit_linked_loci.webp)
+
 Give each rendered part a distinct XML-safe `name`, such as `linked-straight`. This name labels
 the SVG fragment and its internal IDs. The model ID `linked` identifies its biological source.
 

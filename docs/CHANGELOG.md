@@ -35,6 +35,10 @@
   usage guide.
 - Replace the README contact sheet with large previews grouped by theme. Add a gallery page with
   all 17 previews and links to their editable SVGs and Python recipes.
+- Add rendered examples throughout the repository's Markdown, including recipe indexes,
+  provenance pages, and toolkit guides.
+
+![Gene features preview from the themed README gallery](../gallery/gene_features.webp)
 
 ### Removals and Deprecations
 

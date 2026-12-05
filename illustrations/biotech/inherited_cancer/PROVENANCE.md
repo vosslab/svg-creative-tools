@@ -1,5 +1,7 @@
 # Somatic activation of a proto-oncogene
 
+![Four stages from a proto-oncogene to an oncogene in a cancerous cell](../../../docs/screenshots/biotech_inherited_cancer.webp)
+
 From the repository root, run:
 
 ```bash

@@ -1,5 +1,7 @@
 # Public health and environmental evidence
 
+![Share of U.S. soybean acreage planted with herbicide-tolerant varieties, 1996 to 2024](../../../docs/screenshots/biotech_public_health_soybean.webp)
+
 From the repository root, run:
 
 ```bash

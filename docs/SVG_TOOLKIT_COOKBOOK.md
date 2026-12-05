@@ -30,11 +30,12 @@ source = svg_tools.parts.transform(svg_tools.signaling.protein(
 target = svg_tools.parts.transform(svg_tools.signaling.phosphate(
 	svg_tools.signaling.protein(width=100, height=90, color='#d6e7c0', activity='inactive'),
 	site_label='site A'), x=330, y=100)
+target_x, target_y = target.anchors['input']
 parts = {
 	'source': source,
 	'target': target,
 	'inhibition': svg_tools.annotations.connector(
-		[source.anchors['output'], target.anchors['input']], kind='inhibition'),
+		[source.anchors['output'], (target_x - 10, target_y)], kind='inhibition'),
 	'source_label': svg_tools.text.label(source.anchors['center'][0], source.bounds[3] + 25,
 		'Kinase', size=16, color='#344651'),
 	'target_label': svg_tools.text.label(target.anchors['center'][0], target.bounds[3] + 25,
@@ -51,8 +52,11 @@ svg_tools.drawing.write_svg(output, 450, 230, 'Signaling example',
 source source_me.sh && python3 _temp/signaling_recipe.py
 ```
 
-The connectors use named anchors; labels use each part's center anchor and painted bottom bound
-so that state symbols have room. Check label bounds and the intended display size for legibility.
+![An active kinase points to a phosphorylated, inactive response protein with an inhibition bar](screenshots/toolkit_signaling_recipe.webp)
+
+The connector uses named anchors and leaves a gap at the target so the inhibition bar is
+visible. Labels use each part's center anchor and painted bottom bound so that state symbols
+have room. Check label bounds and the intended display size for legibility.
 Protein activity and phosphate are separate authored states; neither implies the other. The
 protein `input`, `output`, `binding`, and `modification` anchors are schematic attachment points.
 An `activity` value draws its own visible label and symbol, included in the protein's bounds;
@@ -99,6 +103,8 @@ svg_tools.drawing.write_svg(output, 370, 170, 'Gene and protein',
 source source_me.sh && python3 _temp/svg_toolkit/styled_flow/example.py
 ```
 
+![A flow node with an italic Sxl gene name and upright text points to the SXL protein](screenshots/toolkit_styled_flow.webp)
+
 ## Reconstruct an existing figure
 
 First inventory the source: identify every object, label, value, relationship, arrow direction,
@@ -136,6 +142,8 @@ generation = [0, 1, 2, 3, 4, 5]
 p = [0.40, 0.45, 0.43, 0.50, 0.55, 0.60]
 q = [0.60, 0.55, 0.57, 0.50, 0.45, 0.40]
 ```
+
+![Two allele frequencies plotted across six generations with a crossover at one half](../gallery/allele_frequencies.webp)
 
 For another data set, replace the arrays in a copy of the script. `plot_style(color=...)` scopes the
 chosen color and editable Atkinson text; `figure_to_part(figure, name='plot', size=600)` imports the

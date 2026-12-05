@@ -11,3 +11,5 @@ The XY panel shows a schematic metaphase I pose. The X pairing region lies in pr
 heterochromatin, and the Y pairing region lies on the short arm near its centromere.
 [Thomas and McKee, 2007](https://pmc.ncbi.nlm.nih.gov/articles/PMC2034643/),
 [Weber et al., Figure S7](https://journals.plos.org/plosgenetics/article?id=10.1371/journal.pgen.1008928#pgen.1008928.s007)
+
+![X and Y chromosome inheritance through meiosis and fertilization](../../../../docs/screenshots/genetics_xlinked.webp)

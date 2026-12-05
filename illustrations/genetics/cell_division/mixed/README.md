@@ -6,6 +6,8 @@ Run from the repository root:
 source source_me.sh && python3 -m illustrations.genetics.cell_division.make_chromosome_mixed --output-dir /path/to/output
 ```
 
+![Meiosis sequence showing homologous chromosomes separating before sister chromatids](../../../../docs/screenshots/genetics_mixed_meiosis.webp)
+
 Each family keeps its body geometry in its Python recipe and its immutable artwork in
 `sources/`. The SVG templates retain labels, callouts, molecular images, and layout.
 Prepared lossless WebP layers replace measured chromosome body regions. Their masks preserve the

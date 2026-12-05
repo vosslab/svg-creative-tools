@@ -6,6 +6,8 @@ compositions. Follow [SVG_VISUAL_STYLE.md](SVG_VISUAL_STYLE.md) for original geo
 line hierarchy, color, and provenance. The author supplies geometry, labels, data and
 relationships.
 
+![A flowchart using signal strength to activate or pause a response](../gallery/annotations.webp)
+
 ## Choose a starting point
 
 | Task | Use | Runnable example module |

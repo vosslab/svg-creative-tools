@@ -39,3 +39,7 @@ source source_me.sh && python3 -m svg_tools.examples.placement
 ```
 
 The example writes `_temp/placement.svg`. See [USAGE.md](USAGE.md) for gallery commands.
+
+![Two matching teal chromosomes with pale centromeres, one upright and one tilted](../gallery/placement.webp)
+
+The install check generates this editable SVG and renders it with `rsvg-convert` for review.

@@ -17,3 +17,5 @@ Use librsvg's `rsvg-convert` for previews, crop measurements, and animation fram
 For a preview, run `rsvg-convert --width 900 --output _temp/preview.png figure.svg`.
 Inspect the rendered PNG with Pillow. Passing an SVG to ImageMagick's `identify`
 can launch Inkscape on macos and create sandbox issues.
+
+![Placement preview showing an upright chromosome beside a tilted one](gallery/placement.webp)

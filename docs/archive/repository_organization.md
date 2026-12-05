@@ -54,4 +54,10 @@ centromeres. Fit the whole composition, including strokes, inside the viewport.
 | 1 | Restore the demonstration | Rebuild to scratch. Inspect placement at thumbnail and preview widths on white using `rsvg-convert` and Pillow. Check the viewBox, local references, title, and description. Review meaningful visual differences before refreshing the current gallery. | The first command produces a recognizable pair, and checked-in pixels reflect the current example. |
 | 2 | Make recipes discoverable | Update usage and both collection indexes, and retire the unrelated map. Verify Markdown links and run one documented command per collection from a clean source tree. Check that the karyotype listing identifies the local template before the reader runs the batch. | A contributor can find the owning recipe, know what inputs are needed, and choose an output path. |
 
+## Placement demo result
+
+The refreshed preview shows the chromosome arms and centromeres inside the viewport.
+
+![Two teal chromosomes with visible arms and pale centromeres](../../gallery/placement.webp)
+
 *Plan created with `vosslab-skills:medium-plan-drafter`.*

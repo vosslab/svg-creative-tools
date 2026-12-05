@@ -22,6 +22,8 @@ He is the primary author and maintainer of the [Biology Problems](https://biolog
 
 His educational philosophy prioritizes clarity, conceptual understanding, and accessibility, particularly for students encountering quantitative and computational concepts in biology for the first time.
 
+![Teaching illustrations of seed and flower phenotypes from this repository](../gallery/phenotypes.webp)
+
 ### Software Development
 
 Dr. Voss has extensive experience in scientific programming, with a primary focus on Python. His software work emphasizes transparency, reproducibility, and long term maintainability. He favors open source licensing models that balance freedom of use with appropriate attribution and academic integrity.

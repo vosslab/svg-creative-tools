@@ -6,6 +6,7 @@ import base64
 import json
 import math
 import pathlib
+import shutil
 
 import svgpathtools
 import lxml.etree
@@ -14,6 +15,56 @@ import svg_tools.chromosomes
 import svg_tools.chromosome_surface
 import svg_tools.drawing
 import svg_tools.parts
+
+
+INK = '#263B43'
+BLUE = '#2186AD'
+ORANGE = '#D77536'
+CENTROMERE = '#D8C8EE'
+EXCHANGE = '#A13D5A'
+
+
+#============================================
+def label(x: int, y: int, text: str, size: int = 26) -> str:
+	"""Return a centered editable label."""
+	return svg_tools.drawing.text(x, y, text, size=size, color=INK)
+
+
+#============================================
+def marker(x: int, y: int, text: str, color: str) -> str:
+	"""Draw one locus marker on a chromatid."""
+	return (f'<circle cx="{x}" cy="{y}" r="17" fill="white" stroke="{color}" '
+		f'stroke-width="3"/>' + label(x, y + 9, text, 21))
+
+
+#============================================
+def write_original_exercise(path: pathlib.Path) -> None:
+	"""Draw an original crossover exercise with its answer space separated."""
+	rows = ((150, BLUE, 'standard homolog', ('A', 'B', 'C', 'D', 'E')),
+		(265, ORANGE, 'inverted homolog', ('A', 'D', 'C', 'B', 'E')))
+	positions = (210, 350, 500, 650, 790)
+	body = label(500, 44, 'Inversion crossover exercise', 34)
+	body += label(500, 78, 'Trace one exchange within the inverted interval.', 23)
+	for y, color, title, loci in rows:
+		body += svg_tools.drawing.text(78, y + 8, title, size=23, color=INK, anchor='start')
+		body += (f'<path d="M 175 {y} H 825" fill="none" stroke="{color}" '
+			'stroke-width="28" stroke-linecap="round"/>')
+		for x, locus in zip(positions, loci, strict=True):
+			body += marker(x, y, locus, color)
+		body += (f'<rect x="{positions[1]-21}" y="{y-21}" width="42" height="42" rx="5" '
+			f'fill="{CENTROMERE}" stroke="{INK}" stroke-width="3"/>')
+		body += label(positions[1], y + 9, 'C', 18)
+	body += (f'<path d="M 425 128 l 34 34 M 459 128 l -34 34" stroke="{EXCHANGE}" '
+		'stroke-width="5" stroke-linecap="round"/>')
+	body += label(442, 118, 'exchange', 21)
+	body += '<rect x="105" y="342" width="790" height="132" rx="14" fill="#EEF5F7"/>'
+	body += label(500, 382, 'Record recombinant products', 27)
+	body += svg_tools.drawing.text(160, 430, 'centromeres:', size=24, color=INK, anchor='start')
+	body += svg_tools.drawing.text(500, 430, 'duplicated / deleted regions:', size=24, color=INK)
+	svg_tools.drawing.write_svg(
+		path, 1000, 500, 'Inversion crossover exercise',
+		'Two homologous chromatids have opposite gene order in the inverted interval. '
+		'The lower panel leaves room to record the products of one exchange.', body)
 
 
 #============================================
@@ -55,6 +106,14 @@ def generate(source_path: pathlib.Path, output_root: pathlib.Path) -> None:
 	image_uri = 'data:image/webp;base64,' + base64.b64encode(
 		(source_path.parent / 'source_artwork' / image_name).read_bytes()).decode('ascii')
 	for relative, source in sources.items():
+		if relative.endswith('inversion_problem_829_exercise.svg'):
+			path = output_root / relative
+			path.parent.mkdir(parents=True, exist_ok=True)
+			write_original_exercise(path)
+			artwork = source_path.parent.parent / 'artwork'
+			artwork.mkdir(parents=True, exist_ok=True)
+			shutil.copyfile(path, artwork / 'inversion_exercise.drawn.svg')
+			continue
 		artwork = (source_path.parent / source['artwork']).read_text()
 		root = svg_tools._xml.parse(artwork.replace('local-image:' + image_name, image_uri))
 		if relative.endswith('inversion-double-crossover-problem.drawn.svg'):

@@ -7,6 +7,7 @@ import copy
 import json
 import math
 import pathlib
+import shutil
 
 import svgpathtools
 import lxml.etree
@@ -15,6 +16,7 @@ import svg_tools.chromosomes as chromosomes
 import svg_tools.chromosome_surface
 import svg_tools.drawing
 import svg_tools.parts
+import illustrations.genetics.inversions.inversion_alignments
 
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -202,6 +204,13 @@ def image_006(body: lxml.etree._Element, source: dict) -> lxml.etree._Element:
 
 
 #============================================
+def write_original_loop(path: pathlib.Path) -> None:
+	"""Draw an editable pairing map that teaches why homologous loci form a loop."""
+	illustrations.genetics.inversions.inversion_alignments.write_pairing(
+		path, crossover=False)
+
+
+#============================================
 def main(out: pathlib.Path) -> None:
 	sources = json.loads((HERE / 'inversion_loop_models.json').read_text())
 	out.mkdir(parents=True, exist_ok=True)
@@ -220,10 +229,11 @@ def main(out: pathlib.Path) -> None:
 		)
 	if loop is None:
 		raise ValueError('Missing inversion loop source')
-	root = image_006(loop, sources['image_006'])
-	svg_tools.drawing.remove_canvas_background(root)
-	(out / 'image_006_replacement.svg').write_bytes(
-		lxml.etree.tostring(svg_tools.drawing.svg_root(root), encoding='ascii', xml_declaration=True))
+	output = out / 'image_006_replacement.svg'
+	write_original_loop(output)
+	artwork = HERE.parent / 'artwork'
+	artwork.mkdir(parents=True, exist_ok=True)
+	shutil.copyfile(output, artwork / 'inversion_loops.drawn.svg')
 
 
 if __name__ == '__main__':

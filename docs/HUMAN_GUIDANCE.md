@@ -8,3 +8,8 @@ origin belongs there too. Rules: [REPO_STYLE.md](REPO_STYLE.md).
 [PROPAGATED HEADER - ENTRIES BELOW ARE YOURS]
 <!-- VENDORED HEADER: END -->
 
+- Since this is a visual repo, aim for at least one image on every project-authored Markdown page.
+  Include several where they help explain the page.
+
+![An operon and exon tracks featured in the themed README gallery](../gallery/gene_features.webp)
+

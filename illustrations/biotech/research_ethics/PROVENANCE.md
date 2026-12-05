@@ -1,5 +1,7 @@
 # Research ethics
 
+![Research record review progressing from raw files through comparison to a correction or retraction](../../../docs/screenshots/biotech_research_ethics.webp)
+
 From the repository root, run:
 
 ```bash

@@ -4,6 +4,8 @@ The original cell, flowchart, and gene-track priorities are implemented. See
 [SVG_TOOLKIT.md](SVG_TOOLKIT.md) for current capabilities and
 [SVG_TOOLKIT_COOKBOOK.md](SVG_TOOLKIT_COOKBOOK.md) for examples.
 
+![An operon with forward and reverse genes and two exon tracks](../gallery/gene_features.webp)
+
 ## Reuse before building
 
 Check existing parts and companion projects when a figure needs a reusable shape or a

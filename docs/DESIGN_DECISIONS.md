@@ -21,3 +21,17 @@ authoritative code or contract document, rather than a person.
 
 **Owner.** <the authoritative code or contract doc>
 ```
+
+### Compose figures from reusable parts
+
+**Decision.** Keep reusable drawing parts in `svg_tools/` and complete figure recipes in
+`illustrations/`.
+
+**Why.** A recipe can place and label the same drawing part for its own teaching purpose.
+
+**Consequence.** The shared seed part supplies the seed shapes. The recipe supplies the grid,
+labels, and phenotype ratios.
+
+**Owner.** [SVG_TOOLKIT.md](SVG_TOOLKIT.md#name-and-place-recipes)
+
+![Seed color and shape combinations arranged in a dihybrid cross grid](screenshots/seed_cross.webp)

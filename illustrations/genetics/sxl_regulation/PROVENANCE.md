@@ -13,3 +13,5 @@ to write elsewhere.
 branch outcomes, and gene-name formatting. The recipe reconstructs it using
 styled labels, boxes, and connectors. The four *Sxl* gene names are italic.
 ON, OFF, and the protein name SXL are upright.
+
+![X-linked signal amount controlling Sxl activity and sexual-development outcomes](../../../docs/screenshots/genetics_sxl_signal.webp)

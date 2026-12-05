@@ -1,5 +1,7 @@
 # Biotechnology and biomedical evidence
 
+![Fluorescent protein absorbing shorter-wavelength excitation light and emitting longer-wavelength light](../../../docs/screenshots/biotech_evidence_fluorescence.webp)
+
 From the repository root, run:
 
 ```bash

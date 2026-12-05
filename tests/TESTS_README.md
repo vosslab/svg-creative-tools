@@ -4,6 +4,11 @@ This folder holds permanent test lanes plus an ignored temporary workspace. Pref
 permanent tests that protect behavior worth preserving. Use `tests/_temp/` for implementation proof,
 then promote or remove each check before completing the plan. When in doubt, remove the test.
 
+![Two matching teal chromosomes placed by the example's shared layout helpers](../gallery/placement.webp)
+
+The placement example uses the transform, alignment, distribution, and grouping behavior protected
+by [test_svg_placement.py](test_svg_placement.py).
+
 ## Layout
 
 ```text

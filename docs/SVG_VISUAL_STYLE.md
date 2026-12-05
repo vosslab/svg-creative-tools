@@ -4,6 +4,8 @@ Use clear silhouettes, recognizable anatomy, restrained depth, and readable live
 for locally authored scientific illustrations. Judge the figure at its intended display
 size. See [SVG_TOOLKIT.md](SVG_TOOLKIT.md) for the API and composition contract.
 
+![Six organelles shown separately and assembled into an animal cell](../gallery/organelles.webp)
+
 ## Visual direction
 
 Servier Medical Art is a **style reference only** for calm semi-flat 2.5D illustration: broad

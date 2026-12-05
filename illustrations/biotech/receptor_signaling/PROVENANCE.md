@@ -1,5 +1,7 @@
 # Receptor and kinase signaling
 
+![Ligand-bound membrane receptor activates a kinase, which activates one response and inhibits another](../../../docs/screenshots/biotech_receptor_signaling.webp)
+
 From the repository root, run:
 
 ```bash
