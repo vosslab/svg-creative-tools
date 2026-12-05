@@ -9,7 +9,7 @@ source source_me.sh && python3 -m illustrations.biotech.public_health_and_enviro
 The default destination is `output/public_health_and_environment/`. Use `--output-dir PATH`
 to write elsewhere.
 
-The charts use [U.S. drug overdose death counts, 2014–2024](overdose_deaths.csv) and [annual U.S. herbicide-tolerant soybean acreage estimates, 1996–2024](ge_soybean_adoption.csv).
+The charts use [U.S. drug overdose death counts, 2014-2024](overdose_deaths.csv) and [annual U.S. herbicide-tolerant soybean acreage estimates, 1996-2024](ge_soybean_adoption.csv).
 
 | Figure | Reference |
 | --- | --- |
