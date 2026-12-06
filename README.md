@@ -9,25 +9,20 @@ with painted bounds and named attachment points.
 Browse the [full gallery](gallery/README.md) for SVG artwork and Python recipes, or
 skip to [Draw a figure](#draw-a-figure).
 
-### Chromosomes and inheritance
+| Cells | Organelles |
+| --- | --- |
+| [![Animal, bacterial, yeast, fused yeast, and plant cell envelopes](gallery/cells.webp)](gallery/cells.webp)<br>Five cell envelopes ([SVG](gallery/cells.drawn.svg)) | [![Thirteen organelles and a cutaway animal cell](gallery/organelles.webp)](gallery/organelles.webp)<br>Organelle anatomy ([SVG](gallery/organelles.drawn.svg)) |
 
-![An operon with forward and reverse genes and two exon tracks](gallery/gene_features.webp)
+| Gene features | Molecular interactions |
+| --- | --- |
+| [![An operon with forward and reverse genes and two exon tracks](gallery/gene_features.webp)](gallery/gene_features.webp)<br>Gene direction and exon tracks ([SVG](gallery/gene_features.drawn.svg)) | [![Receptors and signaling proteins in active, inactive, and phosphorylated states](gallery/signaling.webp)](gallery/signaling.webp)<br>Receptor and signaling states ([SVG](gallery/signaling.drawn.svg)) |
 
-### Cells and organelles
+| Data plots | Drawing and typography |
+| --- | --- |
+| [![Line plot, bar chart, error bars, and histogram](gallery/plots.webp)](gallery/plots.webp)<br>Four ways to plot data ([SVG](gallery/plots.plot.svg)) | [![A flowchart using signal strength to activate or pause a response](gallery/annotations.webp)](gallery/annotations.webp)<br>A signal-response flowchart ([SVG](gallery/annotations.drawn.svg)) |
 
-![Labeled animal, bacterial, yeast, fused yeast, and plant cell envelopes](gallery/cells.webp)
-
-### Molecular interactions
-
-![Receptors and signaling proteins in active, inactive, and phosphorylated states](gallery/signaling.webp)
-
-### Data plots
-
-![Line plot, bar chart, error bars, and histogram](gallery/plots.webp)
-
-### Drawing and typography
-
-![A flowchart using signal strength to activate or pause a response](gallery/annotations.webp)
+<!-- screenshots:begin (managed by screenshot-docs) -->
+<!-- screenshots:end -->
 
 ## Browse illustrations
 

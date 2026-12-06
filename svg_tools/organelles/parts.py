@@ -6,7 +6,11 @@ import lxml.etree
 
 import svg_tools._style
 import svg_tools._xml
+import svg_tools.organelles.bodies
+import svg_tools.organelles.flagellum
 import svg_tools.organelles.rough_er
+import svg_tools.organelles.smooth_er
+import svg_tools.organelles.vacuoles
 import svg_tools.parts
 
 
@@ -25,7 +29,7 @@ def nucleus(*, width: float, height: float, color: str) -> svg_tools.parts.SvgPa
 #============================================
 def nucleolus(*, width: float, height: float, color: str) -> svg_tools.parts.SvgPart:
 	"""Draw one nucleolus as a separate, caller-placed part."""
-	return _oval(width, height, color)
+	return svg_tools.organelles.bodies.nucleolus(width=width, height=height, color=color)
 
 
 #============================================
@@ -46,13 +50,25 @@ def _oval(width: float, height: float, color: str) -> svg_tools.parts.SvgPart:
 def organelle(*, kind: str, width: float, height: float, color: str) -> svg_tools.parts.SvgPart:
 	"""Draw a schematic organelle, centered at the origin, without a label.
 
-	Kinds are mitochondrion, chloroplast, er, rough_er, golgi, lysosome and vesicle.
-	ER shows generic cisternae. Rough ER shows ribosomes on the cytosolic face.
+	Kinds are mitochondrion, chloroplast, er, rough_er, smooth_er, golgi, lysosome,
+	vesicle, central_vacuole, contractile_vacuole, digestive_vacuole, nucleolus,
+	peroxisome and flagellum. Generic ER shows connected cisternae. Rough ER shows
+	ribosomes on the cytosolic face. Smooth ER shows branching tubules.
 	Lysosome and vesicle are generic outlines; callers compose their contents.
 	Cardinal anchors mark the body boundary, excluding stroke and nearby vesicles.
 	"""
 	if kind == 'rough_er':
 		return svg_tools.organelles.rough_er.render(width, height, color)
+	if kind == 'smooth_er':
+		return svg_tools.organelles.smooth_er.render(width, height, color)
+	if kind == 'flagellum':
+		return svg_tools.organelles.flagellum.render(width, height, color)
+	if kind in ('central_vacuole', 'contractile_vacuole', 'digestive_vacuole'):
+		return svg_tools.organelles.vacuoles.render(kind, width, height, color)
+	if kind == 'nucleolus':
+		return nucleolus(width=width, height=height, color=color)
+	if kind == 'peroxisome':
+		return svg_tools.organelles.bodies.peroxisome(width=width, height=height, color=color)
 	if kind in ('mitochondrion', 'chloroplast', 'golgi'):
 		return _section(kind, width, height, color)
 	if kind in ('lysosome', 'vesicle'):

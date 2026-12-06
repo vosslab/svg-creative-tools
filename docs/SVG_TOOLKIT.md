@@ -146,10 +146,15 @@ consistently across related figures.
   `animal`, `bacterial`, `yeast`, `fused_yeast`, and `plant`; plant requires a wall color.
 - `svg_tools.organelles.parts` supplies `nucleus` and `nucleolus` for separate placement. Its
   `organelle(kind=..., width=..., height=..., color=...)` accepts `mitochondrion`,
-  `chloroplast`, `er`, `rough_er`, `golgi`, `lysosome`, and `vesicle`.
-  Use `er` for generic ER and `rough_er` for stacked sheets with a representative
-  ramp and cytosolic ribosomes. Compose lysosome and vesicle contents in the calling recipe.
-  Cardinal boundary anchors exclude stroke. [ORGANELLE_REFERENCES.md](ORGANELLE_REFERENCES.md)
+  `chloroplast`, `er`, `rough_er`, `smooth_er`, `golgi`, `lysosome`, `vesicle`,
+  `central_vacuole`, `contractile_vacuole`, `digestive_vacuole`, `peroxisome`,
+  `nucleolus`, and `flagellum`.
+  Use `er` for generic connected cisternae, `rough_er` for stacked sheets with cytosolic
+  ribosomes, and `smooth_er` for branching, ribosome-free tubules. Vacuole contents are
+  context-dependent. The peroxisome crystalloid depicts the rat-liver example. The flagellum
+  shows a eukaryotic membrane-bound axoneme with a typical 9+2 section and basal body. Compose
+  lysosome and vesicle contents in the calling recipe. Cardinal boundary anchors exclude stroke.
+  [ORGANELLE_REFERENCES.md](ORGANELLE_REFERENCES.md)
 - `binding.antibody`, `antigen`, and `enzyme_tag` each take keyword width, height and color.
   Antibody exposes `Fab_left`, `Fab_right`, and `Fc`; antigen and enzyme tag expose cardinal
   contact anchors. Author actual contacts, labels and ordering.

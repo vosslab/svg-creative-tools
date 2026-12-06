@@ -5,7 +5,7 @@ for locally authored scientific illustrations. Judge the figure at its intended 
 size. Make repeatable changes in the authored inputs or Python recipe and regenerate the
 SVG. See [SVG_TOOLKIT.md](SVG_TOOLKIT.md) for the API and composition contract.
 
-![Six standalone organelles beside an animal cell assembled from reusable parts](../gallery/organelles.webp)
+![Thirteen standalone organelle parts beside an animal cell assembled from reusable parts](../gallery/organelles.webp)
 
 ## Visual direction
 

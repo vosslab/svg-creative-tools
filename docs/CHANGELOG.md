@@ -13,8 +13,13 @@
   keep that environment active when loading the shell bootstrap.
 - Document the headless librsvg preview workflow in the agent instructions.
 - Bundle Font Awesome Free 7.3.1 solid icons for offline use from Python and remove the Node.js setup step.
+- Expand the organelle gallery with smooth ER, three context-specific vacuole examples, a
+  rat-liver peroxisome, a separately shown nucleolus, and a eukaryotic flagellum. Document the
+  additional part kinds, textbook locators, direct image sources, and schematic limits.
 
 ### Behavior or Interface Changes
+
+- Pair the landing-page previews in two columns, with the cell and organelle galleries side by side.
 
 - Orient the rough ER around the left side of the nucleus in the organelle gallery and
   shorten its connection to the outer nuclear membrane.

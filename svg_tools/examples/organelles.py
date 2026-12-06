@@ -47,18 +47,17 @@ def gallery_nucleus() -> svg_tools.parts.SvgPart:
 	group[0].attrib['stroke'] = 'none'
 	outer_envelope = ('<path data-role="outer-nuclear-membrane" fill="none" stroke="#344651" '
 		'stroke-width="1.8" d="M -62.14 -5 A 62.4 55.2 0 1 1 -62.14 5"/>')
-	contents = (
+	chromatin = (
 		'<path data-role="chromatin" fill="#001966" fill-opacity=".12" '
 		'd="M -42 -20 C -39 -28 -29 -32 -24 -27 C -20 -23 -27 -20 -28 -16 '
 		'C -29 -12 -44 -12 -42 -20 Z M -38 18 C -33 14 -29 20 -22 20 '
 		'C -15 20 -17 26 -24 29 C -29 31 -44 27 -38 18 Z M 19 25 '
 		'C 21 19 26 24 32 19 C 36 16 42 20 40 25 C 37 33 17 33 19 25 Z"/>'
-		'<path data-role="nucleolus" fill="#460a5c" fill-opacity=".35" '
-		'd="M 1 -11 C 1 -19 8 -23 16 -22 C 24 -23 31 -16 30 -8 '
-		'C 30 1 22 8 13 5 C 4 4 -1 -2 1 -11 Z"/>'
 	)
-	return svg_tools.parts.SvgPart(lxml.etree.tostring(group, encoding='unicode') + outer_envelope + contents,
-		envelope.bounds, envelope.anchors)
+	nucleolus = svg_tools.parts.transform(
+		svg_tools.organelles.parts.nucleolus(width=33, height=30, color='#D8C3E0'), x=15, y=-8)
+	fragment = lxml.etree.tostring(group, encoding='unicode') + outer_envelope + chromatin + nucleolus.fragment
+	return svg_tools.parts.SvgPart(fragment, envelope.bounds, envelope.anchors)
 
 
 #============================================
@@ -109,10 +108,22 @@ def main() -> None:
 	):
 		parts.append(move(gallery_organelle(kind, width, height, color), x=x, y=y))
 	parts.append(svg_tools.text.label(1050, 435, 'Composed animal cell', size=19, color='#344651'))
+	for kind, title, color, x, y, width in (
+		('smooth_er', 'Smooth ER', '#d8d3ef', 165, 530, 190),
+		('central_vacuole', 'Central vacuole (plant)', '#CCFFF5', 485, 530, 170),
+		('contractile_vacuole', 'Contractile vacuole (protist)', '#CEEBFD', 805, 530, 160),
+		('digestive_vacuole', 'Digestive vacuole (protist)', '#E3BFD1', 1125, 530, 125),
+		('nucleolus', 'Nucleolus', '#D8C3E0', 220, 690, 120),
+		('peroxisome', 'Peroxisome (rat liver)', '#E3D6BF', 650, 690, 120),
+		('flagellum', 'Flagellum (eukaryote)', '#C0D5E2', 1080, 690, 190),
+	):
+		parts.append(move(gallery_organelle(kind, width, 110, color), x=x, y=y))
+		parts.append(svg_tools.text.label(x, y + 75, title, size=20, color='#344651'))
 	output = pathlib.Path('_temp/svg_toolkit/organelles/organelles.svg')
 	output.parent.mkdir(parents=True, exist_ok=True)
-	svg_tools.drawing.write_svg(output, 1300, 465, 'Schematic organelles',
-		'Six labeled organelles, including a chloroplast, are shown separately. '
+	svg_tools.drawing.write_svg(output, 1300, 795, 'Schematic organelles',
+		'Thirteen labeled structures include smooth and rough ER, three kinds of vacuoles, '
+		'a nucleolus, a peroxisome, and a eukaryotic flagellum. '
 		'Selected organelles are arranged in an animal cell with a nucleus and nucleolus. '
 		'Rough-ER sheets curve along the left side of the nucleus, '
 		'with one sheet continuous with the outer nuclear membrane.',

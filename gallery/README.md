@@ -38,10 +38,11 @@ Each example includes a WebP preview, the SVG artwork, and its Python recipe.
 
 ### Organelles
 
-[![Six organelles and an animal cell assembled from reusable parts](organelles.webp)](organelles.drawn.svg)
+[![Thirteen organelle parts and an animal cell assembled from reusable parts](organelles.webp)](organelles.drawn.svg)
 
 The animal cell shows a rough-ER sheet continuing into the outer nuclear membrane. The
-chloroplast appears in the standalone display. The schematics are not to scale.
+chloroplast, smooth ER, three vacuole types, peroxisome, nucleolus, and a eukaryotic
+flagellum appear in the standalone display. The schematics are not to scale.
 [SVG](organelles.drawn.svg) |
 [Python source](../svg_tools/examples/organelles.py) |
 [Organelle drawing references](../docs/ORGANELLE_REFERENCES.md)

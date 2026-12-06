@@ -2,11 +2,12 @@
 
 [![Schematic organelles and a composed animal cell](../gallery/organelles.webp)](../gallery/organelles.drawn.svg)
 
-The gallery shows six organelles individually and uses five of them alongside a nucleus
-and nucleolus in an animal cell. The chloroplast appears only in the standalone display.
-The drawings are schematic and not to scale. Layer counts, spacing, and colors serve
-readability. The textbook filenames and line ranges identify the local Markdown conversions
-used during the review. [Gallery recipe](../svg_tools/examples/organelles.py)
+The gallery shows thirteen organelle parts individually and uses selected parts alongside a
+nucleus and nucleolus in an animal cell. The seven expansion parts are shown as standalone
+examples; the nucleolus also appears in the composed cell. The drawings are schematic and not to
+scale. Layer counts, spacing, and colors serve readability. The textbook filenames and line ranges
+identify the local Markdown conversions used during the review.
+[Gallery recipe](../svg_tools/examples/organelles.py)
 
 ## Mitochondrion
 
@@ -76,6 +77,82 @@ In the composed cell, the concave face of the rough ER follows the left nuclear 
 - [Microbe Notes, rough ER illustration](https://microbenotes.com/wp-content/uploads/2021/10/Rough-Endoplasmic-Reticulum-RER.jpeg)
   was reviewed for the broad, nested cisternal arrangement and surface-ribosome placement.
 
+## Smooth endoplasmic reticulum
+
+The standalone part depicts a local patch of peripheral smooth ER as branching, rounded tubules
+with uneven polygonal openings and short peripheral tips. Smooth and rough ER are continuous
+domains of the same membrane network; the absence of ribosomes on this part marks the smooth
+region. The drawing is an original schematic patch with no scale claim. Seven openings and the
+selected loop pattern are drawing choices, not a measured cell network.
+
+- Urry et al., *Campbell Biology*, 12th ed. (2020), ch. 6, Fig. 6.11 and introduction to
+  the ER. `Campbell_Biology-2020.md`, lines 3148-3157.
+- Snapp, "Endoplasmic Reticulum Biogenesis: Proliferation and Differentiation," in *The
+  Biogenesis of Cellular Organelles* (2005), introduction and Fig. 1.
+  `The_Biogenesis_of_Cellular_Organelles-2005.md`, line 1856.
+- Schwarz and Blower, "The Endoplasmic Reticulum: Structure, Function and Response to Cellular
+  Signaling," Fig. 1a, 1c, 1e, and 1f. The peripheral HeLa and reconstituted *Xenopus* examples
+  inform uneven polygonal openings and three-way tubule junctions; panel 1e contrasts rough
+  sheets, while 1f shows a specialized concentric form not represented here. Online publication
+  was 2015; the journal volume is 2016.
+  [Article and figure caption](https://link.springer.com/article/10.1007/s00018-015-2052-6#Fig1)
+  * [Inspected figure image](https://media.springernature.com/lw785/springer-static/image/art%3A10.1007%2Fs00018-015-2052-6/MediaObjects/18_2015_2052_Fig1_HTML.jpg)
+
+## Contractile vacuole
+
+The filling-phase section depicts the *Paramecium multimicronucleatum* contractile-vacuole
+complex: six sinuous collecting canals connect to a broad reservoir. The vacuole accumulates
+cytosolic water and periodically discharges it by fusion with the plasma membrane. The six canals
+are an illustrative sectional count. This profile is specific to the cited organism and phase,
+not a universal vacuole form.
+
+- Lodish et al., *Molecular Cell Biology*, 9th ed. (2021), ch. 11,
+  `Molecular_Cell_Biology-2021.md`, lines 12967-12972.
+- Allen, *Paramecium multimicronucleatum: Contractile Vacuole Complex*, Figs. 10 and 29.
+  Fig. 10 shows the reservoir in diastole with open connections to radial arms; Fig. 29A
+  clarifies collecting-canal to ampulla to reservoir continuity, while Fig. 29B shows a separate
+  pore. [Fig. 10 record](https://www6.pbrc.hawaii.edu/allen/ch09/10-pmcvc800405-1.html)
+  * [Inspected Fig. 10 TEM](https://www6.pbrc.hawaii.edu/allen/ch09/mimg/10-pmcvc800405-1m.jpg)
+  * [Fig. 29 record](https://www6.pbrc.hawaii.edu/allen/ch09/29-pmcvc.html)
+  * [Inspected Fig. 29 drawing](https://www6.pbrc.hawaii.edu/allen/ch09/mimg/29-pmcvcm.jpg)
+
+## Digestive vacuole
+
+The single-membrane gallery part is a schematic digestive vacuole informed by
+*Paramecium multimicronucleatum* and *P. bursaria* examples. A bounded irregular profile and
+heterogeneous lumen are visible in the TEM of the former; DIC images of the latter make
+individual rounded cells inside a larger vacuole distinct. The artwork synthesizes rounded
+yeast-like profiles, rods, and fragments as recognizable food and debris. It does not claim a
+fixed cargo, enzyme population, or maturation state.
+
+- Alberts et al., *Molecular Biology of the Cell*, 4th ed. (2002), ch. 13,
+  `Molecular_Biology_of_the_Cell-Alberts-2002.md`, lines 38769-38773.
+- Allen, *Paramecium multimicronucleatum: Digestive Vacuoles*, Fig. 46. The TEM shows a
+  bounded compartment with an irregular edge and many lumen inclusions, likely lipid micelles
+  in that specimen. [Figure record](https://www6.pbrc.hawaii.edu/allen/ch06/46-pmdv800227-3.html)
+  * [Inspected Fig. 46 TEM](https://www6.pbrc.hawaii.edu/allen/ch06/mimg/46-pmdv800227-3m.jpg)
+- Obayashi and Kodama, "Dynamics of digestive vacuole differentiation clarified by the
+  observation of living *Paramecium bursaria*" (2025), Fig. 5. DIC panels distinguish cells
+  within a larger food vacuole; the text describes uptake of bacteria, algae, and other particles.
+  [Article](https://link.springer.com/article/10.1007/s00709-024-01996-1)
+  * [Inspected Fig. 5 DIC](https://media.springernature.com/lw1200/springer-static/image/art%3A10.1007%2Fs00709-024-01996-1/MediaObjects/709_2024_1996_Fig5_HTML.jpg)
+
+## Central vacuole
+
+The large, simple compartment represents a plant-cell central vacuole bounded by its
+tonoplast. The view follows a young tobacco-leaf example: a thin cytoplasmic rim keeps peripheral
+chloroplasts and the nucleus outside the vacuole, between it and the cell wall. The lumen is
+unspecified and the artwork makes no exact size claim.
+
+- Alberts et al., *Molecular Biology of the Cell*, 4th ed. (2002), Figs. 13-33-13-34,
+  young tobacco leaf. The large vacuole pushes cytoplasm and chloroplasts toward the wall, and
+  the tonoplast bounds the compartment. `Molecular_Biology_of_the_Cell-Alberts-2002.md`,
+  lines 38666-38679.
+- OpenStax, *Biology 2e*, §4.3, Fig. 4.8b. The illustration shows a lightly filled vacuole
+  taking up most of the plant-cell interior, with chloroplasts and nucleus outside it.
+  [Figure context](https://openstax.org/books/biology-2e/pages/4-3-eukaryotic-cells#Figure_04_03_01)
+  * [Inspected figure image](https://openstax.org/apps/image-cdn/v1/f=webp/apps/archive/20260604.144757/resources/c6c4df582eab01ae81196d6c55cc5d86f61a2eb6)
+
 ## Lysosome
 
 One membrane encloses the acidic lumen. Large irregular fragments, softer lobes, and
@@ -126,17 +203,69 @@ section rather than a measurement of membrane spacing or pore density.
 ## Nucleolus
 
 A compact off-center form has a fill-defined edge to convey a body without a limiting membrane.
-The nucleolus is a site of precursor rRNA production and processing and ribosomal subunit
-assembly. Its size and number vary with cellular context. The overview uses one body and
-leaves its internal regions implicit.
+The gallery part uses a representative mammalian sectional organization: two darker irregular
+fibrillar regions with pale fibrillar centers, surrounded by fine granular marks. The counts,
+shapes, and spacing are schematic. The nucleolus supports precursor rRNA production and
+processing and ribosomal subunit assembly; its size, number, and internal organization vary.
 
 - Alberts et al., *Molecular Biology of the Cell*, 4th ed. (2002), ch. 6,
-  "The Nucleolus Is a Ribosome-Producing Factory" and Fig. 6-44.
-  `Molecular_Biology_of_the_Cell-Alberts-2002.md`, lines 16140-16167, 16826-16831.
+  Fig. 6-44 A-B, printed p. 331. The human fibroblast section shows an irregular nucleolus;
+  its enlargement shows fibrillar centers, dense fibrillar regions, and a granular component.
+  [Textbook page](https://mcb.berkeley.edu/courses/mcb110/Albertsch06.pdf#page=33)
+- Sirri et al., "Nucleolus: the fascinating nuclear body," *Histochemistry and Cell Biology*
+  129 (2008), Fig. 1A-D (published online 2007). The TEM plate shows rounded, irregular
+  profiles with variable sizes and clustering of internal regions.
+  [Article](https://pmc.ncbi.nlm.nih.gov/articles/PMC2137947/)
+  · [TEM plate](https://cdn.ncbi.nlm.nih.gov/pmc/blobs/b5d4/2137947/7c5070aa9fb7/418_2007_359_Fig1_HTML.jpg)
+- `Molecular_Biology_of_the_Cell-Alberts-2002.md`, lines 16140-16167, 16826-16831, describes
+  the lack of a limiting membrane and the nucleolus's role in ribosome production.
 - Cooper and Hausman, *The Cell: A Molecular Approach*, 4th ed. (2007), ch. 9,
   Figs. 9.26-9.27. `The_Cell_A_Molecular_Approach-2007.md`, lines 1610-1614.
 - Lodish et al., *Molecular Cell Biology*, 9th ed. (2021), Figs. 1-16 and 9-49b.
   `Molecular_Cell_Biology-2021.md`, lines 2092-2096, 12008.
+
+## Peroxisome
+
+The gallery shows a crystalloid-bearing rat-liver peroxisome in section. One membrane encloses
+fine matrix flecks and a compact, slightly angular crystalloid with open striations. The
+crystalloid is a feature of this rat-liver example; it is not a universal peroxisome feature.
+Matrix flecks are texture, not individually identified particles.
+
+- Alberts et al., *Molecular Biology of the Cell*, 4th ed. (2002), ch. 12, Fig. 12-31.
+  Its caption identifies the rat-liver paracrystalline core as urate oxidase;
+  `Molecular_Biology_of_the_Cell-Alberts-2002.md`, lines 35581-35595, 35716-35719.
+  [Textbook section and figure caption](https://www.ncbi.nlm.nih.gov/books/NBK26858/)
+- Tang, Islinger, and Schrader, "Visualisation of peroxisomes: a journey through seven decades"
+  (2026), Fig. 1c-d. The liver TEMs show rounded membrane profiles, granular matrix, and the
+  striated appearance of a crystalloid in section.
+  [Article and figure legend](https://link.springer.com/article/10.1007/s00418-026-02492-8#Fig1)
+  * [TEM plate](https://media.springernature.com/lw1200/springer-static/image/art%3A10.1007%2Fs00418-026-02492-8/MediaObjects/418_2026_2492_Fig1_HTML.jpg)
+- Van Veldhoven, Baumgart, and Mannaerts (1996), Fig. 2b, rat liver peroxisomes.
+  [Paper](https://doi.org/10.1006/abio.1996.0194)
+  * [TEM plate](https://figures.academia-assets.com/86061505/figure_002.jpg)
+
+## Eukaryotic flagellum
+
+The part shows a motile eukaryotic flagellum: a plasma-membrane-covered shaft emerging above a
+simplified basal body, with a 9+2 axoneme cross-section enlarged beside it. The inset is linked
+to the shaft with a section mark. Its waveform, taper, colors, and relative sizes are schematic.
+Radial spokes, dynein arms, nexin links, and the transition zone are omitted at this scale.
+
+- OpenStax, *Microbiology*, Fig. 3.57a-b. The transverse TEM shows nine outer microtubule
+  doublets surrounding two central singlets; the longitudinal examples show the membrane-covered
+  shaft and basal body. [Textbook section](https://openstax.org/books/microbiology/pages/3-4-unique-characteristics-of-eukaryotic-cells)
+  * [Inspected figure image](https://philschatz.com/microbiology-book/resources/OSC_Microbio_03_04_Flagellum.jpg)
+- Bayly et al., "Propulsive Forces on the Flagellum during Locomotion of *Chlamydomonas
+  reinhardtii*," Fig. 6d. High-speed video centerlines show a cell-rooted filament with bends
+  changing during a beat; the gallery pose is illustrative.
+  [Article](https://pmc.ncbi.nlm.nih.gov/articles/PMC3117176/)
+  * [Inspected figure panel](https://cdn.ncbi.nlm.nih.gov/pmc/blobs/b781/3117176/12bd9dffc42a/gr6.jpg)
+- Alberts et al., *Molecular Biology of the Cell*, 4th ed. (2002), Fig. 16-77 and
+  `Molecular_Biology_of_the_Cell-Alberts-2002.md`, lines 50064-50072, 50092-50095, 50404-50408.
+  The section describes the shared-wall A/B tubules in each doublet and the basal body's
+  triplets. Lodish et al., *Molecular Cell Biology*, 9th ed. (2021),
+  `Molecular_Cell_Biology-2021.md`, lines 20987-20995, describes membrane continuity and the
+  transition from basal body to shaft axoneme.
 
 ## Drawing for reproduction
 
@@ -158,3 +287,13 @@ the lysosome's heterogeneous lumen from an empty transport vesicle. Native-size,
 unlabeled baseline crops are retained under `_temp/organelle_redraw/` for the implementation
 review. At 600 px, the organelle groupings remain recognizable while individual crista junctions,
 ER dots and rim, and the cell-scale ER bridge are too small for detailed inspection.
+
+## 2026 expansion review
+
+The standalone display now covers thirteen parts. Smooth ER uses branching tubules; the central
+vacuole uses the young-tobacco-leaf context; the contractile vacuole shows a filling-phase
+*Paramecium multimicronucleatum* complex; and the digestive vacuole combines observed lumen cues
+from two *Paramecium* examples. The peroxisome is explicitly a rat-liver example with a
+crystalloid. The nucleolus shows a representative mammalian internal organization. The flagellum
+is eukaryotic, with a membrane-covered shaft, basal body, and enlarged 9+2 section. Counts,
+shapes, states, and sizes are illustrative where identified above; the parts are not to scale.
