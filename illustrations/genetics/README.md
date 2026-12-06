@@ -72,6 +72,13 @@ Also browse [dosage compensation](dosage_compensation/) and [polyploidy](polyplo
 
 ## Chromosome rearrangements
 
+The inversion loop recipe draws each pairing and its two recombinant products as separate SVGs.
+[inversion_loops.py](inversions/inversion_loops.py)
+
+| Paracentric inversion | Pericentric inversion |
+| --- | --- |
+| [![Paired chromatids with centromeres outside the inversion](../../docs/screenshots/genetics_original_inversion_loops.webp)](LOCAL_ARTWORK.md#paracentric-inversion)<br>Centromeres outside the inverted interval. | [![Paired chromatids with centromeres inside the inversion](../../docs/screenshots/genetics_pericentric_inversion_loop.webp)](LOCAL_ARTWORK.md#pericentric-inversion)<br>Centromeres inside the inverted interval. |
+
 The inversion-alignment recipe writes separate SVGs for chromosome pairing, spindle stages,
 and crossover exercises from geometry in its source. [inversion_alignments.py](inversions/inversion_alignments.py)
 
@@ -80,13 +87,11 @@ source source_me.sh && python3 -m illustrations.genetics.inversions.inversion_al
   --output-dir _temp/inversions
 ```
 
-![Pericentric inversion alignment showing paired homologous chromosome segments](../../docs/screenshots/genetics_inversion_alignment.webp)
-
 Also browse [deletions](deletions/), [duplications](duplications/),
 [inversions and translocations](inversions_and_translocations/), and
 [translocation meiosis](translocation_meiosis/). The
-[genetics artwork gallery](LOCAL_ARTWORK.md#inversions) shows the inversion schematics
-and exercise. Its [local empirical inputs](LOCAL_ARTWORK.md#local-empirical-inputs) section lists
+[genetics artwork gallery](LOCAL_ARTWORK.md#inversions) shows the recombinant products and
+inversion exercise. Its [local empirical inputs](LOCAL_ARTWORK.md#local-empirical-inputs) section lists
 the deletion micrographs.
 
 ## Sequence and genome evidence

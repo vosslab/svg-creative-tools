@@ -3,10 +3,10 @@
 import math
 from pathlib import Path
 
-from svg_tools import chromosome_topology as topology
-from svg_tools import chromosomes
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 from svg_tools import drawing
-from svg_tools import parts
+import svg_tools.parts
 
 
 INK = '#233345'
@@ -24,38 +24,46 @@ def _line(x1: float, y1: float, x2: float, y2: float) -> str:
 
 
 #============================================
-def _x_glyph(name: str, model: topology.Chromatid, x: float, y: float,
+def _x_glyph(name: str, model: svg_tools.chromosomes.topology.Chromatid, x: float, y: float,
 	palette: dict[tuple[str, str], str], *, expressed: bool) -> str:
 	"""Show the same X material as an open rod or compact Barr body."""
 	if expressed:
 		path = f'M{x} {y - 24} V{y + 24}'
-		return chromosomes.render_path(name, model, path, width=13, palette=palette,
+		return svg_tools.chromosomes.renderer.render_path(name, model, path, width=13, palette=palette,
 			texture=False, marker_size=(9, 15)).fragment
 	# X-inactivation changes expression, independent of the centromere's attachment role.
-	segments = tuple(chromosomes.Segment('', palette[region.source_id, region.region_id],
-		region.stop - region.start) for region in topology.project_regions(model))
-	compact = chromosomes.condensed_chromosome_part(name, chromosomes.Chromosome(segments),
-		radius=12)
-	return parts.transform(compact, x=x, y=y).fragment
+	segments = tuple(svg_tools.chromosomes.renderer.Segment('', palette[region.source_id, region.region_id],
+		region.stop - region.start) for region in svg_tools.chromosomes.topology.project_regions(model))
+	compact = svg_tools.chromosomes.renderer.condensed_chromosome_part(
+		name, svg_tools.chromosomes.renderer.Chromosome(segments), radius=12
+	)
+	return svg_tools.parts.transform(compact, x=x, y=y).fragment
 
 
 #============================================
-def _cell(name: str, x: float, y: float, homologs: tuple[topology.Chromatid, topology.Chromatid],
-	palette: dict[tuple[str, str], str], *, silent: str | None = None) -> str:
+def _cell(
+	name: str,
+	x: float,
+	y: float,
+	homologs: tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid],
+	palette: dict[tuple[str, str], str],
+	*,
+	silent: str | None = None,
+) -> str:
 	"""Keep both copies and their left/right order through each cell lineage."""
 	membrane = (f'<ellipse cx="{x}" cy="{y}" rx="48" ry="43" fill="#F3F6F8" '
 		f'stroke="{CONNECTOR}" stroke-width="2.4"/>')
 	glyphs = []
 	for model, offset in zip(homologs, (-18, 18)):
 		identifier = f'{name}-{model.id}'
-		copy = topology.copy(model, identifier)
+		copy = svg_tools.chromosomes.topology.copy(model, identifier)
 		glyphs.append(_x_glyph(identifier, copy, x + offset, y, palette,
 			expressed=model.id != silent))
 	return f'<g id="{name}">{membrane}{"".join(glyphs)}</g>'
 
 
 #============================================
-def _state_key(prefix: str, model: topology.Chromatid, palette: dict[tuple[str, str], str],
+def _state_key(prefix: str, model: svg_tools.chromosomes.topology.Chromatid, palette: dict[tuple[str, str], str],
 	x: float, y: float) -> tuple[str, ...]:
 	return (
 		_x_glyph(f'{prefix}-active-key', model, x, y, palette, expressed=True),
@@ -67,8 +75,8 @@ def _state_key(prefix: str, model: topology.Chromatid, palette: dict[tuple[str, 
 
 #============================================
 def _inactivation(output_dir: Path) -> None:
-	first = topology.chromosome('X1', length=48, centromere=.28)
-	second = topology.homolog(first, 'X2')
+	first = svg_tools.chromosomes.topology.chromosome('X1', length=48, centromere=.28)
+	second = svg_tools.chromosomes.topology.homolog(first, 'X2')
 	homologs = (first, second)
 	palette = {('X1', 'body'): '#B74300', ('X2', 'body'): '#076DAD'}
 	# Source scene: zygote, four cleavage cells, four inactivation choices, eight descendants.
@@ -107,8 +115,8 @@ def _inactivation(output_dir: Path) -> None:
 
 #============================================
 def _calico(output_dir: Path) -> None:
-	orange = topology.chromosome('X-orange', length=48, centromere=.5, genes={'O': .78})
-	black = topology.homolog(orange, 'X-black', alleles={'O': 'o'})
+	orange = svg_tools.chromosomes.topology.chromosome('X-orange', length=48, centromere=.5, genes={'O': .78})
+	black = svg_tools.chromosomes.topology.homolog(orange, 'X-black', alleles={'O': 'o'})
 	homologs = (orange, black)
 	palette = {('X-orange', 'body'): '#DA8A35', ('X-black', 'body'): '#29292D'}
 	body = [
@@ -139,14 +147,14 @@ def _calico(output_dir: Path) -> None:
 def _par_crossover(output_dir: Path) -> None:
 	# The homologous short-arm tips are schematic, with X longer than Y.
 	par_length, exchanged = 68, 43
-	first = topology.chromosome('X', length=326, centromere=.41,
+	first = svg_tools.chromosomes.topology.chromosome('X', length=326, centromere=.41,
 		regions=((0, 'PAR'), (par_length/326, 'body')))
-	second = topology.chromosome('Y', length=216, centromere=.44,
+	second = svg_tools.chromosomes.topology.chromosome('Y', length=216, centromere=.44,
 		regions=((0, 'PAR'), (par_length/216, 'body')))
-	x_tip, x_body = topology.split(first, exchanged / first.length)
-	y_tip, y_body = topology.split(second, exchanged / second.length)
-	products = (topology.join(y_tip, x_body), topology.join(x_tip, y_body))
-	topology.validate_conservation((first, second), products)
+	x_tip, x_body = svg_tools.chromosomes.topology.split(first, exchanged / first.length)
+	y_tip, y_body = svg_tools.chromosomes.topology.split(second, exchanged / second.length)
+	products = (svg_tools.chromosomes.topology.join(y_tip, x_body), svg_tools.chromosomes.topology.join(x_tip, y_body))
+	svg_tools.chromosomes.topology.validate_conservation((first, second), products)
 	for product, tip_origin in zip(products, ('Y', 'X')):
 		if (product.spans[0].source.id != tip_origin or len(product.junctions) != 1
 			or not math.isclose(product.junctions[0], exchanged)):
@@ -164,7 +172,7 @@ def _par_crossover(output_dir: Path) -> None:
 		('paired', (first, second), (166, 336)), ('product', products, (572, 742)),
 	):
 		for model, x, label in zip(models, positions, ('X', 'Y')):
-			part = chromosomes.render_path(f'{stage}-{label}', model, f'M{x} 122 v{model.length}',
+			part = svg_tools.chromosomes.renderer.render_path(f'{stage}-{label}', model, f'M{x} 122 v{model.length}',
 				width=43, palette=palette, texture=False, marker_size=(29, 54))
 			body.extend((part.fragment, _label(x, 88, label, 28)))
 	# The crossings meet X and Y inside their purple pseudoautosomal regions.

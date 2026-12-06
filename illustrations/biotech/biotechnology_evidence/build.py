@@ -3,7 +3,9 @@ import argparse
 import math
 import pathlib
 
-from svg_tools import annotations, cells, drawing
+from svg_tools import annotations, drawing
+import svg_tools.cells
+import svg_tools.organelles.parts
 
 INK = '#344651'
 BLUE = '#275A88'
@@ -61,7 +63,7 @@ def selection(output_dir: pathlib.Path) -> None:
 		for i, state in enumerate(states):
 			px = x - 82 + 53 * (i % 4)
 			py = 114 + 76 * (i // 4)
-			cell = cells.cell_envelope(kind='bacterial', width=48, height=34,
+			cell = svg_tools.cells.cell_envelope(kind='bacterial', width=48, height=34,
 				color=GOLD if state == 'R' else PALE).fragment
 			items += [f'<g transform="translate({px} {py})">{cell}</g>', label(px, py+7, state, 19)]
 		if stage < 2:
@@ -89,8 +91,8 @@ def mtdna(output_dir: pathlib.Path) -> None:
 	items = []
 	for x, name, color in [(205, 'Body-cell donor', PALE), (795, 'Egg donor', GOLD)]:
 		items += [label(x, 42, name), f'<g transform="translate({x} 155)">'
-			+ cells.cell_envelope(kind='animal', width=150, height=155, color=color).fragment + '</g>']
-	mitochondrion = cells.organelle(kind='mitochondrion', width=75, height=48, color=GOLD)
+			+ svg_tools.cells.cell_envelope(kind='animal', width=150, height=155, color=color).fragment + '</g>']
+	mitochondrion = svg_tools.organelles.parts.organelle(kind='mitochondrion', width=75, height=48, color=GOLD)
 	items += [dot(205,155,39,BLUE), label(205,165,'N',28,color='white'),
 		f'<g transform="translate(795 155)">{mitochondrion.fragment}</g>',
 		arrow(266,207,405,279), arrow(734,207,595,279),

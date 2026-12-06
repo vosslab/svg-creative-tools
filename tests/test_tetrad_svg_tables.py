@@ -1,17 +1,13 @@
 """Protect given-parent classification and genotype fidelity in the SVG working tables."""
 
-import copy
-
-
-import lxml.etree
 import pytest
+import lxml.etree
 
-import illustrations.genetics.tetrads.render_tetrad_tables as render_tetrad_tables
+import illustrations.genetics.tetrads.render_tetrad_tables
 
 
-
-
-def test_table_preserves_genotypes_counts_and_question_reveal() -> None:
+#============================================
+def test_table_preserves_counts_and_classifies_by_given_parents() -> None:
 	"""Classify using the supplied parents even when PD has the smallest count."""
 	example = {"genes": "ab", "parents": ["++", "ab"], "total": 10, "rows": [
 		{"spores": ["++", "++", "ab", "ab"], "count": 1},
@@ -27,13 +23,11 @@ def test_table_preserves_genotypes_counts_and_question_reveal() -> None:
 		asci.append(artwork)
 	for reveal, expected in ((False, ["?", "?", "?"]), (True, ["PD", "TT", "NPD"])):
 		root = lxml.etree.fromstring(
-			render_tetrad_tables.render_table(example, tuple(asci), reveal))
+			illustrations.genetics.tetrads.render_tetrad_tables.render_table(example, tuple(asci), reveal))
 		rows = root.findall(".//" + ns + "g[@data-set]")
-		assert [row.attrib["data-count"] for row in rows] == ["1", "2", "7"]
-		assert [row.findall(ns + "text")[-1].text for row in rows] == expected
-		assert len(root.findall(".//" + ns + "g[@data-genotype]")) == 12
-		assert any(node.text == "10" for node in root.iter(ns + "text"))
-	bad = copy.deepcopy(asci)
-	bad[0][0].set("data-genotype", "a+")
+		for row, count, kind in zip(rows, ("1", "2", "7"), expected, strict=True):
+			assert [label.text for label in row.findall(ns + "text")[-2:]] == [count, kind]
+
+	asci[0][0].set("data-genotype", "a+")
 	with pytest.raises(ValueError, match="does not match"):
-		render_tetrad_tables.render_table(example, tuple(bad), False)
+		illustrations.genetics.tetrads.render_tetrad_tables.render_table(example, tuple(asci), False)

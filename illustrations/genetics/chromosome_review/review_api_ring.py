@@ -4,8 +4,8 @@ import math
 import pathlib
 
 import svg_tools.annotations
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes as chromosomes
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing as drawing
 import svg_tools.parts
 
@@ -27,12 +27,14 @@ FOLDS = (
 
 
 #============================================
-def _products(original: topology.Chromatid) -> tuple[topology.Chromatid, topology.Chromatid]:
+def _products(
+	original: svg_tools.chromosomes.topology.Chromatid,
+) -> tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid]:
 	"""Exchange at the midpoints of the directly oriented repeats."""
 	left_cut, right_cut = .24, .76
-	left, remainder = topology.split(original, left_cut)
-	ring, right = topology.split(remainder, (right_cut-left_cut)/(1-left_cut))
-	return topology.join(left, right), ring
+	left, remainder = svg_tools.chromosomes.topology.split(original, left_cut)
+	ring, right = svg_tools.chromosomes.topology.split(remainder, (right_cut-left_cut)/(1-left_cut))
+	return svg_tools.chromosomes.topology.join(left, right), ring
 
 
 #============================================
@@ -41,8 +43,8 @@ def _label(x: float, y: float, value: str, size: float = 25) -> str:
 
 
 #============================================
-def _path(name: str, model: topology.Chromatid, geometry: str) -> svg_tools.parts.SvgPart:
-	return chromosomes.render_path(name, model, geometry, width=WIDTH,
+def _path(name: str, model: svg_tools.chromosomes.topology.Chromatid, geometry: str) -> svg_tools.parts.SvgPart:
+	return svg_tools.chromosomes.renderer.render_path(name, model, geometry, width=WIDTH,
 		palette=PALETTE, gene_palette=GENE_PALETTE, texture=False)
 
 
@@ -56,12 +58,12 @@ def _continuation(x: float, y: float, direction: int) -> str:
 #============================================
 def build(output_dir: pathlib.Path) -> None:
 	"""Render two DNA ribbons as pictured, without assigning a replication stage."""
-	material = topology.chromosome('direct-repeat', length=100, genes=GENES, regions=REGIONS)
+	material = svg_tools.chromosomes.topology.chromosome('direct-repeat', length=100, genes=GENES, regions=REGIONS)
 	# The drawing shows a sequence window, so its flanks have no telomeres.
-	original = topology.Chromatid(material.id, material.spans, ('break', 'break'))
-	copies = original, topology.copy(original, 'direct-repeat-second')
+	original = svg_tools.chromosomes.topology.Chromatid(material.id, material.spans, ('break', 'break'))
+	copies = original, svg_tools.chromosomes.topology.copy(original, 'direct-repeat-second')
 	products = tuple(_products(copy) for copy in copies)
-	topology.validate_conservation(copies, tuple(product for pair in products for product in pair))
+	svg_tools.chromosomes.topology.validate_conservation(copies, tuple(product for pair in products for product in pair))
 
 	start = []
 	clips = [
@@ -75,7 +77,7 @@ def build(output_dir: pathlib.Path) -> None:
 	for index, (copy, (deletion, ring)) in enumerate(zip(copies, products), start=1):
 		offset = (index-1)*35
 		direction = 1 if index == 1 else -1
-		if tuple(gene.allele for gene in topology.project_genes(ring)) != tuple(GENES):
+		if tuple(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(ring)) != tuple(GENES):
 			raise ValueError('C48 ring must contain the intervening alleles in order')
 
 		y = 117+offset
@@ -84,8 +86,8 @@ def build(output_dir: pathlib.Path) -> None:
 			_continuation(610, y, direction), _label(325, y+5, '...', 22)))
 
 		# Place the repeat blocks on the two straight arms of the schematic folded pose.
-		incoming, remainder = topology.split(copy, .30)
-		loop, outgoing = topology.split(remainder, (.70-.30)/(1-.30))
+		incoming, remainder = svg_tools.chromosomes.topology.split(copy, .30)
+		loop, outgoing = svg_tools.chromosomes.topology.split(remainder, (.70-.30)/(1-.30))
 		y_in, y_out = 278+offset, 385+offset
 		fold = _path(f'fold-loop-{index}', loop, FOLDS[index-1])
 		# Trim the overlapping internal edges and reveal only the upper ribbon at the crossing.
@@ -107,7 +109,7 @@ def build(output_dir: pathlib.Path) -> None:
 			_continuation(690, y_del, direction), _continuation(x_end, y_del, direction)))
 
 		radius = 108-offset
-		closed = chromosomes.render_ring(f'ring-{index}', ring, center=(810, 453),
+		closed = svg_tools.chromosomes.renderer.render_ring(f'ring-{index}', ring, center=(810, 453),
 			width=WIDTH, scale=math.tau*radius/ring.length, palette=PALETTE,
 			gene_palette=GENE_PALETTE, texture=False)
 		rings.extend((closed.fragment, _label(810, 453+radius+5, '...', 22)))

@@ -7,9 +7,8 @@ import pathlib
 # local repo modules
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
-
 
 
 #============================================
@@ -67,10 +66,12 @@ def main(output_dir: pathlib.Path) -> None:
 		else:
 			regions=[(colors[0],.2),(colors[1],.3),(colors[1],.3),(colors[2],.2)]
 			center=2 if marker else None
-		sites = () if center is None else (svg_tools.chromosomes.Centromere(center),)
-		model=svg_tools.chromosomes.Chromosome(tuple(svg_tools.chromosomes.Segment('',c,n) for c,n in regions),sites)
+		sites = () if center is None else (svg_tools.chromosomes.renderer.Centromere(center),)
+		model = svg_tools.chromosomes.renderer.Chromosome(
+			tuple(svg_tools.chromosomes.renderer.Segment('', c, n) for c, n in regions), sites
+		)
 		thickness = 7 if i < 4 else 9 if i < 12 else 12
-		part = svg_tools.chromosomes.chromosome_path_part(
+		part = svg_tools.chromosomes.renderer.chromosome_path_part(
 			f'b31-chromatid-{i}', model, d, thickness=thickness, labels=False)
 		fragment=svg_tools._xml.parse(part.fragment)
 		for node in list(fragment):

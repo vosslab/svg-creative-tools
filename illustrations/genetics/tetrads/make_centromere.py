@@ -5,8 +5,8 @@ import json
 import pathlib
 
 import svg_tools.annotations
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.palette
 import svg_tools.parts
@@ -23,10 +23,10 @@ def chromosome_body() -> svg_tools.parts.SvgPart:
 	source_id = 'centromere-drawn'
 	length = 70 + 115
 	centromere = 70 / length
-	model = topology.chromosome(source_id, length=length, centromere=centromere,
+	model = svg_tools.chromosomes.topology.chromosome(source_id, length=length, centromere=centromere,
 		regions=((0, 'p'), (centromere, 'q')), genes={'A': 0.75})
-	pair = topology.replicate(model)
-	part = svg_tools.chromosomes.render(source_id, pair,
+	pair = svg_tools.chromosomes.topology.replicate(model)
+	part = svg_tools.chromosomes.renderer.render(source_id, pair,
 		points=((51.7, 25), (51.7, 215)), width=WIDTH, scale=190 / length,
 		palette={(source_id, 'p'): svg_tools.palette.shade('sky_blue', 'dark'),
 			(source_id, 'q'): svg_tools.palette.shade('dark_orange', 'dark')})

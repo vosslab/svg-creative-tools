@@ -8,8 +8,8 @@ import argparse
 import pathlib
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes as chromosomes
-import svg_tools.parts as parts
+import svg_tools.chromosomes.renderer
+import svg_tools.parts
 import svg_tools.drawing
 
 SOURCE_ARTWORK = pathlib.Path(__file__).parent / 'source_artwork'
@@ -32,15 +32,21 @@ def build(root: lxml.etree._Element, item: dict) -> None:
 	thickness = 75.0
 	cap, collar = thickness*.61*.5, thickness*.61*.48
 	boundaries = (start+cap, centromere-collar/2, centromere+collar/2, 850, 895, end-cap)
-	model = chromosomes.Chromosome(tuple(chromosomes.Segment('',color,length) for color,length in (
-		('#B6D8C8', boundaries[1]-boundaries[0]),
-		('#B6D8C8', boundaries[3]-boundaries[2]),
-		('#D95358', boundaries[4]-boundaries[3]),
-		('#B6D8C8', boundaries[5]-boundaries[4]))),
-		(chromosomes.Centromere(1),))
-	part = chromosomes.chromosome_part('hla-chromosome-6', model, length=end-start,
+	model = svg_tools.chromosomes.renderer.Chromosome(
+		tuple(
+			svg_tools.chromosomes.renderer.Segment('', color, length)
+			for color, length in (
+				('#B6D8C8', boundaries[1] - boundaries[0]),
+				('#B6D8C8', boundaries[3] - boundaries[2]),
+				('#D95358', boundaries[4] - boundaries[3]),
+				('#B6D8C8', boundaries[5] - boundaries[4]),
+			)
+		),
+		(svg_tools.chromosomes.renderer.Centromere(1),),
+	)
+	part = svg_tools.chromosomes.renderer.chromosome_part('hla-chromosome-6', model, length=end-start,
 		thickness=thickness, texture=False, labels=False)
-	part = parts.transform(part, start, 85)
+	part = svg_tools.parts.transform(part, start, 85)
 	next(e for e in root.iter() if e.get('data-slot')=='chromosome-6').append(svg_tools._xml.parse(part.fragment))
 
 

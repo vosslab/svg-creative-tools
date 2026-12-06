@@ -4,7 +4,7 @@ import argparse
 import pathlib
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.curves
 import svgpathtools
 import svg_tools.drawing
@@ -35,7 +35,7 @@ paths = {
 }
 
 def chromatid_segments(curve: svgpathtools.Path, crossover: float, proximal: str, distal: str,
-	alleles: tuple[str, str]) -> tuple[svg_tools.chromosomes.Segment, ...]:
+	alleles: tuple[str, str]) -> tuple[svg_tools.chromosomes.renderer.Segment, ...]:
 	"""Place the two established loci as contrasting, labelled chromosome regions."""
 	markers = []
 	for x, allele in zip((275., 550.), alleles):
@@ -48,7 +48,7 @@ def chromatid_segments(curve: svgpathtools.Path, crossover: float, proximal: str
 		label = next((marker[2] for marker in markers
 			if start == marker[0] and end == marker[1]), '')
 		color = '#F3D788' if label else (proximal if (start+end)/2 < crossover else distal)
-		regions.append(svg_tools.chromosomes.Segment(label, color, end-start))
+		regions.append(svg_tools.chromosomes.renderer.Segment(label, color, end-start))
 	return tuple(regions)
 
 
@@ -66,9 +66,9 @@ def main(output_dir: pathlib.Path) -> None:
 			cross_x = 455 if name == 'four_strand_dco_to_npd' and i in (0, 3) else 350
 			before = svg_tools.curves.distance_at_coordinate(curve, float(cross_x), axis='x')
 			alleles = ('A' if left == BROWN else 'a', 'B' if right == BROWN else 'b')
-			model = svg_tools.chromosomes.Chromosome(
+			model = svg_tools.chromosomes.renderer.Chromosome(
 				chromatid_segments(curve, before, left, right, alleles))
-			part = svg_tools.chromosomes.chromosome_path_part(
+			part = svg_tools.chromosomes.renderer.chromosome_path_part(
 				f'chromatid-{i+1}', model, path, thickness=34, labels=True,
 				junctions=(3,) if name == 'four_strand_dco_to_npd' else ())
 			products = {
@@ -85,7 +85,7 @@ def main(output_dir: pathlib.Path) -> None:
 			group.append(svg_tools._xml.parse(part.fragment))
 		for i, y in enumerate((100, 260), start=1):
 			marker = svg_tools._xml.parse(
-				svg_tools.chromosomes.centromere_part(
+				svg_tools.chromosomes.renderer.centromere_part(
 					f'marker-{i}', thickness=34, across=20+34*1.3).fragment
 			)
 			marker.set('transform', f'translate(210 {y})')

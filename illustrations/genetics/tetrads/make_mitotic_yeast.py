@@ -6,7 +6,7 @@ import pathlib
 
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 
@@ -46,12 +46,12 @@ def labeled_segments(model: dict) -> tuple:
 		middle = (start+end)/2
 		locus = next((item for item in loci if abs(middle-item['center']*total) < item['length']/2), None)
 		if locus:
-			intervals.append(svg_tools.chromosomes.Segment(locus['label'], locus['color'], end-start))
+			intervals.append(svg_tools.chromosomes.renderer.Segment(locus['label'], locus['color'], end-start))
 			continue
 		position = 0
 		for region in regions:
 			if middle < position+region['length']:
-				intervals.append(svg_tools.chromosomes.Segment('', region['color'], end-start))
+				intervals.append(svg_tools.chromosomes.renderer.Segment('', region['color'], end-start))
 				break
 			position += region['length']
 	segments = tuple(intervals)
@@ -61,11 +61,11 @@ def labeled_segments(model: dict) -> tuple:
 def body_part(model: dict) -> lxml.etree._Element:
 	"""Render one explicit centerline model with the shared body tool."""
 	segments = labeled_segments(model)
-	chromosome = svg_tools.chromosomes.Chromosome(segments)
+	chromosome = svg_tools.chromosomes.renderer.Chromosome(segments)
 	thickness = float(model['thickness'])
 	if thickness.is_integer():
 		thickness = int(thickness)
-	part = svg_tools.chromosomes.chromosome_path_part(
+	part = svg_tools.chromosomes.renderer.chromosome_path_part(
 		model['id'], chromosome, model['path'], thickness=thickness,
 		labels=bool(model.get('loci')))
 	element = namespaced(svg_tools._xml.parse(part.fragment))
@@ -79,7 +79,7 @@ def body_part(model: dict) -> lxml.etree._Element:
 
 def marker_part(identifier: str, thickness: float) -> lxml.etree._Element:
 	"""Render one hollow centromere marker with the shared tool."""
-	part = svg_tools.chromosomes.centromere_part(identifier, thickness=thickness)
+	part = svg_tools.chromosomes.renderer.centromere_part(identifier, thickness=thickness)
 	element = namespaced(svg_tools._xml.parse(part.fragment))
 	return element
 

@@ -2,8 +2,9 @@
 
 from pathlib import Path
 
-from svg_tools import annotations, chromosomes, drawing
-from svg_tools import chromosome_topology as topology
+from svg_tools import annotations, drawing
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.topology
 
 
 INK = '#213547'
@@ -22,7 +23,7 @@ def _label(x: float, y: float, value: str, size: float = 24, color: str = INK) -
 
 
 #============================================
-def _array(name: str, *alleles: str) -> topology.Chromatid:
+def _array(name: str, *alleles: str) -> svg_tools.chromosomes.topology.Chromatid:
 	"""Model a window of the X-chromosome locus with one card per gene."""
 	starts = [(0, 'flank')]
 	genes = []
@@ -34,24 +35,24 @@ def _array(name: str, *alleles: str) -> topology.Chromatid:
 		if last:
 			starts.append((middle, last))
 		starts.append((start + GENE_LENGTH, 'flank'))
-		genes.append(topology.Gene(f'opsin-{index+1}', middle, allele))
+		genes.append(svg_tools.chromosomes.topology.Gene(f'opsin-{index+1}', middle, allele))
 	length = starts[-1][0] + 104
 	stops = [start for start, _ in starts[1:]] + [length]
-	regions = tuple(topology.Region(region, start, stop)
+	regions = tuple(svg_tools.chromosomes.topology.Region(region, start, stop)
 		for (start, region), stop in zip(starts, stops, strict=True))
-	locus = topology.SourceMaterial(name, length, regions, tuple(genes), ())
-	span = topology.Span(locus, name, 0, length)
-	return topology.Chromatid(name, (span,), ('break', 'break'))
+	locus = svg_tools.chromosomes.topology.SourceMaterial(name, length, regions, tuple(genes), ())
+	span = svg_tools.chromosomes.topology.Span(locus, name, 0, length)
+	return svg_tools.chromosomes.topology.Chromatid(name, (span,), ('break', 'break'))
 
 
 #============================================
-def _draw_array(name: str, model: topology.Chromatid, x: float, y: float,
+def _draw_array(name: str, model: svg_tools.chromosomes.topology.Chromatid, x: float, y: float,
 	flanks: dict[str, str], width: float) -> str:
 	colors = {(region.source_id, region.region_id): flanks[region.source_id]
-		for region in topology.project_regions(model)}
+		for region in svg_tools.chromosomes.topology.project_regions(model)}
 	cards = {(gene.source_id, gene.locus_id): OPSIN_CARDS[gene.allele]
-		for gene in topology.project_genes(model)}
-	return chromosomes.render_path(name, model, f'M{x} {y} h{model.length}',
+		for gene in svg_tools.chromosomes.topology.project_genes(model)}
+	return svg_tools.chromosomes.renderer.render_path(name, model, f'M{x} {y} h{model.length}',
 		width=width, palette=colors, gene_palette=cards, texture=False).fragment
 
 
@@ -61,12 +62,12 @@ def between_genes(output: Path) -> None:
 	upper = _array('upper', 'r', 'g')
 	lower = _array('lower', 'r', 'g')
 	cut = GENE_START + (GENE_LENGTH + GENE_STEP) / 2
-	upper_left, upper_right = topology.split(upper, cut / upper.length)
-	lower_left, lower_right = topology.split(lower, (cut + GENE_STEP) / lower.length)
-	loss = topology.join(upper_left, lower_right)
-	gain = topology.join(lower_left, upper_right)
-	topology.validate_conservation((upper, lower), (loss, gain))
-	products = tuple(tuple(gene.allele for gene in topology.project_genes(model))
+	upper_left, upper_right = svg_tools.chromosomes.topology.split(upper, cut / upper.length)
+	lower_left, lower_right = svg_tools.chromosomes.topology.split(lower, (cut + GENE_STEP) / lower.length)
+	loss = svg_tools.chromosomes.topology.join(upper_left, lower_right)
+	gain = svg_tools.chromosomes.topology.join(lower_left, upper_right)
+	svg_tools.chromosomes.topology.validate_conservation((upper, lower), (loss, gain))
+	products = tuple(tuple(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(model))
 		for model in (loss, gain))
 	if products != (('r',), ('r', 'g', 'g')):
 		raise ValueError('Between-gene exchange must delete and duplicate the green opsin')

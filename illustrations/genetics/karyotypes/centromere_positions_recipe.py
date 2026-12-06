@@ -2,7 +2,7 @@
 import pathlib
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 NS = 'http://www.w3.org/2000/svg'
@@ -17,24 +17,24 @@ def main(destination: pathlib.Path) -> None:
 	for name, center in CENTERS.items():
 		top, length = 84, 326
 		fraction = (center-top) / length
-		models = tuple(svg_tools.chromosomes.Chromosome((
-			svg_tools.chromosomes.Segment('', '#4c9ec7', fraction),
-			svg_tools.chromosomes.Segment('', '#4c9ec7', 1-fraction)),
-			(svg_tools.chromosomes.Centromere(1),)) for _ in range(2))
+		models = tuple(svg_tools.chromosomes.renderer.Chromosome((
+			svg_tools.chromosomes.renderer.Segment('', '#4c9ec7', fraction),
+			svg_tools.chromosomes.renderer.Segment('', '#4c9ec7', 1-fraction)),
+			(svg_tools.chromosomes.renderer.Centromere(1),)) for _ in range(2))
 		chromatids = tuple((model, f'M {46 + index * 38} 0 L {46 + index * 38} {length}')
 			for index, model in enumerate(models))
-		layout = svg_tools.chromosomes.sister_chromatid_parts(name, chromatids,
+		layout = svg_tools.chromosomes.renderer.sister_chromatid_parts(name, chromatids,
 			thickness=28, labels=False)
 		body = svg_tools._xml.parse(layout.fragment)
 		slot = slots[name+'-body-slot']; slot.set('transform',f'translate(-65 {top})')
 		slot.append(body)
 	# Rounded caps terminate at y=96; there is no p arm above the marker.
-	model = svg_tools.chromosomes.Chromosome((svg_tools.chromosomes.Segment('', '#4c9ec7'),))
-	left = svg_tools.chromosomes.chromosome_path_part('telocentric-left-v2', model,
+	model = svg_tools.chromosomes.renderer.Chromosome((svg_tools.chromosomes.renderer.Segment('', '#4c9ec7'),))
+	left = svg_tools.chromosomes.renderer.chromosome_path_part('telocentric-left-v2', model,
 		'M -10 112 C -14 190 -42 330 -48 394', thickness=30, labels=False)
-	right = svg_tools.chromosomes.chromosome_path_part('telocentric-right-v2', model,
+	right = svg_tools.chromosomes.renderer.chromosome_path_part('telocentric-right-v2', model,
 		'M 10 112 C 14 190 42 330 48 394', thickness=30, labels=False)
-	marker = svg_tools.chromosomes.centromere_part('telocentric-terminal-v2', thickness=30, across=65)
+	marker = svg_tools.chromosomes.renderer.centromere_part('telocentric-terminal-v2', thickness=30, across=65)
 	slot = slots['telocentric-body-slot']
 	slot.append(svg_tools._xml.parse(left.fragment)); slot.append(svg_tools._xml.parse(right.fragment))
 	marker_group = lxml.etree.SubElement(slot, f'{{{NS}}}g', {'transform':'translate(0 96) rotate(90)'})

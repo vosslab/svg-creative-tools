@@ -4,10 +4,10 @@ import math
 from pathlib import Path
 
 from illustrations.genetics.chromosome_review.make_chromosome_engine_mini2 import _c63_chromatids
-import svg_tools.chromosomes as chromosomes
-import svg_tools.chromosome_topology as topology
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.topology
 import svg_tools.drawing as drawing
-import svg_tools.parts as parts
+import svg_tools.parts
 import svg_tools.text as text
 
 
@@ -45,7 +45,7 @@ ROBERTSONIAN_PRODUCTS = (
 def _appearance(colors: dict[str, tuple[str, str, str]]) -> dict:
 	"""Paint source material and identify its active centromere."""
 	palette = {(source, 'body'): body for source, (body, _, _) in colors.items()}
-	collars = {(source, f'{source}.cen'): chromosomes.CentromereStyle(label, collar)
+	collars = {(source, f'{source}.cen'): svg_tools.chromosomes.renderer.CentromereStyle(label, collar)
 		for source, (_, collar, label) in colors.items()}
 	return {'palette': palette, 'centromere_styles': collars}
 
@@ -57,29 +57,29 @@ def _label(x: float, y: float, value: str, size: float, *, color: str = INK,
 
 
 #============================================
-def _rod(name: str, model: topology.Chromatid, x: float, y: float, scale: float,
-	width: float, appearance: dict) -> parts.SvgPart:
+def _rod(name: str, model: svg_tools.chromosomes.topology.Chromatid, x: float, y: float, scale: float,
+	width: float, appearance: dict) -> svg_tools.parts.SvgPart:
 	end = x + model.length * scale
-	return chromosomes.render(name, model, points=((x, y), (end, y)),
+	return svg_tools.chromosomes.renderer.render(name, model, points=((x, y), (end, y)),
 		width=width, scale=scale, **appearance)
 
 
 #============================================
-def _sisters(name: str, pair: topology.SisterPair, paths: tuple[str, str],
-	width: float, appearance: dict) -> parts.SvgPart:
+def _sisters(name: str, pair: svg_tools.chromosomes.topology.SisterPair, paths: tuple[str, str],
+	width: float, appearance: dict) -> svg_tools.parts.SvgPart:
 	"""Paint two independent centerlines and put one belt on their active sites."""
-	first, second = [chromosomes.render_path(f'{name}-{index}', model, path,
+	first, second = [svg_tools.chromosomes.renderer.render_path(f'{name}-{index}', model, path,
 		width=width, draw_centromeres=False, **appearance)
 		for index, (model, path) in enumerate(zip((pair.first, pair.second), paths, strict=True))]
-	site, = (site for site in topology.project_centromeres(pair.first) if site.active)
-	belt = chromosomes._sister_belt_part(f'{name}-belt', first.anchors['centromere'],
+	site, = (site for site in svg_tools.chromosomes.topology.project_centromeres(pair.first) if site.active)
+	belt = svg_tools.chromosomes.renderer._sister_belt_part(f'{name}-belt', first.anchors['centromere'],
 		second.anchors['centromere'], width,
 		style=appearance['centromere_styles'][site.source_id, site.id])
-	belt = parts.SvgPart(belt.fragment, belt.bounds, {
+	belt = svg_tools.parts.SvgPart(belt.fragment, belt.bounds, {
 		'center': tuple((a + b) / 2
 			for a, b in zip(first.anchors['centromere'], second.anchors['centromere'], strict=True)),
 	})
-	return parts.group({'first': first, 'second': second, 'belt': belt})
+	return svg_tools.parts.group({'first': first, 'second': second, 'belt': belt})
 
 
 #============================================
@@ -101,7 +101,7 @@ def _elbows(x: float, y: float, vertical: float, sideways: int, length: float,
 
 
 #============================================
-def _c62(path: Path, models: dict[int, topology.Chromatid]) -> None:
+def _c62(path: Path, models: dict[int, svg_tools.chromosomes.topology.Chromatid]) -> None:
 	"""Compare the numbered Drosophila complement with its alternate orientation."""
 	appearance = _appearance(RECIPROCAL)
 	body = _label(35, 44, 'Chromosome complement', 33, anchor='start', bold=True)
@@ -121,7 +121,7 @@ def _c62(path: Path, models: dict[int, topology.Chromatid]) -> None:
 	):
 		model = models[number]
 		paths = _elbows(x, y, straight, side, model.length * 5.4, 16, 34, down=down)
-		parts_by_id[number] = _sisters(f'c62-spindle-{number}', topology.replicate(model),
+		parts_by_id[number] = _sisters(f'c62-spindle-{number}', svg_tools.chromosomes.topology.replicate(model),
 			paths, 16, appearance)
 	for number, pole, outer in ((1, 0, 115), (3, 1, 115), (2, 1, 535), (4, 0, 535)):
 		px, py = poles[pole]
@@ -146,7 +146,7 @@ def _c62(path: Path, models: dict[int, topology.Chromatid]) -> None:
 
 
 #============================================
-def _c64(path: Path, normal_y: topology.Chromatid) -> None:
+def _c64(path: Path, normal_y: svg_tools.chromosomes.topology.Chromatid) -> None:
 	"""Enlarge chromosome 3 of the Drosophila complement."""
 	body = _label(38, 105, 'Normal Y', 61, anchor='start', bold=True)
 	body += _rod('c64-normal-y', normal_y, 361, 82, 18.6, 62,
@@ -156,17 +156,17 @@ def _c64(path: Path, normal_y: topology.Chromatid) -> None:
 
 
 #============================================
-def _human_models() -> dict[int, topology.Chromatid]:
+def _human_models() -> dict[int, svg_tools.chromosomes.topology.Chromatid]:
 	"""Use proportions and centromere positions from the four source strips."""
-	normal_4 = topology.chromosome('4', length=120, centromere=.245)
-	normal_12 = topology.chromosome('12', length=62, centromere=.23)
-	partner_4 = topology.copy(normal_4, '4-translocated')
-	partner_12 = topology.copy(normal_12, '12-translocated')
-	head_4, tip_4 = topology.split(partner_4, 88 / 120)
-	head_12, tip_12 = topology.split(partner_12, 30 / 62)
-	der_4 = topology.join(head_4, tip_12)
-	der_12 = topology.join(head_12, tip_4)
-	topology.validate_conservation((partner_4, partner_12), (der_4, der_12))
+	normal_4 = svg_tools.chromosomes.topology.chromosome('4', length=120, centromere=.245)
+	normal_12 = svg_tools.chromosomes.topology.chromosome('12', length=62, centromere=.23)
+	partner_4 = svg_tools.chromosomes.topology.copy(normal_4, '4-translocated')
+	partner_12 = svg_tools.chromosomes.topology.copy(normal_12, '12-translocated')
+	head_4, tip_4 = svg_tools.chromosomes.topology.split(partner_4, 88 / 120)
+	head_12, tip_12 = svg_tools.chromosomes.topology.split(partner_12, 30 / 62)
+	der_4 = svg_tools.chromosomes.topology.join(head_4, tip_12)
+	der_12 = svg_tools.chromosomes.topology.join(head_12, tip_4)
+	svg_tools.chromosomes.topology.validate_conservation((partner_4, partner_12), (der_4, der_12))
 	return {1: der_4, 2: normal_12, 3: normal_4, 4: der_12}
 
 
@@ -210,18 +210,20 @@ def _c65(path: Path) -> None:
 
 
 #============================================
-def _robertsonian_models() -> tuple[dict[str, topology.Chromatid], topology.Chromatid]:
+def _robertsonian_models() -> (
+	tuple[dict[str, svg_tools.chromosomes.topology.Chromatid], svg_tools.chromosomes.topology.Chromatid]
+):
 	"""Join acrocentric long arms and conserve the short-arm product separately."""
-	normal_14 = topology.chromosome('14', length=146, centromere=21 / 146)
-	normal_21 = topology.chromosome('21', length=101, centromere=18 / 101)
-	partner_14 = topology.copy(normal_14, '14-fusing')
-	partner_21 = topology.copy(normal_21, '21-fusing')
-	short_14, long_14 = topology.split(partner_14, 18 / 146)
-	short_21, long_21 = topology.split(partner_21, 15 / 101)
-	fused = topology.join(topology.reverse(long_14), long_21)
-	fused = topology.with_centromere_activity(fused, '21.cen', active=False)
-	short_product = topology.join(short_14, topology.reverse(short_21))
-	topology.validate_conservation((partner_14, partner_21), (fused, short_product))
+	normal_14 = svg_tools.chromosomes.topology.chromosome('14', length=146, centromere=21 / 146)
+	normal_21 = svg_tools.chromosomes.topology.chromosome('21', length=101, centromere=18 / 101)
+	partner_14 = svg_tools.chromosomes.topology.copy(normal_14, '14-fusing')
+	partner_21 = svg_tools.chromosomes.topology.copy(normal_21, '21-fusing')
+	short_14, long_14 = svg_tools.chromosomes.topology.split(partner_14, 18 / 146)
+	short_21, long_21 = svg_tools.chromosomes.topology.split(partner_21, 15 / 101)
+	fused = svg_tools.chromosomes.topology.join(svg_tools.chromosomes.topology.reverse(long_14), long_21)
+	fused = svg_tools.chromosomes.topology.with_centromere_activity(fused, '21.cen', active=False)
+	short_product = svg_tools.chromosomes.topology.join(short_14, svg_tools.chromosomes.topology.reverse(short_21))
+	svg_tools.chromosomes.topology.validate_conservation((partner_14, partner_21), (fused, short_product))
 	return {'14': normal_14, '21': normal_21, 'rob': fused}, short_product
 
 
@@ -236,19 +238,19 @@ def _pole_fibers(pole: tuple[float, float], anchors: tuple[tuple[float, float], 
 
 
 #============================================
-def _c67(path: Path, models: dict[str, topology.Chromatid]) -> None:
+def _c67(path: Path, models: dict[str, svg_tools.chromosomes.topology.Chromatid]) -> None:
 	"""Orient the same three replicated chromosomes toward different poles."""
 	appearance = _appearance(ROBERTSONIAN)
-	pairs = {key: topology.replicate(model) for key, model in models.items()}
+	pairs = {key: svg_tools.chromosomes.topology.replicate(model) for key, model in models.items()}
 	body = _label(612, 42, 'Metaphase I', 34, bold=True)
 	for index, (heading, _, first, second, _, _) in enumerate(ROBERTSONIAN_PRODUCTS):
 		x = 208 + index * 402
 		body += _label(x, 98, f'{heading} segregation', 30, bold=True)
 		fusion_paths = _elbows(x - 19, 169, 106, -1, models['rob'].length, 12, 23)
 		fused = _sisters(f'c67-{index}-fused', pairs['rob'], fusion_paths, 12, appearance)
-		chr_14 = chromosomes.render_sisters(f'c67-{index}-normal-14', pairs['14'],
+		chr_14 = svg_tools.chromosomes.renderer.render_sisters(f'c67-{index}-normal-14', pairs['14'],
 			start=(x + 42, 332), end=(x + 32, 191), width=12, **appearance)
-		chr_21 = chromosomes.render_sisters(f'c67-{index}-normal-21', pairs['21'],
+		chr_21 = svg_tools.chromosomes.renderer.render_sisters(f'c67-{index}-normal-21', pairs['21'],
 			start=(x + 4, 379), end=(x - 91, 340), width=12, **appearance)
 		chromosome_parts = {'rob': fused, '14': chr_14, '21': chr_21}
 		anchors = {'rob': fused.anchors['belt.center'], '14': chr_14.anchors['centromere'],
@@ -294,10 +296,10 @@ def _spindle_outline(first: tuple[float, float], second: tuple[float, float], *,
 
 
 #============================================
-def _c68(path: Path, models: dict[str, topology.Chromatid]) -> None:
+def _c68(path: Path, models: dict[str, svg_tools.chromosomes.topology.Chromatid]) -> None:
 	"""Draw all four meiotic products for each source spindle orientation."""
 	appearance = _appearance(ROBERTSONIAN)
-	reversed_models = {key: topology.reverse(model) for key, model in models.items()}
+	reversed_models = {key: svg_tools.chromosomes.topology.reverse(model) for key, model in models.items()}
 	body = _label(612, 38, 'Gametes after meiosis II', 34, bold=True)
 	for column, (heading, frequency, first, second, first_label, second_label) in enumerate(ROBERTSONIAN_PRODUCTS):
 		x = 210 + 400 * column

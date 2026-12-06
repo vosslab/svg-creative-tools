@@ -33,8 +33,8 @@ and replicated chromosome illustrations.
    Project source coordinates with `nearest_distance(surface.path, source_point)`.
 5. Regenerate the illustration and inspect the complete figure at its intended size. Confirm allele order and ownership as well as appearance.
 
-Use the existing [chromosomes.py](../svg_tools/chromosomes.py) model and
-[chromosome_surface.py](../svg_tools/chromosome_surface.py) geometry. Keep adapters small:
+Use the shared [chromosome models](../svg_tools/chromosomes/models.py) and
+[surface geometry](../svg_tools/chromosomes/surface.py). Keep adapters small:
 they translate source data into the shared pipeline, rather than drawing their own gene
 cards or positioning independent text over the chromosome.
 
@@ -66,17 +66,18 @@ establish locus ownership, particularly at a crossing.
 ## Minimal model example
 
 ```python
-import svg_tools.chromosomes as chromosomes
-import svg_tools.palette as palette
+import svg_tools.palette
+import svg_tools.chromosomes.models
+import svg_tools.chromosomes.renderer
 
-blue = palette.shade('sky_blue', 'dark')
-gene = palette.shade('light_orange', 'light')
-model = chromosomes.Chromosome((
-	chromosomes.Segment("", blue, 60),
-	chromosomes.Segment("rb+", gene, 32),
-	chromosomes.Segment("", blue, 108),
+blue = svg_tools.palette.shade('sky_blue', 'dark')
+gene = svg_tools.palette.shade('light_orange', 'light')
+model = svg_tools.chromosomes.models.Chromosome((
+	svg_tools.chromosomes.models.Segment("", blue, 60),
+	svg_tools.chromosomes.models.Segment("rb+", gene, 32),
+	svg_tools.chromosomes.models.Segment("", blue, 108),
 ))
-part = chromosomes.chromosome_path_part(
+part = svg_tools.chromosomes.renderer.chromosome_path_part(
 	"ruby", model, "M0 0 C60 -20 140 20 200 0", thickness=30,
 )
 ```

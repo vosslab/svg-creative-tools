@@ -13,47 +13,47 @@ import svg_tools._xml
 import svg_tools.parts
 import svg_tools.text
 import svg_tools.palette
-import svg_tools.chromosome_loci
-import svg_tools.chromosome_models
-import svg_tools.chromosome_surface
-import svg_tools.chromosome_topology
+import svg_tools.chromosomes.loci
+import svg_tools.chromosomes.models
+import svg_tools.chromosomes.surface
+import svg_tools.chromosomes.topology
 
 
-Centromere = svg_tools.chromosome_models.Centromere
-CentromereStyle = svg_tools.chromosome_models.CentromereStyle
-Chromosome = svg_tools.chromosome_models.Chromosome
-ChromosomeLayout = svg_tools.chromosome_models.ChromosomeLayout
-Cytoband = svg_tools.chromosome_models.Cytoband
-DirectionalTexture = svg_tools.chromosome_surface.DirectionalTexture
-Segment = svg_tools.chromosome_models.Segment
-SegmentAnchor = svg_tools.chromosome_models.SegmentAnchor
-delete_segments = svg_tools.chromosome_models.delete_segments
-read_cytobands = svg_tools.chromosome_models.read_cytobands
-reciprocal_translocation = svg_tools.chromosome_models.reciprocal_translocation
-_finite = svg_tools.chromosome_models._finite
-_positive = svg_tools.chromosome_models._positive
+Centromere = svg_tools.chromosomes.models.Centromere
+CentromereStyle = svg_tools.chromosomes.models.CentromereStyle
+Chromosome = svg_tools.chromosomes.models.Chromosome
+ChromosomeLayout = svg_tools.chromosomes.models.ChromosomeLayout
+Cytoband = svg_tools.chromosomes.models.Cytoband
+DirectionalTexture = svg_tools.chromosomes.surface.DirectionalTexture
+Segment = svg_tools.chromosomes.models.Segment
+SegmentAnchor = svg_tools.chromosomes.models.SegmentAnchor
+delete_segments = svg_tools.chromosomes.models.delete_segments
+read_cytobands = svg_tools.chromosomes.models.read_cytobands
+reciprocal_translocation = svg_tools.chromosomes.models.reciprocal_translocation
+_finite = svg_tools.chromosomes.models._finite
+_positive = svg_tools.chromosomes.models._positive
 
 _JUNCTION_HALF_SPAN = 3
 _GENE_CARD_COLOR = svg_tools.palette.shade('light_orange', 'light')
 
 
 #============================================
-def gene_locus_part(name: str, surface: svg_tools.chromosome_surface.Surface,
+def gene_locus_part(name: str, surface: svg_tools.chromosomes.surface.Surface,
 	center: float, gene: Segment, *, cut_ends: bool = False) -> svg_tools.parts.SvgPart:
 	"""Label an explicit locus, leaving chromosome color next to any telomere caps."""
 	if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', name):
 		raise ValueError('Use an XML-safe unique namespace')
-	if not isinstance(surface, svg_tools.chromosome_surface.Surface):
+	if not isinstance(surface, svg_tools.chromosomes.surface.Surface):
 		raise ValueError('Gene loci need a prepared chromosome surface')
 	if not isinstance(gene, Segment) or not gene.label:
 		raise ValueError('Gene loci need a labeled Segment')
 	if not isinstance(center, (int, float)) or not math.isfinite(center):
 		raise ValueError('Gene locus center must be finite')
 	terminal = not cut_ends and not surface.path.isclosed()
-	part = svg_tools.chromosome_loci.card(name, surface, center, gene.label, gene.color,
+	part = svg_tools.chromosomes.loci.card(name, surface, center, gene.label, gene.color,
 		gene.length, minimum_size=0, terminal_ends=(terminal, terminal))
 	if part is None:
-		part = svg_tools.chromosome_loci.external(name, surface, center, gene.label, 0j)
+		part = svg_tools.chromosomes.loci.external(name, surface, center, gene.label, 0j)
 	return part
 
 
@@ -123,7 +123,7 @@ def _centromere_element(name: str, along: float, across: float, thickness: float
 	face = lxml.etree.SubElement(group, 'g', {'clip-path': f'url(#{name}-clip)'})
 	lxml.etree.SubElement(face, 'rect', {**shape, 'fill': fill})
 	path = svgpathtools.Path(svgpathtools.Line(complex(-along/2, 0), complex(along/2, 0)))
-	svg_tools.chromosome_surface.Surface(path, across).paint(face, name, texture=False)
+	svg_tools.chromosomes.surface.Surface(path, across).paint(face, name, texture=False)
 	border = {**shape, 'fill': 'none', 'stroke': '#40474E', 'stroke-width': str(2*scale)}
 	if not active:
 		border['stroke-dasharray'] = f'{4*scale} {2*scale}'
@@ -231,7 +231,7 @@ def condensed_chromosome_part(name: str, chromosome: Chromosome, *, radius: floa
 	face = lxml.etree.SubElement(group, 'g', {'clip-path': f'url(#{name}-compact-clip)'})
 	lxml.etree.SubElement(face, 'circle', {'cx': '0', 'cy': '0', 'r': str(radius), 'fill': fill})
 	path = svgpathtools.Path(svgpathtools.Line(complex(-radius, 0), complex(radius, 0)))
-	svg_tools.chromosome_surface.Surface(path, radius*2).paint(face, name, texture=False)
+	svg_tools.chromosomes.surface.Surface(path, radius*2).paint(face, name, texture=False)
 	lxml.etree.SubElement(group, 'circle', {'cx': '0', 'cy': '0', 'r': str(radius),
 		'fill': 'none', 'stroke': '#40474E', 'stroke-width': str(radius*.09)})
 	if label:
@@ -291,13 +291,13 @@ def chromosome_path_part(name: str, chromosome: Chromosome, path_d: str, *,
 		raise ValueError('Marker size must contain two finite positive lengths')
 	if closed and (cut_ends or chromosome.centromeres):
 		raise ValueError('Closed acentric rings have no cut ends or centromere')
-	path = svg_tools.chromosome_surface.authored_centerline(path_d, closed=closed)
+	path = svg_tools.chromosomes.surface.authored_centerline(path_d, closed=closed)
 	if closed:
 		length = path.length()
 		area = path.area(chord_length=length/256)
 		if not math.isfinite(area) or area == 0:
 			raise ValueError('A ring must enclose nonzero finite area')
-	surface = svg_tools.chromosome_surface.Surface(path, thickness)
+	surface = svg_tools.chromosomes.surface.Surface(path, thickness)
 	terminal_ends = (not closed and not cut_ends,) * 2
 	total = sum(segment.length for segment in chromosome.segments)
 	distances = [0.0]
@@ -313,7 +313,7 @@ def chromosome_path_part(name: str, chromosome: Chromosome, path_d: str, *,
 
 
 #============================================
-def _junction_coords(center: float, surface: svg_tools.chromosome_surface.Surface) -> list[tuple[float, float]]:
+def _junction_coords(center: float, surface: svg_tools.chromosomes.surface.Surface) -> list[tuple[float, float]]:
 	"""Vertices of the white zigzag in along- and across-surface coordinates."""
 	half_span = _JUNCTION_HALF_SPAN*surface.scale
 	half_height = surface.width/2-surface.width*2/30
@@ -325,7 +325,7 @@ def _junction_coords(center: float, surface: svg_tools.chromosome_surface.Surfac
 
 
 #============================================
-def _junction_clears_collars(surface: svg_tools.chromosome_surface.Surface, distance: float,
+def _junction_clears_collars(surface: svg_tools.chromosomes.surface.Surface, distance: float,
 	site_distances: list[float], outward: complex, collar_half: float, collar_across: float) -> bool:
 	"""Compare the bent glyph with each collar's stroked rectangle in its own frame."""
 	vertices = [surface.point(*xy) for xy in _junction_coords(distance, surface)]
@@ -344,7 +344,7 @@ def _junction_clears_collars(surface: svg_tools.chromosome_surface.Surface, dist
 
 #============================================
 def _paint_chromatid(name: str, segments: collections.abc.Sequence[Segment],
-	surface: svg_tools.chromosome_surface.Surface, distances: list[float],
+	surface: svg_tools.chromosomes.surface.Surface, distances: list[float],
 	sites: list[tuple[float, bool, CentromereStyle | None]], *, closed: bool = False,
 	terminal_ends: tuple[bool, bool] = (True, True), labels: bool = False,
 	texture: bool = True, shading: bool = True, junctions: tuple[int, ...] = (),
@@ -462,9 +462,9 @@ def _paint_chromatid(name: str, segments: collections.abc.Sequence[Segment],
 			center = (left+right)/2
 			middle = surface.parameter(center)
 			x, y = point(middle)
-			size = svg_tools.chromosome_loci.label_size(segment.label, surface, center,
+			size = svg_tools.chromosomes.loci.label_size(segment.label, surface, center,
 				right-left, thickness, segment.color)
-			label_bounds.append(svg_tools.chromosome_loci.append_label(group, x, y,
+			label_bounds.append(svg_tools.chromosomes.loci.append_label(group, x, y,
 				segment.label, size, segment.color))
 	fragment = lxml.etree.tostring(group, encoding='ascii', xml_declaration=False).decode('ascii')
 	xmin, xmax, ymin, ymax = path.bbox()
@@ -479,9 +479,9 @@ def _paint_chromatid(name: str, segments: collections.abc.Sequence[Segment],
 
 
 #============================================
-def _render_topology_chromatid(name: str, model: svg_tools.chromosome_topology.Chromatid,
-	surface: svg_tools.chromosome_surface.Surface, palette: dict[tuple[str, str], str], *,
-	sites: tuple[svg_tools.chromosome_topology.ProjectedCentromere, ...],
+def _render_topology_chromatid(name: str, model: svg_tools.chromosomes.topology.Chromatid,
+	surface: svg_tools.chromosomes.surface.Surface, palette: dict[tuple[str, str], str], *,
+	sites: tuple[svg_tools.chromosomes.topology.ProjectedCentromere, ...],
 	centromere_styles: dict[tuple[str, str], CentromereStyle], texture: bool,
 	gene_palette: dict[tuple[str, str], str], allow_external_genes: bool,
 	outward: complex = 0j, closed: bool = False, draw_centromeres: bool = True,
@@ -489,7 +489,7 @@ def _render_topology_chromatid(name: str, model: svg_tools.chromosome_topology.C
 	directional_textures: tuple[DirectionalTexture, ...] = (),
 	) -> tuple[svg_tools.parts.SvgPart, list[svg_tools.parts.SvgPart]]:
 	"""Project source features once into the existing BPQ paint and label inputs."""
-	topology = svg_tools.chromosome_topology
+	topology = svg_tools.chromosomes.topology
 	regions = topology.project_regions(model)
 	genes = topology.project_genes(model)
 	length, width = surface.length, surface.width
@@ -544,7 +544,7 @@ def _render_topology_chromatid(name: str, model: svg_tools.chromosome_topology.C
 		if block_length >= width*.4:
 			color = gene_palette.get((gene.source_id, gene.locus_id), _GENE_CARD_COLOR)
 			block = Segment(gene.allele, color, block_length)
-			locus = svg_tools.chromosome_loci.card(locus_name, surface, position,
+			locus = svg_tools.chromosomes.loci.card(locus_name, surface, position,
 				block.label, block.color, block.length, minimum_size=width*.4,
 				terminal_ends=terminal_ends)
 		layer = loci
@@ -553,7 +553,7 @@ def _render_topology_chromatid(name: str, model: svg_tools.chromosome_topology.C
 				raise ValueError(f'{name}: gene {gene.allele!r} cannot fit an internal card at '
 					f'material position {gene.position:g}. Increase the display scale or adjust the spacing.')
 			direction = -surface.path.unit_tangent(surface.parameter(position))*1j if closed else outward
-			locus = svg_tools.chromosome_loci.external(locus_name, surface, position, gene.allele, direction)
+			locus = svg_tools.chromosomes.loci.external(locus_name, surface, position, gene.allele, direction)
 			layer = external
 		key = '/'.join(urllib.parse.quote(value, safe='')
 			for value in (gene.source_id, gene.copy_id, gene.locus_id))
@@ -608,7 +608,7 @@ def _with_external_loci(part: svg_tools.parts.SvgPart,
 
 
 #============================================
-def render(name: str, model: svg_tools.chromosome_topology.Chromatid | svg_tools.chromosome_topology.SisterPair, *,
+def render(name: str, model: svg_tools.chromosomes.topology.Chromatid | svg_tools.chromosomes.topology.SisterPair, *,
 	points: collections.abc.Sequence[tuple[float, float]], width: float = 20,
 	scale: float = 1, palette: dict[tuple[str, str], str], texture: bool = True,
 	centromere_styles: dict[tuple[str, str], CentromereStyle] | None = None,
@@ -631,7 +631,7 @@ def render(name: str, model: svg_tools.chromosome_topology.Chromatid | svg_tools
 
 
 #============================================
-def render_sisters(name: str, model: svg_tools.chromosome_topology.SisterPair, *,
+def render_sisters(name: str, model: svg_tools.chromosomes.topology.SisterPair, *,
 	start: tuple[float, float], end: tuple[float, float], width: float = 20,
 	scale: float = 1, palette: dict[tuple[str, str], str], texture: bool = True,
 	centromere_styles: dict[tuple[str, str], CentromereStyle] | None = None,
@@ -643,7 +643,7 @@ def render_sisters(name: str, model: svg_tools.chromosome_topology.SisterPair, *
 	start stays fixed and the projected end follows from the curve and length.
 	Use straight=True for parallel sister chromatids. Styling and anchors match render().
 	"""
-	if not isinstance(model, svg_tools.chromosome_topology.SisterPair):
+	if not isinstance(model, svg_tools.chromosomes.topology.SisterPair):
 		raise ValueError('Supply a SisterPair')
 	return _render_pose(name, model, (start, end), width=width, scale=scale, palette=palette,
 		texture=texture, centromere_styles=centromere_styles, gene_palette=gene_palette,
@@ -652,7 +652,7 @@ def render_sisters(name: str, model: svg_tools.chromosome_topology.SisterPair, *
 
 #============================================
 def _render_pose(name: str,
-	model: svg_tools.chromosome_topology.Chromatid | svg_tools.chromosome_topology.SisterPair,
+	model: svg_tools.chromosomes.topology.Chromatid | svg_tools.chromosomes.topology.SisterPair,
 	points: collections.abc.Sequence[tuple[float, float]], *, width: float, scale: float,
 	palette: dict[tuple[str, str], str], texture: bool,
 	centromere_styles: dict[tuple[str, str], CentromereStyle] | None,
@@ -662,7 +662,7 @@ def _render_pose(name: str,
 		raise ValueError('Use an XML-safe unique namespace')
 	if not _positive(width) or not _positive(scale) or not isinstance(palette, dict):
 		raise ValueError('Supply finite positive width and scale and a source-region palette')
-	topology = svg_tools.chromosome_topology
+	topology = svg_tools.chromosomes.topology
 	paired = isinstance(model, topology.SisterPair)
 	first = model.first if paired else model
 	if not isinstance(first, topology.Chromatid):
@@ -675,10 +675,10 @@ def _render_pose(name: str,
 			raise ValueError('Sisters must be chromatids of equal material length')
 		if {span.copy_id for span in first.spans} & {span.copy_id for span in second.spans}:
 			raise ValueError('Sisters must have distinct copy IDs')
-	path = svg_tools.chromosome_surface.centerline(points, length=first.length*scale, width=width)
+	path = svg_tools.chromosomes.surface.centerline(points, length=first.length*scale, width=width)
 	if path.isclosed():
 		raise ValueError('Chromatid poses require an open centerline')
-	surface = svg_tools.chromosome_surface.Surface(path, width)
+	surface = svg_tools.chromosomes.surface.Surface(path, width)
 	first_surface = second_surface = surface
 	first_sites = tuple(site for site in topology.project_centromeres(first) if site.active)
 	offset = 0j
@@ -694,9 +694,9 @@ def _render_pose(name: str,
 		parameter = surface.parameter(waist)
 		offset = surface.path.unit_tangent(parameter)*1j*(width*.6)
 		if curve_sisters:
-			first_path, second_path = svg_tools.chromosome_surface.sister_centerlines(path, waist, width)
-			first_surface = svg_tools.chromosome_surface.Surface(first_path, width)
-			second_surface = svg_tools.chromosome_surface.Surface(second_path, width)
+			first_path, second_path = svg_tools.chromosomes.surface.sister_centerlines(path, waist, width)
+			first_surface = svg_tools.chromosomes.surface.Surface(first_path, width)
+			second_surface = svg_tools.chromosomes.surface.Surface(second_path, width)
 	first_name = f'{name}-first' if paired else name
 	styles = centromere_styles or {}
 	gene_colors = gene_palette or {}
@@ -726,7 +726,7 @@ def _render_pose(name: str,
 
 
 #============================================
-def render_path(name: str, model: svg_tools.chromosome_topology.Chromatid,
+def render_path(name: str, model: svg_tools.chromosomes.topology.Chromatid,
 	path_d: str, *, width: float = 20, palette: dict[tuple[str, str], str],
 	texture: bool = True, shading: bool = True,
 	centromere_styles: dict[tuple[str, str], CentromereStyle] | None = None,
@@ -741,13 +741,13 @@ def render_path(name: str, model: svg_tools.chromosome_topology.Chromatid,
 	"""
 	if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', name):
 		raise ValueError('Use an XML-safe unique namespace')
-	topology = svg_tools.chromosome_topology
+	topology = svg_tools.chromosomes.topology
 	if not isinstance(model, topology.Chromatid) or not _positive(width) or not isinstance(palette, dict):
 		raise ValueError('Supply a Chromatid, finite positive width, and a source-region palette')
 	if marker_size is not None and (len(marker_size) != 2 or not all(_positive(value) for value in marker_size)):
 		raise ValueError('Marker size must contain two finite positive lengths')
-	path = svg_tools.chromosome_surface.authored_centerline(path_d, closed=False)
-	surface = svg_tools.chromosome_surface.Surface(path, width)
+	path = svg_tools.chromosomes.surface.authored_centerline(path_d, closed=False)
+	surface = svg_tools.chromosomes.surface.Surface(path, width)
 	sites = tuple(site for site in topology.project_centromeres(model) if site.active)
 	part, external = _render_topology_chromatid(name, model, surface, palette,
 		sites=sites, centromere_styles=centromere_styles or {}, texture=texture, shading=shading,
@@ -757,7 +757,7 @@ def render_path(name: str, model: svg_tools.chromosome_topology.Chromatid,
 
 
 #============================================
-def render_ring(name: str, model: svg_tools.chromosome_topology.Chromatid, *,
+def render_ring(name: str, model: svg_tools.chromosomes.topology.Chromatid, *,
 	center: tuple[float, float], width: float = 20, scale: float = 1,
 	palette: dict[tuple[str, str], str], texture: bool = True,
 	gene_palette: dict[tuple[str, str], str] | None = None,
@@ -765,7 +765,7 @@ def render_ring(name: str, model: svg_tools.chromosome_topology.Chromatid, *,
 	"""Close an acentric internal fragment clockwise from the top of a circular pose."""
 	if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', name):
 		raise ValueError('Use an XML-safe unique namespace')
-	topology = svg_tools.chromosome_topology
+	topology = svg_tools.chromosomes.topology
 	if (not isinstance(model, topology.Chromatid) or model.ends != ('break', 'break')
 		or topology.project_centromeres(model)):
 		raise ValueError('A ring requires an acentric fragment with two break ends')
@@ -782,7 +782,7 @@ def render_ring(name: str, model: svg_tools.chromosome_topology.Chromatid, *,
 		complex(x-radius, y))
 	path = svgpathtools.Path(*(svgpathtools.Arc(start, complex(radius, radius), 0, False, True, end)
 		for start, end in zip(positions, (*positions[1:], positions[0]))))
-	surface = svg_tools.chromosome_surface.Surface(path, width)
+	surface = svg_tools.chromosomes.surface.Surface(path, width)
 	part, external = _render_topology_chromatid(name, model, surface, palette,
 		sites=(), centromere_styles={}, texture=texture, gene_palette=gene_palette or {},
 		allow_external_genes=allow_external_genes, closed=True)

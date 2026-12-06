@@ -3,8 +3,8 @@
 import pathlib
 
 import svg_tools.annotations
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.parts
 import svg_tools.text
@@ -55,20 +55,38 @@ def callout(x: float, y: float, text: str, target: tuple[float, float],
 
 
 def chromosome_models() -> tuple[
-	topology.Chromatid, topology.Chromatid, topology.SisterPair, topology.SisterPair, dict[tuple[str, str], str],
+	svg_tools.chromosomes.topology.Chromatid,
+	svg_tools.chromosomes.topology.Chromatid,
+	svg_tools.chromosomes.topology.SisterPair,
+	svg_tools.chromosomes.topology.SisterPair,
+	dict[tuple[str, str], str],
 ]:
 	"""Return one homolog pair and their replicated sister pairs."""
-	teal = topology.chromosome('teal-homolog', length=100, centromere=.5)
-	orange = topology.homolog(teal, 'orange-homolog')
-	return teal, orange, topology.replicate(teal), topology.replicate(orange), {
-		('teal-homolog', 'body'): TEAL, ('orange-homolog', 'body'): ORANGE,
-	}
+	teal = svg_tools.chromosomes.topology.chromosome('teal-homolog', length=100, centromere=.5)
+	orange = svg_tools.chromosomes.topology.homolog(teal, 'orange-homolog')
+	return (
+		teal,
+		orange,
+		svg_tools.chromosomes.topology.replicate(teal),
+		svg_tools.chromosomes.topology.replicate(orange),
+		{
+			('teal-homolog', 'body'): TEAL,
+			('orange-homolog', 'body'): ORANGE,
+		},
+	)
 
 
-def render(name: str, model: topology.Chromatid | topology.SisterPair, start: tuple[float, float],
-	end: tuple[float, float], palette: dict[tuple[str, str], str], *, width: float = 18) -> svg_tools.parts.SvgPart:
+def render(
+	name: str,
+	model: svg_tools.chromosomes.topology.Chromatid | svg_tools.chromosomes.topology.SisterPair,
+	start: tuple[float, float],
+	end: tuple[float, float],
+	palette: dict[tuple[str, str], str],
+	*,
+	width: float = 18,
+) -> svg_tools.parts.SvgPart:
 	"""Render shared editable chromosome geometry, retaining centromere anchors."""
-	return svg_tools.chromosomes.render(name, model, points=(start, end), width=width,
+	return svg_tools.chromosomes.renderer.render(name, model, points=(start, end), width=width,
 		palette=palette, texture=False)
 
 

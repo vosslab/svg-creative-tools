@@ -4,9 +4,11 @@ import json
 import math
 from pathlib import Path
 
-from svg_tools import chromosome_surface, drawing, parts
-from svg_tools import chromosome_topology as topology
-from svg_tools.chromosomes import centromere_part, render_path
+from svg_tools import drawing
+import svg_tools.parts
+import svg_tools.chromosomes.surface
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 
 
 LOOP_SOURCE = (Path(__file__).resolve().parents[1] / 'inversions'
@@ -16,34 +18,41 @@ BLUE, GREEN, ORANGE, OCHRE = '#4389C0', '#318F76', '#E98250', '#C89B3F'
 LOOP_WIDTH = 25
 
 
-def _invert(model: topology.Chromatid, start: float, stop: float) -> topology.Chromatid:
-	left, remainder = topology.split(model, start)
-	middle, right = topology.split(remainder, (stop-start)/(1-start))
-	inverted = topology.join(left, topology.reverse(middle), right)
-	topology.validate_conservation((model,), (inverted,))
+def _invert(
+	model: svg_tools.chromosomes.topology.Chromatid, start: float, stop: float
+) -> svg_tools.chromosomes.topology.Chromatid:
+	left, remainder = svg_tools.chromosomes.topology.split(model, start)
+	middle, right = svg_tools.chromosomes.topology.split(remainder, (stop-start)/(1-start))
+	inverted = svg_tools.chromosomes.topology.join(left, svg_tools.chromosomes.topology.reverse(middle), right)
+	svg_tools.chromosomes.topology.validate_conservation((model,), (inverted,))
 	return inverted
 
 
-def _parents(prefix: str, centromere: float) -> tuple[topology.SisterPair, topology.SisterPair]:
-	normal = topology.chromosome(f'{prefix}-normal', length=1000, centromere=centromere,
+def _parents(
+	prefix: str, centromere: float
+) -> tuple[svg_tools.chromosomes.topology.SisterPair, svg_tools.chromosomes.topology.SisterPair]:
+	normal = svg_tools.chromosomes.topology.chromosome(f'{prefix}-normal', length=1000, centromere=centromere,
 		genes={'a': .10 if centromere == .5 else .145, 'b': .40, 'c': .60, 'd': .93})
-	other = topology.homolog(normal, f'{prefix}-inverted')
-	return topology.replicate(normal), topology.replicate(_invert(other, .24, .76))
+	other = svg_tools.chromosomes.topology.homolog(normal, f'{prefix}-inverted')
+	return svg_tools.chromosomes.topology.replicate(normal), svg_tools.chromosomes.topology.replicate(
+		_invert(other, 0.24, 0.76)
+	)
 
 
-def _belt(name: str, first: parts.SvgPart, second: parts.SvgPart, width: float) -> parts.SvgPart:
+def _belt(name: str, first: svg_tools.parts.SvgPart, second: svg_tools.parts.SvgPart,
+	width: float) -> svg_tools.parts.SvgPart:
 	x1, y1 = first.anchors['centromere']
 	x2, y2 = second.anchors['centromere']
-	belt = centromere_part(name, thickness=width,
+	belt = svg_tools.chromosomes.renderer.centromere_part(name, thickness=width,
 		across=math.hypot(x2-x1, y2-y1)+width*1.08)
-	return parts.transform(belt, x=(x1+x2)/2, y=(y1+y2)/2,
+	return svg_tools.parts.transform(belt, x=(x1+x2)/2, y=(y1+y2)/2,
 		rotation=math.degrees(math.atan2(y2-y1, x2-x1))-90)
 
 
 def _center_on_site(path_d: str, target: complex) -> str:
 	"""Trim the longer end so the midpoint source site falls on its recorded anchor."""
-	path = chromosome_surface.authored_centerline(path_d, closed=False)
-	distance = chromosome_surface.nearest_distance(path, target)
+	path = svg_tools.chromosomes.surface.authored_centerline(path_d, closed=False)
+	distance = svg_tools.chromosomes.surface.nearest_distance(path, target)
 	length = path.length()
 	before = max(0, 2*distance-length)
 	after = min(length, 2*distance)
@@ -52,8 +61,8 @@ def _center_on_site(path_d: str, target: complex) -> str:
 	return path.cropped(start, stop).d()
 
 
-def _pairing(prefix: str, source: list[dict], normal: topology.SisterPair,
-	inverted: topology.SisterPair, *, pericentric: bool) -> str:
+def _pairing(prefix: str, source: list[dict], normal: svg_tools.chromosomes.topology.SisterPair,
+	inverted: svg_tools.chromosomes.topology.SisterPair, *, pericentric: bool) -> str:
 	"""Paint the four independent poses and place each shared belt in the foreground."""
 	strands = []
 	overpasses = []
@@ -63,14 +72,21 @@ def _pairing(prefix: str, source: list[dict], normal: topology.SisterPair,
 		(2, normal.second, GREEN, 600+105j),
 		(4, normal.first, BLUE, 600+75j),
 	):
-		(path_model_site,) = topology.project_centromeres(model)
+		(path_model_site,) = svg_tools.chromosomes.topology.project_centromeres(model)
 		path_d = source[index]['path']
 		if pericentric:
 			if path_model_site.position != model.length/2:
 				raise ValueError('C57 centromere must be at the midpoint of each chromatid')
 			path_d = _center_on_site(path_d, site)
-		part = render_path(f'{prefix}-pair-{index}', model, path_d, width=LOOP_WIDTH, texture=False,
-			palette={(path_model_site.source_id, 'body'): color}, draw_centromeres=False)
+		part = svg_tools.chromosomes.renderer.render_path(
+			f'{prefix}-pair-{index}',
+			model,
+			path_d,
+			width=LOOP_WIDTH,
+			texture=False,
+			palette={(path_model_site.source_id, 'body'): color},
+			draw_centromeres=False,
+		)
 		if pericentric and abs(complex(*part.anchors['centromere'])-site) >= 1:
 			raise ValueError('C57 rendered centromere misses its authored anchor')
 		strands.append(part)
@@ -93,39 +109,39 @@ def _build_c57(path: Path, source: list[dict]) -> None:
 		'inside the loop and each belt spans the centromeres of its two sisters.', body)
 
 
-def _overpass(name: str, model: topology.Chromatid, path_d: str, color: str) -> str:
+def _overpass(name: str, model: svg_tools.chromosomes.topology.Chromatid, path_d: str, color: str) -> str:
 	"""Fill the self-crossing along the strand passing in front."""
-	path = chromosome_surface.authored_centerline(path_d, closed=False)
+	path = svg_tools.chromosomes.surface.authored_centerline(path_d, closed=False)
 	start, stop = .71, .88
 	pose = path.cropped(path.ilength(start*path.length()), path.ilength(stop*path.length()))
-	_, right = topology.split(model, start)
-	front, _ = topology.split(right, (stop-start)/(1-start))
+	_, right = svg_tools.chromosomes.topology.split(model, start)
+	front, _ = svg_tools.chromosomes.topology.split(right, (stop-start)/(1-start))
 	source_id = front.spans[0].source.id
-	part = render_path(name, front, pose.d(), width=LOOP_WIDTH, texture=False,
+	part = svg_tools.chromosomes.renderer.render_path(name, front, pose.d(), width=LOOP_WIDTH, texture=False,
 		palette={(source_id, 'body'): color})
 	clip_id = f'{name}-clip'
 	return (f'<defs><clipPath id="{clip_id}"><rect x="515" y="486" width="195" height="150"/>'
 		f'</clipPath></defs><g clip-path="url(#{clip_id})">{part.fragment}</g>')
 
 
-def _products(normal: topology.SisterPair, inverted: topology.SisterPair
-	) -> tuple[topology.Chromatid, topology.Chromatid]:
+def _products(normal: svg_tools.chromosomes.topology.SisterPair, inverted: svg_tools.chromosomes.topology.SisterPair
+	) -> tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid]:
 	"""Exchange arms of the two chromatids paired in opposite directions."""
-	standard_left, standard_right = topology.split(normal.second, .45)
-	inverted_left, inverted_right = topology.split(inverted.second, .55)
-	proximal = topology.join(inverted_left, topology.reverse(standard_left))
-	distal = topology.join(topology.reverse(standard_right), inverted_right)
-	topology.validate_conservation((normal.second, inverted.second), (proximal, distal))
+	standard_left, standard_right = svg_tools.chromosomes.topology.split(normal.second, .45)
+	inverted_left, inverted_right = svg_tools.chromosomes.topology.split(inverted.second, .55)
+	proximal = svg_tools.chromosomes.topology.join(inverted_left, svg_tools.chromosomes.topology.reverse(standard_left))
+	distal = svg_tools.chromosomes.topology.join(svg_tools.chromosomes.topology.reverse(standard_right), inverted_right)
+	svg_tools.chromosomes.topology.validate_conservation((normal.second, inverted.second), (proximal, distal))
 	return proximal, distal
 
 
 def _anaphase_figure(path: Path, source: list[dict], prefix: str, *, pericentric: bool) -> None:
 	normal, inverted = _parents(prefix, .50 if pericentric else .045)
 	proximal, distal = _products(normal, inverted)
-	centromeres = tuple(len(topology.project_centromeres(product)) for product in (proximal, distal))
+	centromeres = tuple(len(svg_tools.chromosomes.topology.project_centromeres(product)) for product in (proximal, distal))
 	if centromeres != ((1, 1) if pericentric else (2, 0)):
 		raise ValueError(f'{prefix} inversion products have unexpected centromere counts')
-	alleles = tuple(''.join(gene.allele for gene in topology.project_genes(product))
+	alleles = tuple(''.join(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(product))
 		for product in (proximal, distal))
 	if alleles != ('acba', 'dcbd'):
 		raise ValueError(f'{prefix} inversion products have unexpected allele orders')
@@ -137,7 +153,7 @@ def _anaphase_figure(path: Path, source: list[dict], prefix: str, *, pericentric
 		('normal', normal.first, (6 if pericentric else 7,), {(normal_id, 'body'): BLUE}),
 		('inverted', inverted.first, (9 if pericentric else 6,), {(inverted_id, 'body'): ORANGE}),
 		('proximal', proximal, (10, 11) if pericentric else (8, 9), recombinant),
-		('distal', topology.reverse(distal) if pericentric else distal,
+		('distal', svg_tools.chromosomes.topology.reverse(distal) if pericentric else distal,
 			(7, 8) if pericentric else (10, 11), recombinant),
 	)
 	products = {}
@@ -146,7 +162,7 @@ def _anaphase_figure(path: Path, source: list[dict], prefix: str, *, pericentric
 		for index in indices[1:]:
 			# The existing constituent curves meet at a common endpoint.
 			pose += ' ' + source[index]['path'].split(maxsplit=2)[2]
-		products[label] = render_path(f'{prefix}-{label}', model, pose,
+		products[label] = svg_tools.chromosomes.renderer.render_path(f'{prefix}-{label}', model, pose,
 			width=23, texture=False, palette=palette, allow_external_genes=True)
 
 	cell_d = ('M 745 110 C 840 40 918 110 1000 115 C 1080 120 1195 55 1305 110 '
@@ -187,16 +203,18 @@ def _build_c59(path: Path) -> None:
 	prefix = 'c59'
 	positions = (127, 232, 337, 442, 547)
 	as_fraction = {letter: position/569 for letter, position in zip('ABCDE', positions)}
-	standard = topology.chromosome('c59-standard', length=569, centromere=22/569, genes=as_fraction)
-	other = topology.homolog(standard, 'c59-inverted', alleles={letter: letter.lower() for letter in 'ABCDE'})
-	inverted = topology.reverse(_invert(other, 180/569, 494/569))
-	if ''.join(gene.allele for gene in topology.project_genes(inverted)) != 'ebcda':
+	standard = svg_tools.chromosomes.topology.chromosome('c59-standard', length=569, centromere=22/569, genes=as_fraction)
+	other = svg_tools.chromosomes.topology.homolog(
+		standard, 'c59-inverted', alleles={letter: letter.lower() for letter in 'ABCDE'}
+	)
+	inverted = svg_tools.chromosomes.topology.reverse(_invert(other, 180/569, 494/569))
+	if ''.join(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(inverted)) != 'ebcda':
 		raise ValueError('C59 inverted chromatid must present ebcda in the pairing pose')
 	fig = drawing.text(35, 45, 'Pairing in the inverted region', size=33, color=INK, anchor='start')
 	for model, y1, x, color in ((standard, 115, 88, BLUE), (inverted, 275, 193, ORANGE)):
-		pair = topology.replicate(model)
+		pair = svg_tools.chromosomes.topology.replicate(model)
 		source_id = model.spans[0].source.id
-		strands = [render_path(f'{prefix}-{source_id}-{index}', chromatid,
+		strands = [svg_tools.chromosomes.renderer.render_path(f'{prefix}-{source_id}-{index}', chromatid,
 			f'M {x} {y} h 569', width=23, texture=False,
 			palette={(source_id, 'body'): color}, draw_centromeres=False)
 			for index, (y, chromatid) in enumerate(((y1, pair.first), (y1+80, pair.second)))]
@@ -211,16 +229,16 @@ def _build_c59(path: Path) -> None:
 def _build_c60(path: Path) -> None:
 	length, origin = 935, 65
 	start, stop = 85, 680
-	normal = topology.chromosome('c60-x', length=length, centromere=870/length,
+	normal = svg_tools.chromosomes.topology.chromosome('c60-x', length=length, centromere=870/length,
 		genes={'w+': 127.5/length}, regions=((0, 'euchromatin'), (645/length, 'heterochromatin')))
 	inverted = _invert(normal, start/length, stop/length)
-	if not math.isclose(topology.project_genes(inverted)[0].position, start+stop-127.5):
+	if not math.isclose(svg_tools.chromosomes.topology.project_genes(inverted)[0].position, start+stop-127.5):
 		raise ValueError('C60 inversion must move w+ beside heterochromatin')
 	palette = {('c60-x', 'euchromatin'): '#338B7B', ('c60-x', 'heterochromatin'): '#B15C12'}
 	fig = ''
 	for y, model, name, header in ((110, normal, 'normal', 'Normal X chromosome'),
 		(300, inverted, 'inverted', 'Inverted X chromosome')):
-		part = render_path(f'c60-{name}', model, f'M {origin} {y} h {length}', width=44,
+		part = svg_tools.chromosomes.renderer.render_path(f'c60-{name}', model, f'M {origin} {y} h {length}', width=44,
 			palette=palette, gene_palette={('c60-x', 'w+'): '#812F46'})
 		fig += drawing.text(35, y-57, header, size=33, color=INK, anchor='start')
 		fig += part.fragment

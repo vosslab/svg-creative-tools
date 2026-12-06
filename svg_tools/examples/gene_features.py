@@ -3,7 +3,7 @@
 
 import pathlib
 
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.gene_tracks
 import svg_tools.parts
@@ -21,9 +21,9 @@ def main() -> None:
 		'terminator': (svg_tools.gene_tracks.landmark_part('terminator', 'Terminator', direction='forward'), 550),
 	}
 	exons = [
-		svg_tools.chromosomes.Segment('Exon 1', '#a9d5df', 90),
-		svg_tools.chromosomes.Segment('Exon 2', '#b8d8b3', 120),
-		svg_tools.chromosomes.Segment('Exon 3', '#f2d28d', 75),
+		svg_tools.chromosomes.renderer.Segment('Exon 1', '#a9d5df', 90),
+		svg_tools.chromosomes.renderer.Segment('Exon 2', '#b8d8b3', 120),
+		svg_tools.chromosomes.renderer.Segment('Exon 3', '#f2d28d', 75),
 	]
 	items = {
 		'operon': svg_tools.parts.transform(svg_tools.gene_tracks.operon_part(features, length=610), x=30, y=70),

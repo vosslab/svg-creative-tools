@@ -4,6 +4,7 @@
 import pathlib
 
 import svg_tools.cells
+import svg_tools.organelles.parts
 import svg_tools.drawing
 import svg_tools.parts
 import svg_tools.text
@@ -29,8 +30,8 @@ def main() -> None:
 			positions = (-.27, .27) if kind == 'fused_yeast' else (0,)
 			for position in positions:
 				nx = x + width * position
-				parts.append(move(svg_tools.cells.nucleus(width=58, height=52, color='#cbdcf0'), x=nx, y=y))
-				parts.append(move(svg_tools.cells.nucleolus(width=16, height=15, color='#b6a4cf'),
+				parts.append(move(svg_tools.organelles.parts.nucleus(width=58, height=52, color='#cbdcf0'), x=nx, y=y))
+				parts.append(move(svg_tools.organelles.parts.nucleolus(width=16, height=15, color='#b6a4cf'),
 					x=nx + 8, y=y - 4))
 	output = pathlib.Path('_temp/svg_toolkit/cells/cells.svg')
 	output.parent.mkdir(parents=True, exist_ok=True)

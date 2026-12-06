@@ -8,8 +8,8 @@ from pathlib import Path
 
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 NS = "{http://www.w3.org/2000/svg}"
@@ -21,35 +21,39 @@ def render_chromosome(spec: dict) -> str:
 	model = spec.get('model')
 	length = spec.get(
 		'length',
-		(model.first if isinstance(model, topology.SisterPair) else model).length if model else 1,
+		(model.first if isinstance(model, svg_tools.chromosomes.topology.SisterPair) else model).length if model else 1,
 	)
 	type_match = re.search(r'type-(\d+)', spec['name'])
 	source_id = f'chrysanthemum-type-{type_match.group(1)}' if type_match else name
-	model = model or topology.chromosome(
+	model = model or svg_tools.chromosomes.topology.chromosome(
 		source_id,
 		length=length,
 		centromere=spec.get('fraction'),
 	)
 	if 'model' not in spec and source_id != name:
-		model = topology.copy(model, name)
+		model = svg_tools.chromosomes.topology.copy(model, name)
 	palette = {(source_id, 'body'): color}
-	material = model.first if isinstance(model, topology.SisterPair) else model
+	material = model.first if isinstance(model, svg_tools.chromosomes.topology.SisterPair) else model
 	display_scale = spec.get('display_scale', length / material.length)
 	palette.update({(span.source.id, 'body'): color for chromatid in
-		((model.first, model.second) if isinstance(model, topology.SisterPair) else (model,))
+		((model.first, model.second) if isinstance(model, svg_tools.chromosomes.topology.SisterPair) else (model,))
 		for span in chromatid.spans})
 	if 'curve' in spec:
-		part = svg_tools.chromosomes.render_path(name, model, spec['curve'],
+		part = svg_tools.chromosomes.renderer.render_path(name, model, spec['curve'],
 			width=spec['thickness'], palette=palette, texture=False, shading=False)
 	elif spec.get('sisters', False):
 		width = spec['thickness'] / 2.2
-		pair = model if isinstance(model, topology.SisterPair) else topology.replicate(model)
+		pair = (
+			model
+			if isinstance(model, svg_tools.chromosomes.topology.SisterPair)
+			else svg_tools.chromosomes.topology.replicate(model)
+		)
 		start, end = _endpoints(length, width, spec.get('orientation', 'vertical'))
-		part = svg_tools.chromosomes.render_sisters(name, pair, start=start, end=end,
+		part = svg_tools.chromosomes.renderer.render_sisters(name, pair, start=start, end=end,
 			width=width, scale=display_scale, palette=palette, texture=False)
 	else:
 		start, end = _endpoints(length, spec['thickness'], spec.get('orientation', 'vertical'))
-		part = svg_tools.chromosomes.render(name, model, points=(start, end),
+		part = svg_tools.chromosomes.renderer.render(name, model, points=(start, end),
 			width=spec['thickness'], scale=display_scale, palette=palette, texture=False)
 	result = (
 		'<g data-chromosome="' + name + '" data-sisters="' +
@@ -208,9 +212,19 @@ GREEN = '#55AE6E'
 INK = '#344651'
 
 
-def body(name: str, x: float, y: float, length: float, color: str, *,
-	sisters: bool = False, angle: float = 0, horizontal: bool = False,
-	fraction: float = .5, model: topology.Chromatid | topology.SisterPair | None = None) -> str:
+def body(
+	name: str,
+	x: float,
+	y: float,
+	length: float,
+	color: str,
+	*,
+	sisters: bool = False,
+	angle: float = 0,
+	horizontal: bool = False,
+	fraction: float = 0.5,
+	model: svg_tools.chromosomes.topology.Chromatid | svg_tools.chromosomes.topology.SisterPair | None = None,
+) -> str:
 	thickness = length*.36 if sisters else length*.14
 	transform = (
 		f'translate({x} {y}) rotate({angle}) '
@@ -325,7 +339,7 @@ def hybrid_grid(name: str, x: float, y: float, models: tuple, colors: tuple[str,
 		(row - (rows - 1) / 2) * spacing_y)
 		for row in range(rows) for column in range(columns))
 	return ''.join(body(f'{name}-{index + 1}', x + dx, y + dy,
-		(model.first if isinstance(model, topology.SisterPair) else model).length * scale,
+		(model.first if isinstance(model, svg_tools.chromosomes.topology.SisterPair) else model).length * scale,
 		color, sisters=sisters, horizontal=True, angle=0, model=model)
 		for index, ((dx, dy), model, color) in enumerate(zip(placements, models, colors)))
 
@@ -349,17 +363,17 @@ def autopolyploid_grid(name: str, x: float, y: float, models: tuple, *, sisters:
 
 def _c41_models() -> tuple:
 	"""Return the exact C41 models in source-layout slot order."""
-	c41_types = tuple(topology.chromosome(f'c41-type-{index}', length=length)
+	c41_types = tuple(svg_tools.chromosomes.topology.chromosome(f'c41-type-{index}', length=length)
 		for index, length in enumerate((61, 76, 43), 1))
-	c41_parent = tuple(model for pair in ((model, topology.homolog(model, f'{model.id}-homolog'))
+	c41_parent = tuple(model for pair in ((model, svg_tools.chromosomes.topology.homolog(model, f'{model.id}-homolog'))
 		for model in c41_types) for model in pair)
 	c41_replicated = tuple(chromatid for model in c41_parent
-		for pair in (topology.replicate(model),) for chromatid in (pair.first, pair.second))
+		for pair in (svg_tools.chromosomes.topology.replicate(model),) for chromatid in (pair.first, pair.second))
 	c41_gamete_a, c41_gamete_b = c41_replicated[::2], c41_replicated[1::2]
 	c41_zygote = c41_gamete_a + c41_gamete_b
 	if (len(c41_parent), len(c41_gamete_a), len(c41_gamete_b), len(c41_zygote)) != (6, 6, 6, 12):
 		raise ValueError('C41 must show parent/gamete/zygote counts of 6/6/6/12')
-	topology.validate_conservation(c41_replicated, c41_zygote)
+	svg_tools.chromosomes.topology.validate_conservation(c41_replicated, c41_zygote)
 	# The native layout intentionally orders its upper gamete by type 2 then type 1.
 	upper = c41_gamete_a[2:4] + c41_gamete_a[0:2] + c41_gamete_a[4:6]
 	lower = c41_gamete_b[0:2] + c41_gamete_b[2:4] + c41_gamete_b[4:6]
@@ -368,27 +382,27 @@ def _c41_models() -> tuple:
 
 def _c43_models() -> tuple:
 	"""Return C43 source and product models while preserving A/B identity."""
-	a_source = tuple(topology.chromosome(f'c43-a-{kind}', length=length, centromere=.5)
+	a_source = tuple(svg_tools.chromosomes.topology.chromosome(f'c43-a-{kind}', length=length, centromere=.5)
 		for kind, length in (('long', 112), ('short', 72)))
-	b_source = tuple(topology.chromosome(f'c43-b-{kind}', length=length, centromere=.5)
+	b_source = tuple(svg_tools.chromosomes.topology.chromosome(f'c43-b-{kind}', length=length, centromere=.5)
 		for kind, length in (('long', 112), ('short', 72)))
-	a_diploid = tuple(model for pair in ((model, topology.homolog(model, f'{model.id}-homolog'))
+	a_diploid = tuple(model for pair in ((model, svg_tools.chromosomes.topology.homolog(model, f'{model.id}-homolog'))
 		for model in a_source) for model in pair)
-	b_diploid = tuple(model for pair in ((model, topology.homolog(model, f'{model.id}-homolog'))
+	b_diploid = tuple(model for pair in ((model, svg_tools.chromosomes.topology.homolog(model, f'{model.id}-homolog'))
 		for model in b_source) for model in pair)
-	a_pairs = tuple(topology.replicate(model) for model in a_diploid)
-	b_pairs = tuple(topology.replicate(model) for model in b_diploid)
+	a_pairs = tuple(svg_tools.chromosomes.topology.replicate(model) for model in a_diploid)
+	b_pairs = tuple(svg_tools.chromosomes.topology.replicate(model) for model in b_diploid)
 	a_product = tuple(pair.first for pair in a_pairs) + tuple(pair.second for pair in a_pairs)
 	b_product = tuple(pair.first for pair in b_pairs) + tuple(pair.second for pair in b_pairs)
 	if (len(a_diploid), len(b_diploid), len(a_product), len(b_product)) != (4, 4, 8, 8):
 		raise ValueError('C43 must retain two complete, distinguishable diploid genomes')
-	topology.validate_conservation(
+	svg_tools.chromosomes.topology.validate_conservation(
 		tuple(chromatid for pair in a_pairs + b_pairs for chromatid in (pair.first, pair.second)),
 		a_product + b_product)
 	return a_diploid + a_diploid + b_diploid + a_product + a_diploid + b_diploid
 
 
-def _figure_models(relative: str) -> tuple[topology.Chromatid, ...] | None:
+def _figure_models(relative: str) -> tuple[svg_tools.chromosomes.topology.Chromatid, ...] | None:
 	"""Supply conserved topology objects to the C41/C43 source-layout slots."""
 	if relative == 'unreduced_gamete_tetraploidy.drawn.svg':
 		return _c41_models()
@@ -398,22 +412,27 @@ def _figure_models(relative: str) -> tuple[topology.Chromatid, ...] | None:
 
 
 def _diploid_models(prefix: str, lengths: tuple[int, ...]) -> tuple:
-	types = tuple(topology.chromosome(f'{prefix}-{index}', length=length, centromere=.5)
+	types = tuple(svg_tools.chromosomes.topology.chromosome(f'{prefix}-{index}', length=length, centromere=.5)
 		for index, length in enumerate(lengths, 1))
-	return types + tuple(topology.homolog(model, f'{model.id}-homolog') for model in types)
+	return types + tuple(svg_tools.chromosomes.topology.homolog(model, f'{model.id}-homolog') for model in types)
 
 
 def _autopolyploid_stages() -> tuple:
 	"""Build C42 source, replicated, meiotic, and zygote states once."""
 	parent = _diploid_models('autopoly-type', (72, 53, 36))
-	doubled = parent + tuple(topology.copy(model, f'{model.id}-doubled') for model in parent)
+	doubled = parent + tuple(svg_tools.chromosomes.topology.copy(model, f'{model.id}-doubled') for model in parent)
 	gamete_a, gamete_b = parent, doubled[6:]
 	zygote = gamete_a + gamete_b
 	if tuple(map(len, (parent, doubled, gamete_a, gamete_b, zygote))) != (6, 12, 6, 6, 12):
 		raise ValueError('C42 must show 6/12/6/6/12 chromosomes')
-	topology.validate_conservation(doubled, zygote)
-	return (tuple(map(topology.replicate, parent)), tuple(map(topology.replicate, doubled)),
-		gamete_a, gamete_b, zygote)
+	svg_tools.chromosomes.topology.validate_conservation(doubled, zygote)
+	return (
+		tuple(map(svg_tools.chromosomes.topology.replicate, parent)),
+		tuple(map(svg_tools.chromosomes.topology.replicate, doubled)),
+		gamete_a,
+		gamete_b,
+		zygote,
+	)
 
 
 def _hybridization_stages() -> tuple:
@@ -422,11 +441,17 @@ def _hybridization_stages() -> tuple:
 	b_parent = _diploid_models('hybrid-b', (72, 45))
 	a_gamete, b_gamete = a_parent[:3], b_parent[:2]
 	hybrid = a_gamete + b_gamete
-	doubled = hybrid + tuple(topology.copy(model, f'{model.id}-doubled') for model in hybrid)
+	doubled = hybrid + tuple(svg_tools.chromosomes.topology.copy(model, f'{model.id}-doubled') for model in hybrid)
 	if tuple(map(len, (a_parent, b_parent, a_gamete, b_gamete, hybrid, doubled))) != (6, 4, 3, 2, 5, 10):
 		raise ValueError('hybridization must show 6/4, 3/2, 5, and 10 chromosomes')
-	return (tuple(map(topology.replicate, a_parent)), tuple(map(topology.replicate, b_parent)),
-		a_gamete, b_gamete, hybrid, tuple(map(topology.replicate, doubled)))
+	return (
+		tuple(map(svg_tools.chromosomes.topology.replicate, a_parent)),
+		tuple(map(svg_tools.chromosomes.topology.replicate, b_parent)),
+		a_gamete,
+		b_gamete,
+		hybrid,
+		tuple(map(svg_tools.chromosomes.topology.replicate, doubled)),
+	)
 
 
 def hybrid_scene(output_dir: Path, stage: int) -> None:

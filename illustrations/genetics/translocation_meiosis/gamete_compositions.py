@@ -7,7 +7,7 @@ import pathlib
 
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.parts
 import svg_tools.svg_import
@@ -20,11 +20,11 @@ HERE = pathlib.Path(__file__).resolve().parent
 #============================================
 def chromosome(name: str, source: dict) -> svg_tools.parts.SvgPart:
 	"""Keep source segment lengths, colors, labels, and established centromeres."""
-	segments = tuple(svg_tools.chromosomes.Segment(str(label), str(color), float(length) * 48)
+	segments = tuple(svg_tools.chromosomes.renderer.Segment(str(label), str(color), float(length) * 48)
 		for label, color, length in source['segments'])
-	model = svg_tools.chromosomes.Chromosome(segments, (
-		svg_tools.chromosomes.Centromere(source['centromere_after']),))
-	parts = {'body': svg_tools.chromosomes.chromosome_part(name, model,
+	model = svg_tools.chromosomes.renderer.Chromosome(segments, (
+		svg_tools.chromosomes.renderer.Centromere(source['centromere_after']),))
+	parts = {'body': svg_tools.chromosomes.renderer.chromosome_part(name, model,
 		thickness=42, texture=False, labels=False, sisters=False)}
 	x = 0.0
 	for index, segment in enumerate(segments):

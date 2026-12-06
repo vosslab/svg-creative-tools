@@ -3,17 +3,17 @@
 
 import pathlib
 
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.parts
 
 
 #============================================
 def main() -> None:
-	segment = svg_tools.chromosomes.Segment('A', '#A8DADC', 80)
-	model = svg_tools.chromosomes.Chromosome((segment, segment),
-		(svg_tools.chromosomes.Centromere(1),))
-	part = svg_tools.chromosomes.chromosome_part('chrom', model,
+	segment = svg_tools.chromosomes.renderer.Segment('A', '#A8DADC', 80)
+	model = svg_tools.chromosomes.renderer.Chromosome((segment, segment),
+		(svg_tools.chromosomes.renderer.Centromere(1),))
+	part = svg_tools.chromosomes.renderer.chromosome_part('chrom', model,
 		thickness=30, orientation='vertical', labels=False)
 	parts = [svg_tools.parts.transform(part, x=30), svg_tools.parts.transform(part, rotation=15)]
 	parts = svg_tools.parts.align(parts, 'top', 5)

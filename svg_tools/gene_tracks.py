@@ -8,12 +8,12 @@ import lxml.etree
 
 import svg_tools.parts
 import svg_tools.text
-import svg_tools.chromosomes
+import svg_tools.chromosomes.models
 
 
 #============================================
 def gene_track_svg(name: str,
-	exons: collections.abc.Sequence[svg_tools.chromosomes.Segment],
+	exons: collections.abc.Sequence[svg_tools.chromosomes.models.Segment],
 	intron_lengths: collections.abc.Sequence[float], *,
 	width: float | None = None, height: float = 50) -> tuple[str, float, list[float]]:
 	"""Return an SVG group, whole track width, and exon starts plus final exon end.
@@ -27,7 +27,7 @@ def gene_track_svg(name: str,
 	"""
 	if not isinstance(name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.-]*", name):
 		raise ValueError("Use an XML-safe unique namespace")
-	if not exons or not all(isinstance(exon, svg_tools.chromosomes.Segment) for exon in exons):
+	if not exons or not all(isinstance(exon, svg_tools.chromosomes.models.Segment) for exon in exons):
 		raise ValueError("Supply at least one exon Segment")
 	if len(intron_lengths) != len(exons) - 1:
 		raise ValueError("Supply exactly one intron length between each pair of exons")
@@ -75,7 +75,7 @@ def gene_track_svg(name: str,
 
 #============================================
 def gene_track_part(name: str,
-	exons: collections.abc.Sequence[svg_tools.chromosomes.Segment],
+	exons: collections.abc.Sequence[svg_tools.chromosomes.models.Segment],
 	intron_lengths: collections.abc.Sequence[float], *,
 	width: float | None = None, height: float = 50) -> svg_tools.parts.SvgPart:
 	"""Render a local part with start, end, center and boundary_N exon anchors."""
@@ -104,7 +104,7 @@ def gene_feature_part(label: str, length: float, direction: str, *, color: str,
 		or any(not isinstance(v, (int, float)) or isinstance(v, bool)
 			or not math.isfinite(v) or v <= 0 for v in (length, height))):
 		raise ValueError('Supply a label, positive dimensions and forward or reverse direction')
-	svg_tools.chromosomes.Segment(label, color, length)
+	svg_tools.chromosomes.models.Segment(label, color, length)
 	head = min(height * .5, length * .35)
 	points = (f'0,0 {length-head},0 {length},{height/2} {length-head},{height} 0,{height}'
 		if direction == 'forward' else
@@ -140,7 +140,7 @@ def landmark_part(kind: str, label: str, *, direction: str, width: float = 40,
 		or not isinstance(label, str) or any(not isinstance(v, (int, float)) or isinstance(v, bool)
 			or not math.isfinite(v) or v <= 0 for v in (width, height))):
 		raise ValueError('Supply a landmark, label, direction and positive dimensions')
-	svg_tools.chromosomes.Segment(label, color, width)
+	svg_tools.chromosomes.renderer.Segment(label, color, width)
 	shape = lxml.etree.Element('g', {'stroke': '#344651', 'stroke-width': '2',
 		'stroke-linejoin': 'round', 'fill': color})
 	if kind == 'operator':

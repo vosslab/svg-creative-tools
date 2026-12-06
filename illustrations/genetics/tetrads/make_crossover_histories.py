@@ -7,7 +7,7 @@ import pathlib
 import svgpathtools
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 BASE = pathlib.Path(__file__).resolve().parent
@@ -119,13 +119,15 @@ def build() -> bytes:
 				regions[0]=(regions[0][0]+1e-7,regions[0][1])
 				regions[-1]=(regions[-1][0]-1e-7,regions[-1][1])
 			segments = tuple(
-				svg_tools.chromosomes.Segment(
+				svg_tools.chromosomes.renderer.Segment(
 					'brown' if color == 0 else 'gold', (BROWN, GOLD)[color], length
 				)
 				for length, color in regions
 			)
-			model = svg_tools.chromosomes.Chromosome(segments)
-			part=svg_tools.chromosomes.chromosome_path_part(f'{pid}-chromatid-{index}',model,whole,thickness=9,labels=False)
+			model = svg_tools.chromosomes.renderer.Chromosome(segments)
+			part = svg_tools.chromosomes.renderer.chromosome_path_part(
+				f'{pid}-chromatid-{index}', model, whole, thickness=9, labels=False
+			)
 			element=svg_tools._xml.parse(part.fragment)
 			element.set('data-role','chromatid');element.set('data-source-index',str(index))
 			product=('A' if index<2 else 'a')+('B' if regions[-1][1]==0 else 'b')
@@ -136,7 +138,9 @@ def build() -> bytes:
 		if pid=='D':
 			middle=geometry[2];geometry.remove(middle);geometry.insert(0,middle)
 		for i,cy in enumerate((10,48)):
-			marker=svg_tools._xml.parse(svg_tools.chromosomes.centromere_part(f'{pid}-centromere-{i}',thickness=7).fragment)
+			marker = svg_tools._xml.parse(
+				svg_tools.chromosomes.renderer.centromere_part(f'{pid}-centromere-{i}', thickness=7).fragment
+			)
 			marker.set('transform',f'translate(30 {cy})'); geometry.append(marker)
 		labels=node(geometry,'g',id=f'{pid}-alleles',font_family='Georgia, serif',font_style='italic',fill='#FFFFFF')
 		for i,ly in enumerate((0,24,38,60)):

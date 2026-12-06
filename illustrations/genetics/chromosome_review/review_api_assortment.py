@@ -7,7 +7,10 @@ import pathlib
 
 import lxml.etree
 
-from svg_tools import _xml, chromosome_topology as topology, chromosomes, drawing, parts
+from svg_tools import _xml, drawing
+import svg_tools.parts
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -32,7 +35,7 @@ def _scene(stem: str) -> tuple[lxml.etree._Element, dict[str, lxml.etree._Elemen
 
 #============================================
 def _place(group: lxml.etree._Element, bodies: list[dict],
-	models: list[topology.Chromatid], palette: dict, *, centromere: bool) -> None:
+	models: list[svg_tools.chromosomes.topology.Chromatid], palette: dict, *, centromere: bool) -> None:
 	"""Place independent poses and add each common collar in the foreground."""
 	name = group.get('id')
 	if len(bodies) != len(models) or len(models) not in (1, 2, 4):
@@ -40,7 +43,7 @@ def _place(group: lxml.etree._Element, bodies: list[dict],
 	paired = len(models) > 1
 	rendered = []
 	for index, (body, model) in enumerate(zip(bodies, models)):
-		part = chromosomes.render_path(f'{name}-chromatid-{index}', model, body['path'],
+		part = svg_tools.chromosomes.renderer.render_path(f'{name}-chromatid-{index}', model, body['path'],
 			width=body['width'], palette=palette, texture=False,
 			draw_centromeres=centromere and not paired)
 		group.append(_xml.parse(part.fragment))
@@ -48,28 +51,28 @@ def _place(group: lxml.etree._Element, bodies: list[dict],
 	if paired and centromere:
 		for index in range(0, len(models), 2):
 			left, right = rendered[index:index+2]
-			first_site, = topology.project_centromeres(models[index])
-			second_site, = topology.project_centromeres(models[index+1])
+			first_site, = svg_tools.chromosomes.topology.project_centromeres(models[index])
+			second_site, = svg_tools.chromosomes.topology.project_centromeres(models[index+1])
 			if first_site.source_id != second_site.source_id or first_site.id != second_site.id:
 				raise ValueError(f'{name}: sisters must share the same source centromere')
 			x1, y1 = left.anchors['centromere']
 			x2, y2 = right.anchors['centromere']
 			width = bodies[index]['width']
-			belt = chromosomes.centromere_part(f'{name}-belt-{index//2}', thickness=width,
+			belt = svg_tools.chromosomes.renderer.centromere_part(f'{name}-belt-{index//2}', thickness=width,
 				across=math.hypot(x2-x1, y2-y1)+width*1.3)
 			angle = math.degrees(math.atan2(y2-y1, x2-x1))-90
-			belt = parts.transform(belt, x=(x1+x2)/2, y=(y1+y2)/2, rotation=angle)
+			belt = svg_tools.parts.transform(belt, x=(x1+x2)/2, y=(y1+y2)/2, rotation=angle)
 			group.append(_xml.parse(belt.fragment))
 
 
 #============================================
 def _assortment() -> lxml.etree._Element:
 	root, groups, placements = _scene('assortment/assortment_full')
-	first_a = topology.chromosome('A', length=56, centromere=.5)
-	first_b = topology.chromosome('B', length=36, centromere=.5)
-	models = {'A': first_a, 'a': topology.homolog(first_a, 'a'),
-		'B': first_b, 'b': topology.homolog(first_b, 'b')}
-	sisters = {allele: topology.replicate(model) for allele, model in models.items()}
+	first_a = svg_tools.chromosomes.topology.chromosome('A', length=56, centromere=.5)
+	first_b = svg_tools.chromosomes.topology.chromosome('B', length=36, centromere=.5)
+	models = {'A': first_a, 'a': svg_tools.chromosomes.topology.homolog(first_a, 'a'),
+		'B': first_b, 'b': svg_tools.chromosomes.topology.homolog(first_b, 'b')}
+	sisters = {allele: svg_tools.chromosomes.topology.replicate(model) for allele, model in models.items()}
 	palette = {}
 	gametes = collections.defaultdict(list)
 	for placement in placements:
@@ -109,12 +112,12 @@ def _division() -> lxml.etree._Element:
 			length = 2*arm_length
 			source_id = f'ch{int(number)+1}-{homolog}'
 			if homolog == 'R':
-				model = topology.chromosome(source_id, length=length, centromere=.5)
+				model = svg_tools.chromosomes.topology.chromosome(source_id, length=length, centromere=.5)
 			else:
-				model = topology.homolog(parents[length, 'R'], source_id)
+				model = svg_tools.chromosomes.topology.homolog(parents[length, 'R'], source_id)
 			parents[length, homolog] = model
 			palette[source_id, 'body'] = color
-	sisters = {key: topology.replicate(model) for key, model in parents.items()}
+	sisters = {key: svg_tools.chromosomes.topology.replicate(model) for key, model in parents.items()}
 	colors = {color: source.rsplit('-', 1)[1] for (source, _), color in palette.items()}
 	recombinants = {}
 	for placement in placements:
@@ -125,11 +128,11 @@ def _division() -> lxml.etree._Element:
 			length = round(sum(amount for _, amount in segments))
 			cut = sum(amount for _, amount in segments[:2])/length
 			red, blue = (sisters[length, homolog].second for homolog in ('R', 'B'))
-			red_head, red_tail = topology.split(red, cut)
-			blue_head, blue_tail = topology.split(blue, cut)
-			red_product = topology.join(red_head, blue_tail)
-			blue_product = topology.join(blue_head, red_tail)
-			topology.validate_conservation((red, blue), (red_product, blue_product))
+			red_head, red_tail = svg_tools.chromosomes.topology.split(red, cut)
+			blue_head, blue_tail = svg_tools.chromosomes.topology.split(blue, cut)
+			red_product = svg_tools.chromosomes.topology.join(red_head, blue_tail)
+			blue_product = svg_tools.chromosomes.topology.join(blue_head, red_tail)
+			svg_tools.chromosomes.topology.validate_conservation((red, blue), (red_product, blue_product))
 			recombinants[length, 'R'] = red_product
 			recombinants[length, 'B'] = blue_product
 	for placement in placements:
@@ -182,20 +185,20 @@ def _reciprocal_crosses() -> lxml.etree._Element:
 	y_material = source_models['A-P-2-chromosome-2']
 	x_length = sum(amount for _, amount in x_material)
 	y_length = sum(amount for _, amount in y_material)
-	x_model = topology.chromosome('X-white', length=x_length,
+	x_model = svg_tools.chromosomes.topology.chromosome('X-white', length=x_length,
 		centromere=x_material[0][1]/x_length, genes={'w': 117.5/x_length})
-	y_model = topology.chromosome('Y', length=y_length, centromere=y_material[0][1]/y_length)
-	models = {'w': x_model, 'w+': topology.homolog(x_model, 'X-red', alleles={'w': 'w+'}),
+	y_model = svg_tools.chromosomes.topology.chromosome('Y', length=y_length, centromere=y_material[0][1]/y_length)
+	models = {'w': x_model, 'w+': svg_tools.chromosomes.topology.homolog(x_model, 'X-red', alleles={'w': 'w+'}),
 		'Y': y_model}
 	for placement in placements:
 		name = placement['group']
 		fly, _, slot = name.rsplit('-', 2)
 		allele = genotypes[fly][int(slot)-1]
 		source = models[allele]
-		model = topology.copy(source, f'{source.id}.{name}')
+		model = svg_tools.chromosomes.topology.copy(source, f'{source.id}.{name}')
 		group = groups[name]
 		paint = placement['model']['segments'][0][0]
-		part = chromosomes.render_path(f'{name}-chromatid', model, placement['path'],
+		part = svg_tools.chromosomes.renderer.render_path(f'{name}-chromatid', model, placement['path'],
 			width=placement['thickness'], palette={(source.id, 'body'): paint},
 			allow_external_genes=True)
 		body = _xml.parse(part.fragment)

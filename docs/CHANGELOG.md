@@ -16,6 +16,10 @@
 
 ### Behavior or Interface Changes
 
+- Group the chromosome renderer, models, topology, surface geometry, locus labels, examples,
+  and cytoband inputs under `svg_tools.chromosomes`. Move organelle drawing parts to
+  `svg_tools.organelles.parts` and keep whole-cell envelopes in `svg_tools.cells`.
+  Use absolute, unaliased imports for the reorganized modules in recipes and examples.
 - Link runnable recipes from the Genetics and Biotechnology collection indexes and document their
   outputs, required inputs, and provenance. Identify the local artwork template needed for the full
   karyotype batch.
@@ -31,6 +35,10 @@
 - Split mitosis, meiosis, and prophase I into 15 reusable stage SVGs and a separate legend.
   Put stage order, titles, captions, and linked WebP previews in two-column gallery tables.
   Assemble the chromosome review figures from the same standalone drawings.
+- Split paracentric inversion artwork into a pairing SVG and two recombinant product SVGs.
+  Show the dicentric chromatid and acentric fragment side by side in the genetics gallery.
+- Add a matching pericentric pairing SVG and two recombinant product SVGs. Compare the two
+  pairings in the genetics index and show the reciprocal duplication and loss in the gallery.
 
 ### Fixes and Maintenance
 
@@ -77,6 +85,8 @@
 
 ### Developer Tests and Notes
 
+- Prune rebuild proofs, duplicate validation cases, and assertions on incidental SVG structure
+  from the permanent suite. Document which checks belong in the temporary workspace.
 - Review repository organization and plan improvements to recipe discovery, gallery
   regeneration, and the placement example.
 - Document Python checks that honor the repository's bytecode suppression setting.

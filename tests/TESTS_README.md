@@ -9,6 +9,17 @@ then promote or remove each check before completing the plan. When in doubt, rem
 The placement example uses the transform, alignment, distribution, and grouping behavior protected
 by [test_svg_placement.py](test_svg_placement.py).
 
+## Classify a check
+
+- **Permanent tests** protect behavior that callers or readers depend on. Examples include
+  keeping SVG references valid when parts are grouped, conserving chromosome material during
+  rearrangements, and keeping allele bands equally wide in the inversion exercise after a
+  reported rendering regression. Use the
+  [permanent test checklist](../docs/PYTEST_STYLE.md#permanent-test-checklist).
+- **One-time checks** establish that a particular change worked. Gallery rebuilds, before-and-after
+  SVG comparisons, visual inspections at target sizes, and import probes after moving modules
+  belong in `tests/_temp/` while the work is active. Remove them at closeout.
+
 ## Layout
 
 ```text

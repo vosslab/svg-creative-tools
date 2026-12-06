@@ -7,7 +7,7 @@ import pathlib
 # local repo modules
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 
@@ -25,15 +25,15 @@ def main(output_dir: pathlib.Path) -> None:
 			index=int(child.get('data-shared-part'))
 			item=source['parts'][index]
 			segments = (
-				svg_tools.chromosomes.Segment(
+				svg_tools.chromosomes.renderer.Segment(
 					'', item['color'], item['center'] - item['top']),
-				svg_tools.chromosomes.Segment(
+				svg_tools.chromosomes.renderer.Segment(
 					'', item['color'], item['bottom'] - item['center']),
 			)
-			model = svg_tools.chromosomes.Chromosome(
-				segments, centromeres=(svg_tools.chromosomes.Centromere(1),))
+			model = svg_tools.chromosomes.renderer.Chromosome(
+				segments, centromeres=(svg_tools.chromosomes.renderer.Centromere(1),))
 			path=f"M{item['x']} {item['top']} V{item['bottom']}"
-			part=svg_tools.chromosomes.chromosome_path_part(f'chromosome-{index}',model,path,thickness=20,labels=False)
+			part=svg_tools.chromosomes.renderer.chromosome_path_part(f'chromosome-{index}',model,path,thickness=20,labels=False)
 			parent.insert(list(parent).index(child),svg_tools._xml.parse(part.fragment))
 			parent.remove(child)
 	for node in root.iter():

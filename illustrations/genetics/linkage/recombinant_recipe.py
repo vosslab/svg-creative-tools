@@ -7,7 +7,7 @@ import pathlib
 # local repo modules
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 
@@ -26,18 +26,18 @@ def main(output_dir: pathlib.Path) -> None:
 			colors = source['parts'][index]
 			if len(colors) == 1:
 				regions = (
-					svg_tools.chromosomes.Segment('', colors[0], 86),
-					svg_tools.chromosomes.Segment('', colors[0], 86),
+					svg_tools.chromosomes.renderer.Segment('', colors[0], 86),
+					svg_tools.chromosomes.renderer.Segment('', colors[0], 86),
 				)
 			else:
 				regions = (
-					svg_tools.chromosomes.Segment('', colors[0], 86),
-					svg_tools.chromosomes.Segment('', colors[0], 50.22),
-					svg_tools.chromosomes.Segment('', colors[1], 35.78),
+					svg_tools.chromosomes.renderer.Segment('', colors[0], 86),
+					svg_tools.chromosomes.renderer.Segment('', colors[0], 50.22),
+					svg_tools.chromosomes.renderer.Segment('', colors[1], 35.78),
 				)
-			model = svg_tools.chromosomes.Chromosome(
-				regions, centromeres=(svg_tools.chromosomes.Centromere(1),))
-			part = svg_tools.chromosomes.chromosome_path_part(
+			model = svg_tools.chromosomes.renderer.Chromosome(
+				regions, centromeres=(svg_tools.chromosomes.renderer.Centromere(1),))
+			part = svg_tools.chromosomes.renderer.chromosome_path_part(
 				f'chromosome-{index}', model, 'M-86 0 H86', thickness=12, labels=False)
 			parent.insert(list(parent).index(child), svg_tools._xml.parse(part.fragment))
 			parent.remove(child)

@@ -7,7 +7,7 @@ import pathlib
 import svgpathtools
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 BASE = pathlib.Path(__file__).resolve().parent
@@ -44,17 +44,19 @@ def build(name: str, contract: dict) -> bytes:
 				if len(regions)>1:
 					regions[0][1] += 1e-7
 					regions[-1][1] -= 1e-7
-				model = svg_tools.chromosomes.Chromosome(tuple(
-					svg_tools.chromosomes.Segment('A' if color=='#347A40' else 'a', color, length)
+				model = svg_tools.chromosomes.renderer.Chromosome(tuple(
+					svg_tools.chromosomes.renderer.Segment('A' if color=='#347A40' else 'a', color, length)
 					for color, length in regions))
-				part = svg_tools.chromosomes.chromosome_path_part(cid, model, body['path'], thickness=THICKNESS, labels=False)
+				part = svg_tools.chromosomes.renderer.chromosome_path_part(
+					cid, model, body['path'], thickness=THICKNESS, labels=False
+				)
 				element = fragment(part.fragment)
 				element.set('data-role', 'chromatid')
 				element.set('data-centerline', body['path'])
 				element.set('data-product', 'A' if regions[-1][0]=='#347A40' else 'a')
 			elif mid:
 				x, y = markers[mid]['center']
-				element = fragment(svg_tools.chromosomes.centromere_part(mid, thickness=THICKNESS).fragment)
+				element = fragment(svg_tools.chromosomes.renderer.centromere_part(mid, thickness=THICKNESS).fragment)
 				element.set('transform', f'translate({x:g} {y:g}) rotate(90)')
 				element.set('data-role', 'centromere')
 			else:

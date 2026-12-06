@@ -4,12 +4,13 @@
 import pathlib
 
 # Local repo modules
-import svg_tools.cells as cells
-import svg_tools.parts as parts
+import svg_tools.cells
+import svg_tools.organelles.parts
+import svg_tools.parts
 import svg_tools.drawing as drawing
 import svg_tools.annotations as annotations
-import svg_tools.chromosomes as chromosomes
-import svg_tools.chromosome_topology as topology
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.topology
 import illustrations.genetics.karyotypes.human_chromosome_2_fusion_recipe as fusion_source
 
 
@@ -29,22 +30,22 @@ def _arrow(start: tuple[float, float], end: tuple[float, float]) -> str:
 
 #============================================
 def _cell(x: float, y: float, width: float, height: float, color: str) -> str:
-	part = cells.cell_envelope(kind='animal', width=width, height=height, color=color)
-	return parts.transform(part, x=x, y=y).fragment
+	part = svg_tools.cells.cell_envelope(kind='animal', width=width, height=height, color=color)
+	return svg_tools.parts.transform(part, x=x, y=y).fragment
 
 
 #============================================
 def _meiosis(path: pathlib.Path) -> None:
 	"""Keep the two homolog pairs and both meiosis I orientations."""
-	seed_shape = topology.chromosome('seed-shape-R', length=102, centromere=.6, genes={'R': .245})
-	seed_color = topology.chromosome('seed-color-Y', length=69, centromere=.6, genes={'Y': .245})
+	seed_shape = svg_tools.chromosomes.topology.chromosome('seed-shape-R', length=102, centromere=.6, genes={'R': .245})
+	seed_color = svg_tools.chromosomes.topology.chromosome('seed-color-Y', length=69, centromere=.6, genes={'Y': .245})
 	models = {
 		'R': seed_shape,
 		'Y': seed_color,
-		'r': topology.homolog(seed_shape, 'seed-shape-r', alleles={'R': 'r'}),
-		'y': topology.homolog(seed_color, 'seed-color-y', alleles={'Y': 'y'}),
+		'r': svg_tools.chromosomes.topology.homolog(seed_shape, 'seed-shape-r', alleles={'R': 'r'}),
+		'y': svg_tools.chromosomes.topology.homolog(seed_color, 'seed-color-y', alleles={'Y': 'y'}),
 	}
-	pairs = {allele: topology.replicate(model) for allele, model in models.items()}
+	pairs = {allele: svg_tools.chromosomes.topology.replicate(model) for allele, model in models.items()}
 	palette = {(model.id, 'body'): '#FF8080' if allele.isupper() else '#80C0FF'
 		for allele, model in models.items()}
 	gene_palette = {(model.id, allele.upper()): '#FFCCCC' if allele.isupper() else '#CCE6FF'
@@ -62,10 +63,10 @@ def _meiosis(path: pathlib.Path) -> None:
 			length = models[allele].length
 			start, end = (center_x, center_y-length/2), (center_x, center_y+length/2)
 			if spread:
-				part = chromosomes.render_sisters(f'{name}-{allele}', pairs[allele],
+				part = svg_tools.chromosomes.renderer.render_sisters(f'{name}-{allele}', pairs[allele],
 					start=start, end=end, width=22, palette=palette, gene_palette=gene_palette, texture=False)
 			else:
-				part = chromosomes.render(f'{name}-{allele}', models[allele], points=(start, end),
+				part = svg_tools.chromosomes.renderer.render(f'{name}-{allele}', models[allele], points=(start, end),
 					width=22, palette=palette, gene_palette=gene_palette, texture=False)
 			body += part.fragment
 		return f'<g id="{name}">{body}</g>'
@@ -93,20 +94,20 @@ def _fusion(path: pathlib.Path) -> None:
 	for name, runs, center in zip(('ancestor-a', 'ancestor-b'), fusion_source.RUNS, (260, 295)):
 		start = runs[0][0]
 		length = runs[-1][1]-start
-		chromatid = topology.chromosome(name, length=length, centromere=(center-start)/length,
+		chromatid = svg_tools.chromosomes.topology.chromosome(name, length=length, centromere=(center-start)/length,
 			regions=tuple(((left-start)/length, f'band-{index}') for index, (left, _, _) in enumerate(runs)))
 		ancestors.append(chromatid)
 		for index, (_, _, color) in enumerate(runs):
 			palette[name, f'band-{index}'] = fusion_source.PURPLE if color == 'purple' else fusion_source.GOLD
-	dicentric = topology.join(*ancestors)
-	inactive = topology.with_centromere_activity(dicentric, 'ancestor-b.cen', active=False)
-	topology.validate_conservation(ancestors, (dicentric,))
-	topology.validate_conservation((dicentric,), (inactive,))
-	original_center, inactive_center = topology.project_centromeres(inactive)
+	dicentric = svg_tools.chromosomes.topology.join(*ancestors)
+	inactive = svg_tools.chromosomes.topology.with_centromere_activity(dicentric, 'ancestor-b.cen', active=False)
+	svg_tools.chromosomes.topology.validate_conservation(ancestors, (dicentric,))
+	svg_tools.chromosomes.topology.validate_conservation((dicentric,), (inactive,))
+	original_center, inactive_center = svg_tools.chromosomes.topology.project_centromeres(inactive)
 
-	def rod(name: str, model: topology.Chromatid, x: float, top: float) -> str:
+	def rod(name: str, model: svg_tools.chromosomes.topology.Chromatid, x: float, top: float) -> str:
 		points = ((x, top), (x, top+model.length))
-		return chromosomes.render(name, model, points=points, width=24,
+		return svg_tools.chromosomes.renderer.render(name, model, points=points, width=24,
 			palette=palette, texture=False).fragment
 
 	top = 94
@@ -115,9 +116,9 @@ def _fusion(path: pathlib.Path) -> None:
 	body += rod('dicentric', dicentric, 440, top)
 	body += rod('inactivation', inactive, 698, top)
 	body += rod('human-chromosome-2', inactive, 970, top)
-	marker = chromosomes.centromere_part('inactive-site', thickness=24, active=False)
+	marker = svg_tools.chromosomes.renderer.centromere_part('inactive-site', thickness=24, active=False)
 	inactive_y = top+inactive_center.position
-	body += parts.transform(marker, x=698, y=inactive_y, rotation=90).fragment
+	body += svg_tools.parts.transform(marker, x=698, y=inactive_y, rotation=90).fragment
 	junction_y = top+ancestors[0].length
 	body += drawing.line(126, junction_y, 177, junction_y, color=INK, width=2, dash='3 5')
 	for start, end in ((224, 406), (471, 660), (732, 931)):
@@ -156,9 +157,9 @@ def _hla(path: pathlib.Path) -> None:
 	length = stop-start
 	interval_length = hla_stop-hla_start
 	regions = ((0, 'arm'), ((hla_start-start)/length, 'HLA'), ((hla_stop-start)/length, 'arm'))
-	six = topology.chromosome('chromosome-6', length=length, centromere=(center-start)/length,
+	six = svg_tools.chromosomes.topology.chromosome('chromosome-6', length=length, centromere=(center-start)/length,
 		regions=regions)
-	overview = chromosomes.render('hla-chromosome-6', six, points=((start, 127), (stop, 127)),
+	overview = svg_tools.chromosomes.renderer.render('hla-chromosome-6', six, points=((start, 127), (stop, 127)),
 		width=53, palette={('chromosome-6', 'arm'): '#BFE3DC', ('chromosome-6', 'HLA'): '#D40000'},
 		texture=False)
 
@@ -166,14 +167,14 @@ def _hla(path: pathlib.Path) -> None:
 	left, right = 62, 1140
 	loci = {'DP': 120, 'DQ': 270, 'DR': 420, 'B': 800, 'C': 900, 'A': 1090}
 	zoom_scale = (right-left)/interval_length
-	with_loci = topology.chromosome('chromosome-6', length=length, centromere=(center-start)/length,
+	with_loci = svg_tools.chromosomes.topology.chromosome('chromosome-6', length=length, centromere=(center-start)/length,
 		regions=regions, genes={name: (hla_start-start+(x-left)/zoom_scale)/length
 			for name, x in loci.items()})
-	_, remainder = topology.split(with_loci, (hla_start-start)/length)
-	interval, _ = topology.split(remainder, interval_length/remainder.length)
+	_, remainder = svg_tools.chromosomes.topology.split(with_loci, (hla_start-start)/length)
+	interval, _ = svg_tools.chromosomes.topology.split(remainder, interval_length/remainder.length)
 	palette = {('chromosome-6', name): '#CCFFCC' if name in ('DP', 'DQ', 'DR') else '#CCE6FF'
 		for name in loci}
-	zoom = chromosomes.render('hla-molecular-track', interval, points=((left, 383), (right, 383)),
+	zoom = svg_tools.chromosomes.renderer.render('hla-molecular-track', interval, points=((left, 383), (right, 383)),
 		width=60, scale=zoom_scale, palette={('chromosome-6', 'HLA'): '#E3BFD7'},
 		gene_palette=palette, texture=False)
 	body = _label(600, 42, 'Chromosome 6', 32) + overview.fragment
@@ -193,19 +194,19 @@ def _hla(path: pathlib.Path) -> None:
 def _fertilization(path: pathlib.Path) -> None:
 	"""Keep the cell scene and illustrate one X-bearing egg and Y-bearing sperm."""
 	models = {
-		'X': topology.chromosome('chromosome-X', length=57, centromere=.38),
-		'Y': topology.chromosome('chromosome-Y', length=29, centromere=.38),
+		'X': svg_tools.chromosomes.topology.chromosome('chromosome-X', length=57, centromere=.38),
+		'Y': svg_tools.chromosomes.topology.chromosome('chromosome-Y', length=29, centromere=.38),
 	}
 	palette = {('chromosome-X', 'body'): '#D78DF2', ('chromosome-Y', 'body'): '#80FFE5'}
 
 	def nucleus(name: str, x: float, genotype: str) -> str:
-		part = cells.nucleus(width=105, height=108, color='#CCE6FF')
-		body = parts.transform(part, x=x, y=149).fragment
+		part = svg_tools.organelles.parts.nucleus(width=105, height=108, color='#CCE6FF')
+		body = svg_tools.parts.transform(part, x=x, y=149).fragment
 		for index, symbol in enumerate(genotype):
 			model = models[symbol]
 			center_x = x + (index-(len(genotype)-1)/2)*37
 			top = 141-model.length/2
-			part = chromosomes.render(f'{name}-{symbol}', model, width=12 if symbol == 'X' else 9,
+			part = svg_tools.chromosomes.renderer.render(f'{name}-{symbol}', model, width=12 if symbol == 'X' else 9,
 				points=((center_x, top), (center_x, top+model.length)), palette=palette, texture=False)
 			body += part.fragment + _label(center_x, 187, symbol, 21)
 		return f'<g id="{name}">{body}</g>'

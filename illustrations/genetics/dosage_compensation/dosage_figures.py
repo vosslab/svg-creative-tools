@@ -7,10 +7,10 @@ import shutil
 
 import lxml.etree
 import svg_tools._xml
-from svg_tools import chromosome_topology as topology
-from svg_tools import chromosomes
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 from svg_tools import drawing
-from svg_tools import parts
+import svg_tools.parts
 
 
 SOURCE_ARTWORK = pathlib.Path(__file__).with_name('source_artwork')
@@ -24,11 +24,11 @@ def rod(name: str, x: float, y: float, width: float, length: float,
 	if color == '#888':
 		color = '#888888'
 	regions = ((0, 'tip'), (70 / length, 'body')) if tip is not None else ((0, 'body'),)
-	model = topology.chromosome(name, length=length, centromere=centromere, regions=regions)
+	model = svg_tools.chromosomes.topology.chromosome(name, length=length, centromere=centromere, regions=regions)
 	palette = {(name, 'body'): color}
 	if tip is not None:
 		palette[name, 'tip'] = tip
-	part = chromosomes.render_path(f'{name}-body', model,
+	part = svg_tools.chromosomes.renderer.render_path(f'{name}-body', model,
 		f'M{x + width / 2} {y} V{y + length}', width=width, palette=palette, texture=False)
 	group = svg_tools._xml.parse(part.fragment)
 	group.set('data-lect12c-chromosome', 'true')
@@ -158,32 +158,41 @@ def _write_dosage_details(summary_path: pathlib.Path, output_dir: pathlib.Path) 
 
 
 #============================================
-def _x_glyph(name: str, model: topology.Chromatid, x: float, y: float,
+def _x_glyph(name: str, model: svg_tools.chromosomes.topology.Chromatid, x: float, y: float,
 	palette: dict[tuple[str, str], str], *, expressed: bool) -> str:
 	"""Show the same X material as an open rod or a compact Barr body."""
 	if expressed:
-		return chromosomes.render_path(name, model, f'M{x} {y - 24} V{y + 24}', width=13,
+		return svg_tools.chromosomes.renderer.render_path(name, model, f'M{x} {y - 24} V{y + 24}', width=13,
 			palette=palette, texture=False, marker_size=(9, 15)).fragment
-	segments = tuple(chromosomes.Segment('', palette[region.source_id, region.region_id],
-		region.stop - region.start) for region in topology.project_regions(model))
-	compact = chromosomes.condensed_chromosome_part(name, chromosomes.Chromosome(segments), radius=12)
-	return parts.transform(compact, x=x, y=y).fragment
+	segments = tuple(svg_tools.chromosomes.renderer.Segment('', palette[region.source_id, region.region_id],
+		region.stop - region.start) for region in svg_tools.chromosomes.topology.project_regions(model))
+	compact = svg_tools.chromosomes.renderer.condensed_chromosome_part(
+		name, svg_tools.chromosomes.renderer.Chromosome(segments), radius=12
+	)
+	return svg_tools.parts.transform(compact, x=x, y=y).fragment
 
 
 #============================================
-def _cell(name: str, x: float, y: float, homologs: tuple[topology.Chromatid, topology.Chromatid],
-	palette: dict[tuple[str, str], str], *, silent: str | None = None) -> str:
+def _cell(
+	name: str,
+	x: float,
+	y: float,
+	homologs: tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid],
+	palette: dict[tuple[str, str], str],
+	*,
+	silent: str | None = None,
+) -> str:
 	"""Keep both copies and their identities through each cell lineage."""
 	body = [f'<ellipse cx="{x}" cy="{y}" rx="48" ry="43" fill="#F3F6F8" '
 		f'stroke="{CONNECTOR}" stroke-width="2.4"/>']
 	for model, offset in zip(homologs, (-18, 18), strict=True):
-		copy = topology.copy(model, f'{name}-{model.id}')
+		copy = svg_tools.chromosomes.topology.copy(model, f'{name}-{model.id}')
 		body.append(_x_glyph(copy.id, copy, x + offset, y, palette, expressed=model.id != silent))
 	return f'<g id="{name}">{"".join(body)}</g>'
 
 
 #============================================
-def _state_key(model: topology.Chromatid, palette: dict[tuple[str, str], str]) -> tuple[str, ...]:
+def _state_key(model: svg_tools.chromosomes.topology.Chromatid, palette: dict[tuple[str, str], str]) -> tuple[str, ...]:
 	return (_x_glyph('active-key', model, 345, 604, palette, expressed=True),
 		_label(415, 612, 'Active X', 23), _x_glyph('inactive-key', model, 505, 604, palette, expressed=False),
 		_label(635, 612, 'Inactive X (Barr body)', 23))
@@ -191,8 +200,8 @@ def _state_key(model: topology.Chromatid, palette: dict[tuple[str, str], str]) -
 
 #============================================
 def _write_inactivation(output_dir: pathlib.Path) -> None:
-	first = topology.chromosome('X1', length=48, centromere=.28)
-	second = topology.homolog(first, 'X2')
+	first = svg_tools.chromosomes.topology.chromosome('X1', length=48, centromere=.28)
+	second = svg_tools.chromosomes.topology.homolog(first, 'X2')
 	homologs = (first, second)
 	palette = {('X1', 'body'): '#B74300', ('X2', 'body'): '#076DAD'}
 	body = [_label(135, 72, 'Zygote'), _label(135, 207, 'Early cleavage'),
@@ -215,8 +224,8 @@ def _write_inactivation(output_dir: pathlib.Path) -> None:
 
 #============================================
 def _write_calico(output_dir: pathlib.Path) -> None:
-	orange = topology.chromosome('X-orange', length=48, centromere=.5, genes={'O': .78})
-	black = topology.homolog(orange, 'X-black', alleles={'O': 'o'})
+	orange = svg_tools.chromosomes.topology.chromosome('X-orange', length=48, centromere=.5, genes={'O': .78})
+	black = svg_tools.chromosomes.topology.homolog(orange, 'X-black', alleles={'O': 'o'})
 	palette = {('X-orange', 'body'): '#DA8A35', ('X-black', 'body'): '#29292D'}
 	body = [_label(300, 37, 'Early embryo'), _label(300, 68, 'Both X-linked fur-color alleles active', 23),
 		_cell('embryo', 300, 129, (orange, black), palette), _line(279, 169, 145, 280),
@@ -238,12 +247,16 @@ def _write_calico(output_dir: pathlib.Path) -> None:
 def _write_par_crossover(output_dir: pathlib.Path) -> None:
 	"""Draw the paired X and Y tips while validating their reciprocal exchange."""
 	par_length, exchanged = 68, 43
-	first = topology.chromosome('X', length=326, centromere=.41, regions=((0, 'PAR'), (par_length / 326, 'body')))
-	second = topology.chromosome('Y', length=216, centromere=.44, regions=((0, 'PAR'), (par_length / 216, 'body')))
-	x_tip, x_body = topology.split(first, exchanged / first.length)
-	y_tip, y_body = topology.split(second, exchanged / second.length)
-	products = (topology.join(y_tip, x_body), topology.join(x_tip, y_body))
-	topology.validate_conservation((first, second), products)
+	first = svg_tools.chromosomes.topology.chromosome(
+		'X', length=326, centromere=0.41, regions=((0, 'PAR'), (par_length / 326, 'body'))
+	)
+	second = svg_tools.chromosomes.topology.chromosome(
+		'Y', length=216, centromere=0.44, regions=((0, 'PAR'), (par_length / 216, 'body'))
+	)
+	x_tip, x_body = svg_tools.chromosomes.topology.split(first, exchanged / first.length)
+	y_tip, y_body = svg_tools.chromosomes.topology.split(second, exchanged / second.length)
+	products = (svg_tools.chromosomes.topology.join(y_tip, x_body), svg_tools.chromosomes.topology.join(x_tip, y_body))
+	svg_tools.chromosomes.topology.validate_conservation((first, second), products)
 	for product, tip_origin in zip(products, ('Y', 'X'), strict=True):
 		if product.spans[0].source.id != tip_origin or len(product.junctions) != 1:
 			raise ValueError('PAR crossover must exchange exactly the paired short-arm tips')
@@ -251,8 +264,20 @@ def _write_par_crossover(output_dir: pathlib.Path) -> None:
 		('X', 'body'): '#CFE9BB', ('Y', 'body'): '#CFE9BB'}
 	body = []
 	for model, x, label in zip((first, second), (177.5, 417.5), ('X', 'Y'), strict=True):
-		body.extend((chromosomes.render_path(f'paired-{label}', model, f'M{x} 100 v{model.length}', width=65,
-			palette=palette, texture=False, marker_size=(29, 54)).fragment, _label(x, 65, label, 32)))
+		body.extend(
+			(
+				svg_tools.chromosomes.renderer.render_path(
+					f'paired-{label}',
+					model,
+					f'M{x} 100 v{model.length}',
+					width=65,
+					palette=palette,
+					texture=False,
+					marker_size=(29, 54),
+				).fragment,
+				_label(x, 65, label, 32),
+			)
+		)
 	body.extend(('<path d="M175 127 C265 127 325 155 420 155 M175 155 C265 155 325 127 420 127" '
 		'fill="none" stroke="#823A70" stroke-width="4"/>',
 		f'<path d="M131 100 H120 v{par_length} H131" fill="none" stroke="#823A70" stroke-width="2.6"/>',

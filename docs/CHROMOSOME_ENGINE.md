@@ -1,7 +1,7 @@
 # Chromosome engine
 
 Define the material once, then draw it in different poses or cut and join it into new products.
-Use `svg_tools.chromosome_topology` for biology and `svg_tools.chromosomes` for drawing.
+Use `svg_tools.chromosomes.topology` for biology and `svg_tools.chromosomes.renderer` for drawing.
 The renderer uses the same BPQ surface paint as the existing chromosome drawing functions.
 
 Start with biological definitions in Python or load them from structured data. Keep source
@@ -21,17 +21,21 @@ source source_me.sh && python3 _temp/chromosome_example.py
 ```
 
 ```python
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes as chromosomes
-import svg_tools.drawing as drawing
-import svg_tools.palette as palette
+import svg_tools.drawing
+import svg_tools.palette
+import svg_tools.chromosomes.models
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.topology
 
-linked = topology.chromosome('linked', length=240, centromere=.48,
-	genes={'w': .27, 'm': .76})
+linked = svg_tools.chromosomes.topology.chromosome(
+	'linked', length=240, centromere=.48, genes={'w': .27, 'm': .76},
+)
 straight = ((20, 40), (260, 40))
-blue = {('linked', 'body'): palette.shade('sky_blue', 'dark')}
-part = chromosomes.render('linked-straight', linked, points=straight, width=22, palette=blue)
-drawing.write_svg('_temp/linked.drawn.svg', 280, 80, 'Two linked loci',
+blue = {('linked', 'body'): svg_tools.palette.shade('sky_blue', 'dark')}
+part = svg_tools.chromosomes.renderer.render(
+	'linked-straight', linked, points=straight, width=22, palette=blue,
+)
+svg_tools.drawing.write_svg('_temp/linked.drawn.svg', 280, 80, 'Two linked loci',
 	'A single chromatid carries w and m at separate loci.', part.fragment)
 ```
 
@@ -45,9 +49,11 @@ Key each style by `(source_id, site_id)`. The same style colors the shared belt 
 render sisters.
 
 ```python
-collar = chromosomes.CentromereStyle(label='2', fill=palette.shade('sky_blue', 'extra_light'))
+collar = svg_tools.chromosomes.models.CentromereStyle(
+	label='2', fill=svg_tools.palette.shade('sky_blue', 'extra_light'),
+)
 collars = {('linked', 'linked.cen'): collar}
-labeled = chromosomes.render('linked-labeled', linked, points=straight, width=22,
+labeled = svg_tools.chromosomes.renderer.render('linked-labeled', linked, points=straight, width=22,
 	palette=blue, centromere_styles=collars)
 ```
 
@@ -57,7 +63,7 @@ This render keeps the same allele occurrences, centromere, and color in a new po
 
 ```python
 curved_points = ((20, 48), (105, 25), (185, 62), (260, 43))
-curved = chromosomes.render('linked-curved', linked, points=curved_points,
+curved = svg_tools.chromosomes.renderer.render('linked-curved', linked, points=curved_points,
 	width=22, palette=blue)
 ```
 
@@ -86,7 +92,7 @@ anchors and layout clearance for a separately positioned collar or sister belt.
 across span of at least 1.3 times the body width.
 
 ```python
-authored = chromosomes.render_path('linked-authored', linked,
+authored = svg_tools.chromosomes.renderer.render_path('linked-authored', linked,
 	'M20 48 C105 0 180 86 260 43', width=22, palette=blue)
 ```
 
@@ -100,9 +106,9 @@ at its internal joins. It has no caps or terminal anchors. Use `allow_external_g
 for an outward leader when a locus near the closure cannot fit a card.
 
 ```python
-_, distal = topology.split(linked, .55)
-fragment, _ = topology.split(distal, .75)
-ring = chromosomes.render_ring('linked-ring', fragment,
+_, distal = svg_tools.chromosomes.topology.split(linked, .55)
+fragment, _ = svg_tools.chromosomes.topology.split(distal, .75)
+ring = svg_tools.chromosomes.renderer.render_ring('linked-ring', fragment,
 	center=(75, 75), width=16, scale=3, palette=blue)
 ```
 
@@ -136,9 +142,11 @@ and set its alleles explicitly. The homolog inherits the region intervals and lo
 Render each homolog separately.
 
 ```python
-wild = topology.homolog(linked, 'wild', alleles={'w': 'w+', 'm': 'm+'})
-wild_part = chromosomes.render('wild-straight', wild, points=((20, 95), (260, 95)),
-	width=22, palette={('wild', 'body'): palette.shade('dark_orange', 'dark')})
+wild = svg_tools.chromosomes.topology.homolog(linked, 'wild', alleles={'w': 'w+', 'm': 'm+'})
+wild_part = svg_tools.chromosomes.renderer.render(
+	'wild-straight', wild, points=((20, 95), (260, 95)), width=22,
+	palette={('wild', 'body'): svg_tools.palette.shade('dark_orange', 'dark')},
+)
 ```
 
 Use `replicate()` and `render_sisters()` to draw gently curved sisters with one shared centromere
@@ -149,9 +157,10 @@ so the end anchor lies slightly closer to the start when the arms curve. An arm 
 than the body width stays straight. Pass `straight=True` for parallel arms throughout.
 
 ```python
-sisters = topology.replicate(linked)
-paired = chromosomes.render_sisters('linked-sisters', sisters, start=(20, 95), end=(260, 95),
-	width=22, palette=blue)
+sisters = svg_tools.chromosomes.topology.replicate(linked)
+paired = svg_tools.chromosomes.renderer.render_sisters(
+	'linked-sisters', sisters, start=(20, 95), end=(260, 95), width=22, palette=blue,
+)
 ```
 
 Use `render(..., points=...)` to draw a pair along one authored centerline. The renderer
@@ -165,20 +174,25 @@ direction. Each product retains one prefix and the other chromosome's terminal p
 The lengths change from 240 and 180 to 201 and 219, preserving the total material.
 
 ```python
-other = topology.chromosome('other', length=180, centromere=.32, genes={'r': .85})
-linked_start, linked_tip = topology.split(linked, .65)
-other_start, other_tip = topology.split(other, .75)
-first_product = topology.join(linked_start, other_tip)
-second_product = topology.join(other_start, linked_tip)
-topology.validate_conservation((linked, other), (first_product, second_product))
+other = svg_tools.chromosomes.topology.chromosome(
+	'other', length=180, centromere=.32, genes={'r': .85},
+)
+linked_start, linked_tip = svg_tools.chromosomes.topology.split(linked, .65)
+other_start, other_tip = svg_tools.chromosomes.topology.split(other, .75)
+first_product = svg_tools.chromosomes.topology.join(linked_start, other_tip)
+second_product = svg_tools.chromosomes.topology.join(other_start, linked_tip)
+svg_tools.chromosomes.topology.validate_conservation(
+	(linked, other), (first_product, second_product),
+)
 
 ancestry = {('linked', 'body'): blue['linked', 'body'],
-	('other', 'body'): palette.shade('red', 'dark')}
-first_result = chromosomes.render('first-product', first_product, points=straight,
-	width=22, palette=ancestry)
-second_result = chromosomes.render('second-product', second_product,
+	('other', 'body'): svg_tools.palette.shade('red', 'dark')}
+first_result = svg_tools.chromosomes.renderer.render(
+	'first-product', first_product, points=straight, width=22, palette=ancestry,
+)
+second_result = svg_tools.chromosomes.renderer.render('second-product', second_product,
 	points=((20, 95), (260, 95)), width=22, palette=ancestry)
-drawing.write_svg('_temp/exchanged.drawn.svg', 280, 135, 'Terminal exchange',
+svg_tools.drawing.write_svg('_temp/exchanged.drawn.svg', 280, 135, 'Terminal exchange',
 	'Two products retain the material from both chromosomes.',
 	first_result.fragment + second_result.fragment)
 ```
@@ -217,7 +231,9 @@ An activity change leaves a site on its material. The drawing shows collars at a
 Use `(copy_id, site_id)` when more than one retained copy has the same site ID.
 
 ```python
-inactive = topology.with_centromere_activity(second_product, 'other.cen', active=False)
+inactive = svg_tools.chromosomes.topology.with_centromere_activity(
+	second_product, 'other.cen', active=False,
+)
 ```
 
 ## Place labels and compose
@@ -257,16 +273,18 @@ Cutting at `m` puts `terminal_part.anchors['gene_m']` at the start of the fragme
 10-unit margin around the reported bounds and write a transparent SVG.
 
 ```python
-import svg_tools.parts as parts
+import svg_tools.parts
 
-_, terminal = topology.split(linked, .76)
-terminal_part = chromosomes.render('terminal-fragment', terminal, points=straight,
-	width=22, palette=blue, allow_external_genes=True)
+_, terminal = svg_tools.chromosomes.topology.split(linked, .76)
+terminal_part = svg_tools.chromosomes.renderer.render(
+	'terminal-fragment', terminal, points=straight, width=22, palette=blue,
+	allow_external_genes=True,
+)
 
 xmin, ymin, xmax, ymax = terminal_part.bounds
 margin = 10
-shifted = parts.transform(terminal_part, x=margin-xmin, y=margin-ymin)
-drawing.write_svg('_temp/terminal.drawn.svg', xmax-xmin+2*margin, ymax-ymin+2*margin,
+shifted = svg_tools.parts.transform(terminal_part, x=margin-xmin, y=margin-ymin)
+svg_tools.drawing.write_svg('_temp/terminal.drawn.svg', xmax-xmin+2*margin, ymax-ymin+2*margin,
 	'Terminal fragment', 'A leader labels the m locus at the cut.', shifted.fragment)
 ```
 

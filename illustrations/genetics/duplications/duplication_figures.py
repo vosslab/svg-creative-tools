@@ -7,8 +7,10 @@ import pathlib
 
 import svgpathtools
 from illustrations.genetics.duplications import opsin_figures
-from svg_tools import chromosome_topology as topology
-from svg_tools import annotations, chromosomes, drawing, parts
+import svg_tools.chromosomes.topology
+from svg_tools import annotations, drawing
+import svg_tools.parts
+import svg_tools.chromosomes.renderer
 
 FONT = 'Atkinson Hyperlegible Next'
 INK = '#213547'
@@ -37,37 +39,40 @@ def crossover(output_dir: pathlib.Path) -> None:
 	centromere = svgpathtools.parse_path(_shoulder(0, 180, 160))[0].length()
 	regions = ((0, 'proximal'), ((first_cut-half_repeat)/length, 'L'),
 		((first_cut+half_repeat)/length, 'R'), ((second_cut+half_repeat)/length, 'distal'))
-	blue = topology.chromosome('blue', length=length, centromere=centromere/length,
+	blue = svg_tools.chromosomes.topology.chromosome('blue', length=length, centromere=centromere/length,
 		regions=regions)
-	violet = topology.homolog(blue, 'violet')
-	blue_pair, violet_pair = topology.replicate(blue), topology.replicate(violet)
+	violet = svg_tools.chromosomes.topology.homolog(blue, 'violet')
+	blue_pair, violet_pair = (
+		svg_tools.chromosomes.topology.replicate(blue),
+		svg_tools.chromosomes.topology.replicate(violet),
+	)
 	inputs = (blue_pair.first, blue_pair.second, violet_pair.first, violet_pair.second)
-	blue_left, blue_right = topology.split(inputs[1], first_cut/length)
-	violet_left, violet_right = topology.split(inputs[2], second_cut/length)
-	single = topology.join(blue_left, violet_right)
-	triple = topology.join(violet_left, blue_right)
+	blue_left, blue_right = svg_tools.chromosomes.topology.split(inputs[1], first_cut/length)
+	violet_left, violet_right = svg_tools.chromosomes.topology.split(inputs[2], second_cut/length)
+	single = svg_tools.chromosomes.topology.join(blue_left, violet_right)
+	triple = svg_tools.chromosomes.topology.join(violet_left, blue_right)
 	products = (inputs[0], single, triple, inputs[3])
-	topology.validate_conservation(inputs, products)
-	copy_lengths = tuple(sum(region.stop-region.start for region in topology.project_regions(model)
+	svg_tools.chromosomes.topology.validate_conservation(inputs, products)
+	copy_lengths = tuple(sum(region.stop-region.start for region in svg_tools.chromosomes.topology.project_regions(model)
 		if region.region_id in ('L', 'R')) for model in products)
 	if any(not math.isclose(observed, count*REPEAT_LENGTH)
 		for observed, count in zip(copy_lengths, (2, 1, 3, 2))) or any(
-		len(topology.project_centromeres(model)) != 1 for model in products):
+		len(svg_tools.chromosomes.topology.project_centromeres(model)) != 1 for model in products):
 		raise ValueError('Expected 2, 1, 3, and 2 copies with one centromere per product')
 	palette = {(source, region): REPEAT_COLOR if region in ('L', 'R') else color
 		for source, color in (('blue', '#287caf'), ('violet', '#6076b2'))
 		for _, region in regions}
 	body: list[str] = []
 
-	def pose(name: str, model: topology.Chromatid, path_d: str, *, attached: bool = False,
-		hybrid_callout: tuple[float, float] | None = None) -> parts.SvgPart:
+	def pose(name: str, model: svg_tools.chromosomes.topology.Chromatid, path_d: str, *, attached: bool = False,
+		hybrid_callout: tuple[float, float] | None = None) -> svg_tools.parts.SvgPart:
 		curve = svgpathtools.parse_path(path_d)
-		part = chromosomes.render_path(f'c53-{name}', model,
+		part = svg_tools.chromosomes.renderer.render_path(f'c53-{name}', model,
 			f'{path_d} H{curve.end.real + model.length-curve.length():.9f}',
 			width=CHROMATID_WIDTH, palette=palette, texture=False,
 			draw_centromeres=not attached)
 		body.append(part.fragment)
-		regions = topology.project_regions(model)
+		regions = svg_tools.chromosomes.topology.project_regions(model)
 		for index, (left, right) in enumerate(zip(regions, regions[1:]), start=1):
 			if (left.region_id, right.region_id) != ('L', 'R') or left.source_id != right.source_id:
 				continue
@@ -98,16 +103,16 @@ def crossover(output_dir: pathlib.Path) -> None:
 			body.append(drawing.text(label_x, label_y, f'{first}/{second}', size=22, color=INK, font=FONT))
 		return part
 
-	def belt(name: str, first: parts.SvgPart, second: parts.SvgPart) -> None:
+	def belt(name: str, first: svg_tools.parts.SvgPart, second: svg_tools.parts.SvgPart) -> None:
 		first_x, first_y = first.anchors['centromere']
 		second_x, second_y = second.anchors['centromere']
 		if not math.isclose(first_x, second_x, abs_tol=.01):
 			raise ValueError('Sister poses must share one centromere belt')
-		part = chromosomes.centromere_part(f'c53-{name}', thickness=CHROMATID_WIDTH,
+		part = svg_tools.chromosomes.renderer.centromere_part(f'c53-{name}', thickness=CHROMATID_WIDTH,
 			across=abs(first_y-second_y)+CHROMATID_WIDTH*1.3)
-		body.append(parts.transform(part, x=(first_x+second_x)/2, y=(first_y+second_y)/2).fragment)
+		body.append(svg_tools.parts.transform(part, x=(first_x+second_x)/2, y=(first_y+second_y)/2).fragment)
 
-	def pairing(stage: str, upper_x: float, lower_x: float) -> list[parts.SvgPart]:
+	def pairing(stage: str, upper_x: float, lower_x: float) -> list[svg_tools.parts.SvgPart]:
 		paths = (_shoulder(upper_x, 110, 130), _shoulder(upper_x, 180, 160),
 			_shoulder(lower_x, 260, 280), _shoulder(lower_x, 330, 310))
 		chromatids = [pose(f'{stage}-{index}', model, centerline, attached=True)
@@ -160,16 +165,16 @@ def copy_number(output_dir: pathlib.Path) -> None:
 	edges = (0, 86, 172, 246, 316, 402)
 	length = edges[-1]
 	c_start, c_end = edges[2:4]
-	before = topology.chromosome('cnv-source', length=length, centromere=edges[1]/length,
+	before = svg_tools.chromosomes.topology.chromosome('cnv-source', length=length, centromere=edges[1]/length,
 		regions=tuple((start/length, gene) for start, gene in zip(edges[:-1], letters, strict=True)),
 		genes={gene: (start+stop)/(2*length)
 			for gene, start, stop in zip(letters, edges[:-1], edges[1:], strict=True)})
-	prefix, tail = topology.split(before, c_end/length)
-	_, c = topology.split(prefix, c_start/c_end)
-	after = topology.join(prefix, topology.copy(c, 'duplicated-c'), tail)
-	if ''.join(gene.allele for gene in topology.project_genes(after)) != 'ABCCDE':
+	prefix, tail = svg_tools.chromosomes.topology.split(before, c_end/length)
+	_, c = svg_tools.chromosomes.topology.split(prefix, c_start/c_end)
+	after = svg_tools.chromosomes.topology.join(prefix, svg_tools.chromosomes.topology.copy(c, 'duplicated-c'), tail)
+	if ''.join(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(after)) != 'ABCCDE':
 		raise ValueError('Copy-number duplication must add exactly one C to ABCDE')
-	if len(topology.project_centromeres(after)) != 1:
+	if len(svg_tools.chromosomes.topology.project_centromeres(after)) != 1:
 		raise ValueError('Copy-number duplication must retain one source centromere')
 	copied_color = '#A719DB'
 	palette = {(before.id, gene): '#A5B1BD' for gene in letters}
@@ -181,12 +186,12 @@ def copy_number(output_dir: pathlib.Path) -> None:
 	for stage, model, x in (('Before', before, before_x), ('After', after, after_x)):
 		body.append(drawing.text(x, 41, stage, size=30, color=INK, font=FONT))
 		body.append(drawing.text(x, 74, 'duplication', size=30, color=INK, font=FONT))
-		part = chromosomes.render_path(f'cnv-{stage.lower()}', model,
+		part = svg_tools.chromosomes.renderer.render_path(f'cnv-{stage.lower()}', model,
 			f'M{x} {top} v{model.length}', width=width, palette=palette, gene_palette=cards,
 			marker_size=(24, 75), texture=False)
 		body.append(part.fragment)
 	original_y = top + (c_start+c_end)/2
-	for gene in topology.project_genes(after):
+	for gene in svg_tools.chromosomes.topology.project_genes(after):
 		if gene.allele == 'C':
 			body.append(annotations.connector(
 				[(before_x+width/2+9, original_y), (after_x-width/2-9, top+gene.position)],
@@ -216,11 +221,11 @@ def opsin_arrays(output_dir: pathlib.Path) -> None:
 	length = boundaries[-1]-boundaries[0]
 	regions = tuple(((start-boundaries[0])/length, f'band-{start}')
 		for start in boundaries[:-1])
-	model = topology.chromosome('X', length=length,
+	model = svg_tools.chromosomes.topology.chromosome('X', length=length,
 		centromere=(619-boundaries[0])/length, regions=regions)
 	palette = {('X', f'band-{start}'): '#776098' if start in purple_starts else '#EDCF90'
 		for start in boundaries[:-1]}
-	part = chromosomes.render_path('opsin-source-x', model, f'M280 54 h{length}',
+	part = svg_tools.chromosomes.renderer.render_path('opsin-source-x', model, f'M280 54 h{length}',
 		width=42, palette=palette, texture=False)
 	chromosome_x, chromosome_y = part.anchors['start']
 	body = [part.fragment,
@@ -229,12 +234,12 @@ def opsin_arrays(output_dir: pathlib.Path) -> None:
 		f'M{chromosome_x} 96 L968 172 V249 H947" fill="none" stroke="{LEADER}" '
 		'stroke-width="2" stroke-linejoin="round"/>']
 	unit = 180
-	red = topology.chromosome('red-opsin', length=unit, genes={'r': 70/unit})
-	green = topology.chromosome('green-opsin', length=unit, genes={'g': 70/unit})
+	red = svg_tools.chromosomes.topology.chromosome('red-opsin', length=unit, genes={'r': 70/unit})
+	green = svg_tools.chromosomes.topology.chromosome('green-opsin', length=unit, genes={'g': 70/unit})
 	for count in (1, 2, 3):
-		array = topology.join(topology.copy(red, f'array-{count}-red'),
-			*(topology.copy(green, f'array-{count}-green-{index+1}') for index in range(count)))
-		genes = topology.project_genes(array)
+		array = svg_tools.chromosomes.topology.join(svg_tools.chromosomes.topology.copy(red, f'array-{count}-red'),
+			*(svg_tools.chromosomes.topology.copy(green, f'array-{count}-green-{index+1}') for index in range(count)))
+		genes = svg_tools.chromosomes.topology.project_genes(array)
 		if (tuple(gene.allele for gene in genes) != ('r',)+('g',)*count
 			or len({gene.copy_id for gene in genes}) != count+1):
 			raise ValueError('Expected one red opsin followed by distinct green opsin copies')

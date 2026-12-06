@@ -8,7 +8,7 @@ import lxml.etree
 import svg_tools._xml
 import svg_tools.parts
 import pathlib
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 NS='{http://www.w3.org/2000/svg}'
@@ -26,10 +26,10 @@ def generate(data_directory: pathlib.Path, output_directory: pathlib.Path) -> No
 			markers=[]
 			for i,body in enumerate(item['parts']):
 				segments=body.get('segments') or [[body['color'],1],[body['color'],1]]
-				model=svg_tools.chromosomes.Chromosome(
-					tuple(svg_tools.chromosomes.Segment('',color,length) for color,length in segments),
-					centromeres=(svg_tools.chromosomes.Centromere(1),) if item['centromere'] else ())
-				part=svg_tools.chromosomes.chromosome_path_part(
+				model=svg_tools.chromosomes.renderer.Chromosome(
+					tuple(svg_tools.chromosomes.renderer.Segment('',color,length) for color,length in segments),
+					centromeres=(svg_tools.chromosomes.renderer.Centromere(1),) if item['centromere'] else ())
+				part=svg_tools.chromosomes.renderer.chromosome_path_part(
 					item['group']+'-shared-'+str(i),model,body['path'],
 					thickness=body['width'],labels=False)
 				fragment=svg_tools._xml.parse(part.fragment)
@@ -56,7 +56,7 @@ def generate(data_directory: pathlib.Path, output_directory: pathlib.Path) -> No
 					tangent = path.unit_tangent(path.ilength(path.length()/2))
 					angle = math.degrees(math.atan2(tangent.imag, tangent.real))
 					span = width*1.3
-				marker = svg_tools.chromosomes.centromere_part(item['group']+'-belt-'+str(start),
+				marker = svg_tools.chromosomes.renderer.centromere_part(item['group']+'-belt-'+str(start),
 					thickness=width, across=span)
 				group.append(svg_tools._xml.parse(svg_tools.parts.transform(marker,x=cx,y=cy,rotation=angle).fragment))
 		svg_tools.drawing.remove_canvas_background(root)

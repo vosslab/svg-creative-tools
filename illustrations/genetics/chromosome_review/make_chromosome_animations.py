@@ -11,8 +11,8 @@ import tempfile
 
 import PIL.Image
 
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes as chromosomes
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing as drawing
 import svg_tools.palette
 import svg_tools.parts
@@ -49,8 +49,8 @@ def _steps(count: int) -> collections.abc.Iterator[float]:
 
 
 #============================================
-def _allele_order(models: tuple[topology.Chromatid, ...]) -> tuple[str, ...]:
-	return tuple(''.join(gene.allele for gene in topology.project_genes(model)) for model in models)
+def _allele_order(models: tuple[svg_tools.chromosomes.topology.Chromatid, ...]) -> tuple[str, ...]:
+	return tuple(''.join(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(model)) for model in models)
 
 
 #============================================
@@ -69,9 +69,11 @@ def insertional_translocation() -> collections.abc.Iterator[Frame]:
 	donor, recipient = mini2.c01_models()
 	head, insert, tip, target_head, target_tail = mini2.c01_insertion_pieces(donor, recipient)
 	pieces = head, insert, tip, target_head, target_tail
-	products = topology.join(head, tip), topology.join(target_head, insert, target_tail)
-	topology.validate_conservation((donor, recipient), pieces)
-	topology.validate_conservation((donor, recipient), products)
+	products = svg_tools.chromosomes.topology.join(head, tip), svg_tools.chromosomes.topology.join(
+		target_head, insert, target_tail
+	)
+	svg_tools.chromosomes.topology.validate_conservation((donor, recipient), pieces)
+	svg_tools.chromosomes.topology.validate_conservation((donor, recipient), products)
 	if _allele_order(products) != ('ABCDGH', 'JKLEFMNO'):
 		raise ValueError('C01 must transfer EF into the recipient between L and M')
 
@@ -79,14 +81,14 @@ def insertional_translocation() -> collections.abc.Iterator[Frame]:
 	target_cut = x + scale*target_head.length
 	insert_length = scale*insert.length
 
-	def rod(name: str, model: topology.Chromatid) -> svg_tools.parts.SvgPart:
-		return chromosomes.render(name, model, points=((0, 0), (1, 0)), width=width,
+	def rod(name: str, model: svg_tools.chromosomes.topology.Chromatid) -> svg_tools.parts.SvgPart:
+		return svg_tools.chromosomes.renderer.render(name, model, points=((0, 0), (1, 0)), width=width,
 			scale=scale, palette=mini2.C01_PALETTE, gene_palette=mini2.C01_GENE_PALETTE)
 
 	row_labels = (_label(x, donor_y - 61, 'Donor', 27, anchor='start')
 		+ _label(x, recipient_y - 61, 'Recipient', 27, anchor='start'))
 
-	def rows(models: tuple[topology.Chromatid, ...]) -> str:
+	def rows(models: tuple[svg_tools.chromosomes.topology.Chromatid, ...]) -> str:
 		return row_labels + ''.join(svg_tools.parts.transform(rod(f'row-{index}', model),
 			x=x, y=y).fragment for index, (model, y) in enumerate(
 				zip(models, (donor_y, recipient_y), strict=True)))
@@ -130,7 +132,7 @@ def single_crossover() -> collections.abc.Iterator[Frame]:
 	title = 'Single crossover'
 	ab, wild, products = mini2.c22_products()
 	parents = ab.first, ab.second, wild.first, wild.second
-	topology.validate_conservation(parents, products)
+	svg_tools.chromosomes.topology.validate_conservation(parents, products)
 	alleles = _allele_order(products)
 	if alleles != ('ab', 'a+', '+b', '++'):
 		raise ValueError('C22 must produce one parental and one recombinant chromatid per homolog')
@@ -141,7 +143,7 @@ def single_crossover() -> collections.abc.Iterator[Frame]:
 		(555, 300.17), (577, 304), (600, 297.14), (621, 283.18), (641, 271.44),
 		(657, 268), (671, 268), (685, 268))
 
-	def strands(model: tuple[topology.Chromatid, ...], bend: float, *, crossed: bool) -> str:
+	def strands(model: tuple[svg_tools.chromosomes.topology.Chromatid, ...], bend: float, *, crossed: bool) -> str:
 		template = mini2.C22_BEND if crossed else approach
 		inner = tuple((x, 268 + bend*(y-268)) for x, y in template)
 		poses = (((392, 220), (705, 220)), inner, tuple((x, 608-y) for x, y in inner),
@@ -176,43 +178,45 @@ def robertsonian_fusion() -> collections.abc.Iterator[Frame]:
 	title = 'Robertsonian fusion'
 	# Use the material and colors from the static fusion specimen.
 	blue_cut, red_cut = 10/110, 5.6/51.6
-	blue = topology.chromosome('A', length=110, centromere=blue_cut)
-	red = topology.chromosome('B', length=51.6, centromere=red_cut)
+	blue = svg_tools.chromosomes.topology.chromosome('A', length=110, centromere=blue_cut)
+	red = svg_tools.chromosomes.topology.chromosome('B', length=51.6, centromere=red_cut)
 	palette = {('A', 'body'): svg_tools.palette.shade('sky_blue', 'dark'),
 		('B', 'body'): svg_tools.palette.shade('red', 'dark')}
-	blue_short, blue_long = topology.split(blue, blue_cut)
-	red_short, red_long = topology.split(red, red_cut)
-	fused = topology.join(topology.reverse(blue_long), red_long)
-	fused = topology.with_centromere_activity(fused, 'B.cen', active=False)
-	short_product = topology.join(blue_short, topology.reverse(red_short))
-	topology.validate_conservation((blue, red), (fused, short_product))
-	if tuple(site.active for site in topology.project_centromeres(fused)) != (True, False):
+	blue_short, blue_long = svg_tools.chromosomes.topology.split(blue, blue_cut)
+	red_short, red_long = svg_tools.chromosomes.topology.split(red, red_cut)
+	fused = svg_tools.chromosomes.topology.join(svg_tools.chromosomes.topology.reverse(blue_long), red_long)
+	fused = svg_tools.chromosomes.topology.with_centromere_activity(fused, 'B.cen', active=False)
+	short_product = svg_tools.chromosomes.topology.join(blue_short, svg_tools.chromosomes.topology.reverse(red_short))
+	svg_tools.chromosomes.topology.validate_conservation((blue, red), (fused, short_product))
+	if tuple(site.active for site in svg_tools.chromosomes.topology.project_centromeres(fused)) != (True, False):
 		raise ValueError('C66 must retain two centromere sites with just one active')
 
 	join_x, blue_y, red_y = 656, 244, 375
 	short_x, short_y = 1007, 474
 	scale, width, gap = 5, 31, 10
 
-	def rod(name: str, model: topology.Chromatid, *, end_at_cut: bool = False) -> svg_tools.parts.SvgPart:
+	def rod(
+		name: str, model: svg_tools.chromosomes.topology.Chromatid, *, end_at_cut: bool = False
+	) -> svg_tools.parts.SvgPart:
 		x = -model.length*scale if end_at_cut else 0
-		return chromosomes.render(name, model, points=((x, 0), (x+1, 0)),
+		return svg_tools.chromosomes.renderer.render(name, model, points=((x, 0), (x+1, 0)),
 			width=width, scale=scale, palette=palette)
 
 	def place(part: svg_tools.parts.SvgPart, x: float, y: float, angle: float = 0) -> str:
 		return svg_tools.parts.transform(part, x=x, y=y, rotation=angle).fragment
 
-	blue_input = rod('blue-parent', topology.reverse(blue))
-	red_input = rod('red-parent', topology.reverse(red))
+	blue_input = rod('blue-parent', svg_tools.chromosomes.topology.reverse(blue))
+	red_input = rod('red-parent', svg_tools.chromosomes.topology.reverse(red))
 	parents = (place(blue_input, join_x-blue_long.length*scale, blue_y)
 		+ place(red_input, join_x-red_long.length*scale, red_y))
 	yield _stage(title, 'Start with two acrocentric chromosomes', parents), 900
 	marks = _break_ticks(join_x, blue_y, width) + _break_ticks(join_x, red_y, width)
 	yield _stage(title, 'Break near both centromeres', parents + marks), 1000
 
-	blue_base = rod('blue-long', topology.reverse(blue_long), end_at_cut=True)
+	blue_base = rod('blue-long', svg_tools.chromosomes.topology.reverse(blue_long), end_at_cut=True)
 	red_base = rod('red-long', red_long)
 	blue_tip = rod('blue-short', blue_short, end_at_cut=True)
-	red_tip = rod('red-short', topology.reverse(red_short))
+	red_tip = rod('red-short', svg_tools.chromosomes.topology.reverse(red_short))
 	small = place(rod('short-product', short_product), short_x-blue_short.length*scale, short_y)
 	for t in _steps(17):
 		x = join_x + gap + t*(short_x - join_x - gap)

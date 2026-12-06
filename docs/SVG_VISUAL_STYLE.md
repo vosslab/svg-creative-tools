@@ -119,7 +119,7 @@ and anatomical sources.
 ## Chromosome family authority
 
 Use this visual convention for schematic chromosome illustrations.
-Use the shared [chromosomes.py](../svg_tools/chromosomes.py) body tools for production rods,
+Use the shared [chromosome renderer](../svg_tools/chromosomes/renderer.py) body tools for production rods,
 replicated sisters, and curved chromatids. Recipes supply models, positions, labels and
 relationships; they must not define their own chromosome silhouettes. Use straight layout
 helpers for rods and `render_sisters()` for gently curved sister pairs. Set `straight=True`

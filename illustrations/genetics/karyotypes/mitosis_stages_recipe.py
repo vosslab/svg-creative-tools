@@ -5,8 +5,8 @@ import re
 import svgpathtools
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
-import svg_tools.chromosome_surface
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.surface
 import svg_tools.drawing
 
 NS='http://www.w3.org/2000/svg'
@@ -41,16 +41,16 @@ def main(destination: pathlib.Path) -> None:
 		else:
 			path=f'M 1 {ymin+3} Q -1 {ymin/2} 0 0 Q 1 {ymax/2} 1 {ymax-3}'
 			thickness=7
-		curve = svg_tools.chromosome_surface.smooth_centerline(svgpathtools.parse_path(path))
-		center = svg_tools.chromosome_surface.nearest_distance(curve, 0j)
+		curve = svg_tools.chromosomes.surface.smooth_centerline(svgpathtools.parse_path(path))
+		center = svg_tools.chromosomes.surface.nearest_distance(curve, 0j)
 		lengths = (center, curve.length()-center)
 		segments = (
-			svg_tools.chromosomes.Segment('', color, lengths[0]),
-			svg_tools.chromosomes.Segment('', color, lengths[1]),
+			svg_tools.chromosomes.renderer.Segment('', color, lengths[0]),
+			svg_tools.chromosomes.renderer.Segment('', color, lengths[1]),
 		)
-		model = svg_tools.chromosomes.Chromosome(
-			segments, (svg_tools.chromosomes.Centromere(1),))
-		part=svg_tools.chromosomes.chromosome_path_part(name+'-v2',model,curve.d(),thickness=thickness,labels=False)
+		model = svg_tools.chromosomes.renderer.Chromosome(
+			segments, (svg_tools.chromosomes.renderer.Centromere(1),))
+		part=svg_tools.chromosomes.renderer.chromosome_path_part(name+'-v2',model,curve.d(),thickness=thickness,labels=False)
 		slot.append(svg_tools._xml.parse(part.fragment))
 	svg_tools.drawing.remove_canvas_background(root)
 	lxml.etree.ElementTree(svg_tools.drawing.svg_root(root)).write(destination,encoding='utf-8')

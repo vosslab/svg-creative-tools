@@ -9,7 +9,7 @@ import argparse
 import pathlib
 
 import svg_tools.drawing
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.gene_tracks
 
 PURPLE = "#D9C9EF"
@@ -21,13 +21,13 @@ FONT = "Atkinson Hyperlegible Next"
 
 #============================================
 def chromosome_layout(name: str, genes: list[tuple[str, str]], *,
-	centromeres: tuple[svg_tools.chromosomes.Centromere, ...] = (),
-	junctions: tuple[int, ...] = (), thickness: float = 62) -> svg_tools.chromosomes.ChromosomeLayout:
+	centromeres: tuple[svg_tools.chromosomes.renderer.Centromere, ...] = (),
+	junctions: tuple[int, ...] = (), thickness: float = 62) -> svg_tools.chromosomes.renderer.ChromosomeLayout:
 	"""Build equal-pitch example regions with the shared layout API."""
-	model = svg_tools.chromosomes.Chromosome(tuple(
-		svg_tools.chromosomes.Segment(label, color, 64)
+	model = svg_tools.chromosomes.renderer.Chromosome(tuple(
+		svg_tools.chromosomes.renderer.Segment(label, color, 64)
 		for label, color in genes), centromeres)
-	return svg_tools.chromosomes.render_chromosome_layout(name, model,
+	return svg_tools.chromosomes.renderer.render_chromosome_layout(name, model,
 		thickness=thickness, junctions=junctions)
 
 
@@ -39,7 +39,7 @@ def rod(name: str, sequence: str, target: str, base: str, emphasis: str,
 	letters = sequence.replace("|", "")
 	centromere = sequence.index("|") if "|" in sequence else None
 	genes = [(letter, emphasis if letter in target else base) for letter in letters]
-	centromeres = () if centromere is None else (svg_tools.chromosomes.Centromere(centromere),)
+	centromeres = () if centromere is None else (svg_tools.chromosomes.renderer.Centromere(centromere),)
 	layout = chromosome_layout(name, genes, centromeres=centromeres, junctions=joins)
 	body = f'<g transform="translate({x} {y})">{layout.svg}'
 	for index in cuts:
@@ -90,7 +90,7 @@ def make_overviews(output: pathlib.Path) -> None:
 		("translocation-after-2", "ABPQ|R", [PURPLE_TARGET]*2 + [BLUE]*3, 460, 2),
 	):
 		layout = chromosome_layout(name, list(zip(sequence.replace("|", ""), colors)),
-			centromeres=(svg_tools.chromosomes.Centromere(sequence.index("|")),), junctions=(join,))
+			centromeres=(svg_tools.chromosomes.renderer.Centromere(sequence.index("|")),), junctions=(join,))
 		body += f'<g transform="translate(218 {y})">{layout.svg}</g>'
 	svg_tools.drawing.write_svg(output / "translocation_overview.drawn.svg", 980, 580,
 		"Reciprocal translocation",
@@ -115,13 +115,13 @@ def make_specimen(path: pathlib.Path) -> None:
 		body += svg_tools.drawing.text(40, y+39, label, size=26, color="#344651",
 			anchor="start", font=FONT)
 		layout = chromosome_layout(name, genes,
-			centromeres=() if centromere is None else (svg_tools.chromosomes.Centromere(centromere),), junctions=joins)
+			centromeres=() if centromere is None else (svg_tools.chromosomes.renderer.Centromere(centromere),), junctions=joins)
 		body += f'<g transform="translate(325 {y})">{layout.svg}</g>'
 	body += svg_tools.drawing.text(40, 514, "Explicit alleles", size=26,
 		color="#344651", anchor="start", font=FONT)
 	layout = chromosome_layout("alleles",
 		[("", BLUE), ("a+", PURPLE), ("b-", BLUE), ("c+", PURPLE)],
-		centromeres=(svg_tools.chromosomes.Centromere(1),))
+		centromeres=(svg_tools.chromosomes.renderer.Centromere(1),))
 	body += f'<g transform="translate(325 475)">{layout.svg}</g>'
 	body += svg_tools.drawing.text(40, 588,
 		"Neutral ends; pale collar; white join. Bands and spacing are schematic.",
@@ -151,25 +151,25 @@ def make_tool_specimen(path: pathlib.Path) -> None:
 	for y, height in ((140, 390), (550, 490), (1060, 370)):
 		body += f'<rect x="32" y="{y}" width="1376" height="{height}" rx="22" fill="#FFFFFF"/>'
 	body += label(64, 185, "01  Shape and replication", 30)
-	plain = svg_tools.chromosomes.Chromosome((svg_tools.chromosomes.Segment("", "#72B9A5"),))
-	layout = svg_tools.chromosomes.render_chromosome_layout("tool-plain", plain,
+	plain = svg_tools.chromosomes.renderer.Chromosome((svg_tools.chromosomes.renderer.Segment("", "#72B9A5"),))
+	layout = svg_tools.chromosomes.renderer.render_chromosome_layout("tool-plain", plain,
 		length=520, thickness=52, texture=False)
 	body += label(80, 232, "Plain color | requested width and height")
 	body += place(layout.svg, 80, 252)
-	segments = tuple(svg_tools.chromosomes.Segment(letter, PURPLE, length)
+	segments = tuple(svg_tools.chromosomes.renderer.Segment(letter, PURPLE, length)
 		for letter, length in zip("ABCDE", (72, 94, 60, 86, 108)))
-	unreplicated = svg_tools.chromosomes.Chromosome(segments)
-	layout = svg_tools.chromosomes.render_chromosome_layout("tool-banded", unreplicated,
+	unreplicated = svg_tools.chromosomes.renderer.Chromosome(segments)
+	layout = svg_tools.chromosomes.renderer.render_chromosome_layout("tool-banded", unreplicated,
 		length=520, thickness=52)
 	body += label(780, 232, "Stable bands | unequal segment lengths")
 	body += place(layout.svg, 780, 252)
-	model = svg_tools.chromosomes.Chromosome(segments,
-		(svg_tools.chromosomes.Centromere(2),))
-	layout = svg_tools.chromosomes.render_chromosome_layout("tool-centromere", model,
+	model = svg_tools.chromosomes.renderer.Chromosome(segments,
+		(svg_tools.chromosomes.renderer.Centromere(2),))
+	layout = svg_tools.chromosomes.renderer.render_chromosome_layout("tool-centromere", model,
 		length=520, thickness=62)
 	body += label(80, 362, "One chromatid | centromere after B")
 	body += place(layout.svg, 80, 388)
-	layout = svg_tools.chromosomes.render_chromosome_layout("tool-sisters", model,
+	layout = svg_tools.chromosomes.renderer.render_chromosome_layout("tool-sisters", model,
 		length=520, thickness=40, sisters=True)
 	body += label(780, 362, "Sisters | one shared centromere")
 	body += place(layout.svg, 780, 380)
@@ -177,32 +177,32 @@ def make_tool_specimen(path: pathlib.Path) -> None:
 
 	body += label(64, 597, "02  Rearrangements preserve segment identity", 30)
 	body += label(80, 641, "Deletion | remove C", 28)
-	left = svg_tools.chromosomes.Chromosome(tuple(
-		svg_tools.chromosomes.Segment(letter, PURPLE, length)
+	left = svg_tools.chromosomes.renderer.Chromosome(tuple(
+		svg_tools.chromosomes.renderer.Segment(letter, PURPLE, length)
 		for letter, length in zip("ABCDEF", (62, 76, 64, 86, 56, 68))),
-		(svg_tools.chromosomes.Centromere(4),))
-	deleted = svg_tools.chromosomes.delete_segments(left, 2, 3)
+		(svg_tools.chromosomes.renderer.Centromere(4),))
+	deleted = svg_tools.chromosomes.renderer.delete_segments(left, 2, 3)
 	for name, chromosome, y, joins, caption in (
 		("tool-delete-before", left, 700, (), "Before"),
 		("tool-delete-after", deleted, 848, (2,), "After: shorter at the same scale"),
 	):
 		body += label(80, y-18, caption, 24)
-		layout = svg_tools.chromosomes.render_chromosome_layout(name, chromosome,
+		layout = svg_tools.chromosomes.renderer.render_chromosome_layout(name, chromosome,
 			thickness=56, junctions=joins)
 		body += place(layout.svg, 80, y)
 	body += label(80, 956, "White zigzag = new junction", 24)
 	body += label(80, 994, "Surviving lengths and bands stay fixed.", 24)
 
 	body += label(780, 641, "Reciprocal exchange | distal tails", 28)
-	parent_a = svg_tools.chromosomes.Chromosome(tuple(
-		svg_tools.chromosomes.Segment(letter, PURPLE, length)
+	parent_a = svg_tools.chromosomes.renderer.Chromosome(tuple(
+		svg_tools.chromosomes.renderer.Segment(letter, PURPLE, length)
 		for letter, length in zip("ABCDE", (68, 78, 60, 84, 70))),
-		(svg_tools.chromosomes.Centromere(2),))
-	parent_b = svg_tools.chromosomes.Chromosome(tuple(
-		svg_tools.chromosomes.Segment(letter, BLUE, length)
+		(svg_tools.chromosomes.renderer.Centromere(2),))
+	parent_b = svg_tools.chromosomes.renderer.Chromosome(tuple(
+		svg_tools.chromosomes.renderer.Segment(letter, BLUE, length)
 		for letter, length in zip("MNOPQ", (76, 64, 86, 58, 74))),
-		(svg_tools.chromosomes.Centromere(2),))
-	product_a, product_b = svg_tools.chromosomes.reciprocal_translocation(parent_a, 3, parent_b, 3)
+		(svg_tools.chromosomes.renderer.Centromere(2),))
+	product_a, product_b = svg_tools.chromosomes.renderer.reciprocal_translocation(parent_a, 3, parent_b, 3)
 	for name, chromosome, y, joins, caption in (
 		("tool-parent-a", parent_a, 686, (), "1"),
 		("tool-parent-b", parent_b, 765, (), "2"),
@@ -210,7 +210,7 @@ def make_tool_specimen(path: pathlib.Path) -> None:
 		("tool-product-b", product_b, 953, (3,), "2'"),
 	):
 		body += label(778, y+35, caption, 24)
-		layout = svg_tools.chromosomes.render_chromosome_layout(name, chromosome,
+		layout = svg_tools.chromosomes.renderer.render_chromosome_layout(name, chromosome,
 			thickness=50, junctions=joins)
 		body += place(layout.svg, 830, y)
 		if not joins:
@@ -224,7 +224,7 @@ def make_tool_specimen(path: pathlib.Path) -> None:
 		("tool-rna", "#B7DFC7", (0, 0), 1240, "Mature RNA"),
 		("tool-cdna", "#EDD18F", (0, 0), 1330, "cDNA"),
 	):
-		exons = tuple(svg_tools.chromosomes.Segment(str(i+1), color, length)
+		exons = tuple(svg_tools.chromosomes.renderer.Segment(str(i+1), color, length)
 			for i, length in enumerate((150, 200, 170)))
 		fragment, _, _ = svg_tools.gene_tracks.gene_track_svg(name, exons, introns, height=48)
 		body += label(80, y+33, caption, 26)
@@ -256,13 +256,13 @@ def make_tool_v2_specimen(path: pathlib.Path) -> None:
 		return (f'<path d="M {x-18} {y0} H {x} V {y1} H {x-18}" '
 			f'fill="none" stroke="{color}" stroke-width="2.5"/>')
 
-	model, _records = svg_tools.chromosomes.read_cytobands(
+	model, _records = svg_tools.chromosomes.renderer.read_cytobands(
 		pathlib.Path(__file__).parent / "data/chr7_hg38_cytobands.tsv")
 	rod_width = 64
-	whole = svg_tools.chromosomes.render_chromosome_layout("v2-chr7", model,
+	whole = svg_tools.chromosomes.renderer.render_chromosome_layout("v2-chr7", model,
 		length=520, thickness=rod_width, orientation="vertical", texture=False,
 		labels=False, marker_size=(38, 100))
-	sisters = svg_tools.chromosomes.render_chromosome_layout("v2-sisters", model,
+	sisters = svg_tools.chromosomes.renderer.render_chromosome_layout("v2-sisters", model,
 		length=520, thickness=rod_width, orientation="vertical", sisters=True,
 		texture=False, labels=False, marker_size=(38, 100))
 	if whole.centromere is None:
@@ -361,12 +361,12 @@ def make_banded_chromosomes_1_3(path: pathlib.Path) -> None:
 	svg = ['<rect width="700" height="650" fill="white"/>']
 	for number in (1, 2, 3):
 		data = pathlib.Path(__file__).parent / f'data/chr{number}_hg38_cytobands.tsv'
-		model, records = svg_tools.chromosomes.read_cytobands(data)
+		model, records = svg_tools.chromosomes.renderer.read_cytobands(data)
 		schematic_space = 47 * .61 * (1 + .48)
 		length = schematic_space + (500 - schematic_space) * records[-1].end / 248956422
 		top = 565 - length
 		x = 112 + (number - 1) * 233
-		layout = svg_tools.chromosomes.render_chromosome_layout(f'chr{number}', model, length=length,
+		layout = svg_tools.chromosomes.renderer.render_chromosome_layout(f'chr{number}', model, length=length,
 			thickness=47, orientation='vertical', texture=False, labels=False, marker_size=(16, 44))
 		svg.append(f'<g transform="translate({x-23.5} {top})">{layout.svg}</g>')
 		center = top + layout.centromere[1]

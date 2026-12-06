@@ -5,8 +5,10 @@ import pathlib
 
 import svg_tools.annotations
 from illustrations.genetics.deletions.deletion_topology import gene_card_palette
-from svg_tools import chromosome_topology as topology
-from svg_tools import chromosomes, drawing, parts
+import svg_tools.chromosomes.topology
+from svg_tools import drawing
+import svg_tools.parts
+import svg_tools.chromosomes.renderer
 
 
 WIDTH = 28
@@ -25,11 +27,13 @@ FOLDS = (
 
 
 #============================================
-def products(original: topology.Chromatid) -> tuple[topology.Chromatid, topology.Chromatid]:
+def products(
+	original: svg_tools.chromosomes.topology.Chromatid,
+) -> tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid]:
 	"""Exchange between directly oriented repeat midpoints."""
-	left, remainder = topology.split(original, .24)
-	ring, right = topology.split(remainder, (.76-.24)/(1-.24))
-	return topology.join(left, right), ring
+	left, remainder = svg_tools.chromosomes.topology.split(original, .24)
+	ring, right = svg_tools.chromosomes.topology.split(remainder, (.76-.24)/(1-.24))
+	return svg_tools.chromosomes.topology.join(left, right), ring
 
 
 #============================================
@@ -39,9 +43,9 @@ def label(x: float, y: float, value: str, size: float = 25) -> str:
 
 
 #============================================
-def rendered_path(name: str, model: topology.Chromatid, geometry: str) -> parts.SvgPart:
+def rendered_path(name: str, model: svg_tools.chromosomes.topology.Chromatid, geometry: str) -> svg_tools.parts.SvgPart:
 	"""Paint a source-material model along its authored path."""
-	return chromosomes.render_path(name, model, geometry, width=WIDTH,
+	return svg_tools.chromosomes.renderer.render_path(name, model, geometry, width=WIDTH,
 		palette=PALETTE, gene_palette=gene_card_palette(model), texture=False)
 
 
@@ -55,13 +59,13 @@ def continuation(x: float, y: float, direction: int) -> str:
 #============================================
 def build(output_path: pathlib.Path) -> None:
 	"""Render the paired direct-repeat sequence without asserting a replication stage."""
-	material = topology.chromosome('direct-repeat', length=100, genes=GENES, regions=REGIONS)
+	material = svg_tools.chromosomes.topology.chromosome('direct-repeat', length=100, genes=GENES, regions=REGIONS)
 	# The source pictures an internal sequence window rather than chromosome termini.
-	original = topology.Chromatid(material.id, material.spans, ('break', 'break'))
-	copies = (original, topology.copy(original, 'direct-repeat-second'))
+	original = svg_tools.chromosomes.topology.Chromatid(material.id, material.spans, ('break', 'break'))
+	copies = (original, svg_tools.chromosomes.topology.copy(original, 'direct-repeat-second'))
 	products_by_copy = tuple(products(copy) for copy in copies)
 	all_products = tuple(product for pair in products_by_copy for product in pair)
-	topology.validate_conservation(copies, all_products)
+	svg_tools.chromosomes.topology.validate_conservation(copies, all_products)
 
 	start = []
 	clips = [
@@ -75,7 +79,7 @@ def build(output_path: pathlib.Path) -> None:
 	for index, (copy, (deletion, ring)) in enumerate(zip(copies, products_by_copy, strict=True), start=1):
 		offset = (index-1)*35
 		direction = 1 if index == 1 else -1
-		if tuple(gene.allele for gene in topology.project_genes(ring)) != tuple(GENES):
+		if tuple(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(ring)) != tuple(GENES):
 			raise ValueError('Direct-repeat ring must retain A, B, Y, and Z in source order')
 
 		y = 117+offset
@@ -83,8 +87,8 @@ def build(output_path: pathlib.Path) -> None:
 		start.extend((part.fragment, continuation(40, y, direction),
 			continuation(610, y, direction), label(325, y+5, '...', 22)))
 
-		incoming, remainder = topology.split(copy, .30)
-		loop, outgoing = topology.split(remainder, (.70-.30)/(1-.30))
+		incoming, remainder = svg_tools.chromosomes.topology.split(copy, .30)
+		loop, outgoing = svg_tools.chromosomes.topology.split(remainder, (.70-.30)/(1-.30))
 		y_in, y_out = 278+offset, 385+offset
 		fold = rendered_path(f'fold-loop-{index}', loop, FOLDS[index-1])
 		clip_id = f'fold-loop-clip-{index}'
@@ -107,7 +111,7 @@ def build(output_path: pathlib.Path) -> None:
 		))
 
 		radius = 108-offset
-		closed = chromosomes.render_ring(f'ring-{index}', ring, center=(810, 453), width=WIDTH,
+		closed = svg_tools.chromosomes.renderer.render_ring(f'ring-{index}', ring, center=(810, 453), width=WIDTH,
 			scale=math.tau*radius/ring.length, palette=PALETTE, gene_palette=gene_card_palette(ring),
 			texture=False)
 		rings.extend((closed.fragment, label(810, 453+radius+5, '...', 22)))

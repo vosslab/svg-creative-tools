@@ -9,7 +9,7 @@ import svg_tools._xml
 import svg_tools.parts
 import svg_tools.text
 import svg_tools.annotations
-import svg_tools.chromosome_surface
+import svg_tools.chromosomes.surface
 
 
 #============================================
@@ -59,7 +59,7 @@ def append_label(parent: lxml.etree._Element, x: float, y: float,
 
 
 #============================================
-def label_size(label: str, surface: svg_tools.chromosome_surface.Surface,
+def label_size(label: str, surface: svg_tools.chromosomes.surface.Surface,
 	center: float, length: float, width: float, color: str) -> float:
 	"""Fit actual upright ink within a curved locus's tangent and normal spans."""
 	tangent = surface.path.unit_tangent(surface.parameter(center))
@@ -76,7 +76,7 @@ def label_size(label: str, surface: svg_tools.chromosome_surface.Surface,
 
 
 #============================================
-def card(name: str, surface: svg_tools.chromosome_surface.Surface, center: float,
+def card(name: str, surface: svg_tools.chromosomes.surface.Surface, center: float,
 	label: str, color: str, length: float, *, minimum_size: float,
 	terminal_ends: tuple[bool, bool]) -> svg_tools.parts.SvgPart | None:
 	"""Fit measured allele ink before committing to an internal card."""
@@ -122,7 +122,7 @@ def card(name: str, surface: svg_tools.chromosome_surface.Surface, center: float
 
 
 #============================================
-def external(name: str, surface: svg_tools.chromosome_surface.Surface,
+def external(name: str, surface: svg_tools.chromosomes.surface.Surface,
 	position: float, allele: str, outward: complex) -> svg_tools.parts.SvgPart:
 	"""Keep a true locus dot and a readable upright label when a card cannot fit."""
 	parameter = surface.parameter(position)

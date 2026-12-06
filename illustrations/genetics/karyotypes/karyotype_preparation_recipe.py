@@ -3,8 +3,8 @@ import pathlib
 import svgpathtools
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
-import svg_tools.chromosome_surface
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.surface
 import svg_tools.curves
 import svg_tools.drawing
 
@@ -34,18 +34,20 @@ def main(destination: pathlib.Path) -> None:
 	lxml.etree.SubElement(overlay,f'{{{NS}}}rect',{'x':'40','y':'180','width':'150','height':'255','fill':'white'})
 	for i, knots in enumerate(CENTERLINES):
 		points = [complex(x, y) for y, x in knots]
-		path = svg_tools.chromosome_surface.smooth_centerline(svgpathtools.Path(
+		path = svg_tools.chromosomes.surface.smooth_centerline(svgpathtools.Path(
 			*(svgpathtools.Line(a, b) for a, b in zip(points, points[1:]))))
 		ys=[BANDS[0][0]]+[b[1] for b in BANDS]
 		distances = [svg_tools.curves.distance_at_coordinate(path, y, axis='y') for y in ys]
 		lengths = [b-a for a, b in zip(distances, distances[1:])]
 		segments = tuple(
-			svg_tools.chromosomes.Segment('', band[2], length)
+			svg_tools.chromosomes.renderer.Segment('', band[2], length)
 			for band, length in zip(BANDS, lengths)
 		)
-		model = svg_tools.chromosomes.Chromosome(
-			segments, (svg_tools.chromosomes.Centromere(6),))
-		part=svg_tools.chromosomes.chromosome_path_part('schematic-sister-'+str(i),model,path.d(),thickness=8,labels=False)
+		model = svg_tools.chromosomes.renderer.Chromosome(
+			segments, (svg_tools.chromosomes.renderer.Centromere(6),))
+		part = svg_tools.chromosomes.renderer.chromosome_path_part(
+			'schematic-sister-' + str(i), model, path.d(), thickness=8, labels=False
+		)
 		overlay.append(svg_tools._xml.parse(part.fragment))
 	parent.insert(list(parent).index(image)+1,overlay)
 	svg_tools.drawing.remove_canvas_background(root)

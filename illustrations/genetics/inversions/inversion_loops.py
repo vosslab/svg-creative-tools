@@ -1,26 +1,46 @@
 #!/usr/bin/env python3
 """Regenerate source-based inversion figures using shared chromosome geometry."""
 
-import argparse
+# Standard library
 import json
 import math
+import argparse
 import pathlib
 
-import svgpathtools
+# Third-party dependencies
 import lxml.etree
+import svgpathtools
+
+# Local modules
 import svg_tools._xml
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes as chromosomes
-import svg_tools.chromosome_surface
-import svg_tools.drawing
 import svg_tools.parts
-import illustrations.genetics.inversions.inversion_alignments as alignments
+import svg_tools.drawing
+import svg_tools.chromosomes.surface
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.topology
+import illustrations.genetics.inversions.inversion_alignments
 
 
 HERE = pathlib.Path(__file__).resolve().parent
 NS = 'http://www.w3.org/2000/svg'
 LOOP_WIDTH = 34
 LOCUS_COLORS = {'A': '#D1E3BF', 'B': '#BFE3DC', 'C': '#E3CCBF', 'D': '#FFFFCC'}
+HOMOLOG_COLORS = {
+	'standard-loop': illustrations.genetics.inversions.inversion_alignments.BLUE,
+	'inverted-loop': illustrations.genetics.inversions.inversion_alignments.ORANGE,
+}
+HOMOLOG_PALETTE = {(name, 'body'): color for name, color in HOMOLOG_COLORS.items()}
+LOCUS_PALETTE = {(name, locus): color for name in HOMOLOG_COLORS
+	for locus, color in LOCUS_COLORS.items()}
+STANDARD_LOOP_PATH = ('M 90 340 H 318 C 380 340 383 320 390 270 '
+	'C 405 155 477 77 600 77 C 723 77 795 155 810 270 '
+	'C 817 320 820 340 882 340 H 1110')
+INVERTED_LOOP_PATH = ('M 90 393 H 429 C 513 393 650 381 711 330 '
+	'C 744 302 769 282 760 230 C 747 157 694 123 600 123 '
+	'C 506 123 453 157 440 230 C 431 282 456 302 489 330 '
+	'C 550 381 687 393 771 393 H 1110')
+STANDARD_LOCI = {'A': 143+340j, 'B': 485+107j, 'C': 715+107j, 'D': 1057+340j}
+INVERTED_LOCI = {'A': 143+393j, 'C': 701+141j, 'B': 499+141j, 'D': 1057+393j}
 
 
 
@@ -46,10 +66,10 @@ def replace_markers(
 				thickness, color = 49, child.attrib['fill']
 			else:
 				continue
-			model = chromosomes.Chromosome((chromosomes.Segment('', color),
-				chromosomes.Segment('', color)),
-				centromeres=(chromosomes.Centromere(1),))
-			part = chromosomes.chromosome_path_part(f'lect13b-{name}-marker-{count}', model,
+			model = svg_tools.chromosomes.renderer.Chromosome((svg_tools.chromosomes.renderer.Segment('', color),
+				svg_tools.chromosomes.renderer.Segment('', color)),
+				centromeres=(svg_tools.chromosomes.renderer.Centromere(1),))
+			part = svg_tools.chromosomes.renderer.chromosome_path_part(f'lect13b-{name}-marker-{count}', model,
 				f'M {x-thickness/2} {y} L {x+thickness/2} {y}',
 				thickness=thickness, cut_ends=True, labels=False)
 			replacement = svg_tools._xml.parse(part.fragment)
@@ -79,7 +99,7 @@ def replace_sister_markers(
 		x1, y1, thickness = first[2:]
 		x2, y2 = second[2:4]
 		span = math.hypot(x2-x1, y2-y1) + thickness*1.3
-		belt = chromosomes.centromere_part(f'lect13b-{name}-sister-belt-{number}',
+		belt = svg_tools.chromosomes.renderer.centromere_part(f'lect13b-{name}-sister-belt-{number}',
 			thickness=thickness, across=span)
 		angle = math.degrees(math.atan2(y2-y1, x2-x1))-90
 		# Marker coordinates are local to their shared parent.  In the anaphase
@@ -110,7 +130,7 @@ def integrate_loci(root: lxml.etree._Element, name: str, source: dict) -> None:
 		part_numbers = stage_a if parent.get('id') == 'stage-a-pairing' or name == 'pericentric-pairing' else stage_b[name]
 		if len(cards) != len(part_numbers):
 			raise ValueError(f'{name} locus mapping has {len(cards)} labels, expected {len(part_numbers)}')
-		surfaces = {number: svg_tools.chromosome_surface.Surface(
+		surfaces = {number: svg_tools.chromosomes.surface.Surface(
 			svgpathtools.parse_path(source['parts'][number]['path']),
 			source['parts'][number]['thickness']) for number in set(part_numbers)}
 		for number, ((card, label), part_number) in enumerate(zip(cards, part_numbers)):
@@ -118,9 +138,9 @@ def integrate_loci(root: lxml.etree._Element, name: str, source: dict) -> None:
 			parent.remove(label)
 			surface = surfaces[part_number]
 			point = complex(float(card.get('x'))+14, float(card.get('y'))+17.5)
-			center = svg_tools.chromosome_surface.nearest_distance(surface.path, point)
-			gene = chromosomes.Segment(label.text, '#F3D788', min(24, surface.length/6))
-			part = chromosomes.gene_locus_part(
+			center = svg_tools.chromosomes.surface.nearest_distance(surface.path, point)
+			gene = svg_tools.chromosomes.renderer.Segment(label.text, '#F3D788', min(24, surface.length/6))
+			part = svg_tools.chromosomes.renderer.gene_locus_part(
 				f'{name}-part-{part_number}-gene-{number}', surface, center, gene,
 				cut_ends=source['parts'][part_number]['cut'])
 			parent.append(svg_tools._xml.parse(part.fragment))
@@ -136,9 +156,9 @@ def render_source(name: str, source: dict) -> lxml.etree._Element:
 				continue
 			index = int(child.get('data-shared-part'))
 			data = source['parts'][index]
-			path = svg_tools.chromosome_surface.smooth_centerline(svgpathtools.parse_path(data['path']))
-			model = chromosomes.Chromosome((chromosomes.Segment('', data['color']),))
-			part = chromosomes.chromosome_path_part(f'lect13b-{name}-{index}', model, path.d(),
+			path = svg_tools.chromosomes.surface.smooth_centerline(svgpathtools.parse_path(data['path']))
+			model = svg_tools.chromosomes.renderer.Chromosome((svg_tools.chromosomes.renderer.Segment('', data['color']),))
+			part = svg_tools.chromosomes.renderer.chromosome_path_part(f'lect13b-{name}-{index}', model, path.d(),
 				thickness=data['thickness'], cut_ends=data['cut'], labels=False)
 			position = list(parent).index(child)
 			# The crossing gutter must follow the same spine as its chromosome body.
@@ -186,99 +206,122 @@ def render_source(name: str, source: dict) -> lxml.etree._Element:
 
 
 #============================================
-def _loop_chromatid(name: str, path_d: str, color: str, loci: dict[str, complex]
-	) -> tuple[str, dict[str, tuple[float, float]]]:
+def _loop_chromatid(name: str, pose: svgpathtools.Path, loci: dict[str, complex], *,
+	inverted: bool = False,
+	centromere_point: complex | None = None,
+	) -> tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.parts.SvgPart]:
 	"""Render paired loci on one schematic pose, with the tread following material order."""
-	pose = svg_tools.chromosome_surface.authored_centerline(path_d, closed=False)
+	topology = svg_tools.chromosomes.topology
 	length = pose.length()
-	genes = {locus: svg_tools.chromosome_surface.nearest_distance(pose, point)/length
-		for locus, point in loci.items()}
-	centromere = (215 - pose.start.real)/length
-	model = topology.chromosome(name, length=length, centromere=centromere, genes=genes)
 	start, stop = pose[0].length(), length - pose[-1].length()
-	tread = chromosomes.DirectionalTexture(start, stop, color, phase=start)
-	part = chromosomes.render_path(name, model, pose.d(), width=LOOP_WIDTH,
-		palette={(name, 'body'): color}, gene_palette={(name, locus): fill for locus, fill in LOCUS_COLORS.items()},
-		draw_centromeres=False, directional_textures=(tread,))
-	position = part.anchors['centromere']
-	fragment = part.fragment + alignments.site(*position, '*', color)
-	return fragment, part.anchors
+	positions = {locus: svg_tools.chromosomes.surface.nearest_distance(pose, point)
+		for locus, point in loci.items()}
+	if inverted:
+		# Map the positioned B and C back to their pre-inversion coordinates.
+		for locus in ('B', 'C'):
+			positions[locus] = start + stop - positions[locus]
+	genes = {locus: position/length for locus, position in positions.items()}
+	centromere = (215 - pose.start.real)/length
+	if centromere_point is not None:
+		centromere = svg_tools.chromosomes.surface.nearest_distance(pose, centromere_point)/length
+		if inverted:
+			centromere = (start + stop - centromere*length)/length
+	model = topology.chromosome(name, length=length, centromere=centromere, genes=genes)
+	if inverted:
+		left, remainder = topology.split(model, start/length)
+		interval, right = topology.split(remainder, (stop-start)/remainder.length)
+		model = topology.join(left, topology.reverse(interval), right)
+	tread = svg_tools.chromosomes.renderer.DirectionalTexture(start, stop, HOMOLOG_COLORS[name], phase=start)
+	part = svg_tools.chromosomes.renderer.render_path(name, model, pose.d(), width=LOOP_WIDTH,
+		palette=HOMOLOG_PALETTE, gene_palette=LOCUS_PALETTE, directional_textures=(tread,))
+	return model, part
 
 
 #============================================
-def _loop_overpass(path_d: str) -> str:
+def _loop_overpass(pose: svgpathtools.Path) -> str:
 	"""Continue the foreground arm across the small self-crossing at the base."""
-	pose = svg_tools.chromosome_surface.authored_centerline(path_d, closed=False)
 	start = sum(segment.length() for segment in pose[:-2]) - LOOP_WIDTH
 	stop = pose.length() - pose[-1].length() + LOOP_WIDTH
 	front = pose.cropped(pose.ilength(start), pose.ilength(stop))
 	name = 'loop-overpass'
 	length = front.length()
-	model = topology.chromosome(name, length=length)
-	tread = chromosomes.DirectionalTexture(0, length, alignments.ORANGE, phase=start)
-	part = chromosomes.render_path(name, model, front.d(), width=LOOP_WIDTH,
-		palette={(name, 'body'): alignments.ORANGE}, texture=False, directional_textures=(tread,))
+	model = svg_tools.chromosomes.topology.chromosome(name, length=length)
+	color = HOMOLOG_COLORS['inverted-loop']
+	tread = svg_tools.chromosomes.renderer.DirectionalTexture(0, length, color, phase=start)
+	part = svg_tools.chromosomes.renderer.render_path(name, model, front.d(), width=LOOP_WIDTH,
+		palette={(name, 'body'): color}, texture=False, directional_textures=(tread,))
 	return ('<defs><clipPath id="loop-crossing"><rect x="502" y="345" width="196" height="76"/>'
 		f'</clipPath></defs><g clip-path="url(#loop-crossing)">{part.fragment}</g>')
 
 
 #============================================
-def _paired_loop() -> str:
-	"""Draw the homologs close along the flanks and around the arch."""
-	standard_path = ('M 90 340 H 318 C 380 340 383 320 390 270 '
-		'C 405 155 477 77 600 77 C 723 77 795 155 810 270 '
-		'C 817 320 820 340 882 340 H 1110')
-	inverted_path = ('M 90 393 H 429 C 513 393 650 381 711 330 '
-		'C 744 302 769 282 760 230 C 747 157 694 123 600 123 '
-		'C 506 123 453 157 440 230 C 431 282 456 302 489 330 '
-		'C 550 381 687 393 771 393 H 1110')
-	standard, standard_points = _loop_chromatid('standard-loop', standard_path, alignments.BLUE,
-		{'A': 143+340j, 'B': 485+107j, 'C': 715+107j, 'D': 1057+340j})
-	inverted, inverted_points = _loop_chromatid('inverted-loop', inverted_path, alignments.ORANGE,
-		{'A': 143+393j, 'C': 701+141j, 'B': 499+141j, 'D': 1057+393j})
+def _write_inversion_figures(out: pathlib.Path, *, pairing_name: str, pairing_title: str,
+	pairing_description: str, guide_keys: tuple[str, ...], products: tuple[tuple[str, str, str], ...],
+	standard_centromere: complex | None = None, inverted_centromere: complex | None = None) -> None:
+	"""Draw paired homologs and their two reciprocal products as standalone assets."""
+	topology = svg_tools.chromosomes.topology
+	standard_pose = svg_tools.chromosomes.surface.authored_centerline(STANDARD_LOOP_PATH, closed=False)
+	inverted_pose = svg_tools.chromosomes.surface.authored_centerline(INVERTED_LOOP_PATH, closed=False)
+	standard_model, standard = _loop_chromatid('standard-loop', standard_pose, STANDARD_LOCI,
+		centromere_point=standard_centromere)
+	inverted_model, inverted = _loop_chromatid('inverted-loop', inverted_pose, INVERTED_LOCI,
+		inverted=True, centromere_point=inverted_centromere)
 	guides = []
-	for key in ('gene_A', 'gene_B', 'gene_C', 'gene_D', 'centromere'):
-		x1, y1 = standard_points[key]
-		x2, y2 = inverted_points[key]
-		guides.append(alignments.guide(f'M {x1:g} {y1:g} L {x2:g} {y2:g}'))
-	legend = alignments.stroke('M 143 462 h 43', alignments.BLUE, 10)
-	legend += alignments.label(201, 471, 'Standard order', anchor='start')
-	legend += alignments.stroke('M 493 462 h 43', alignments.ORANGE, 10)
-	legend += alignments.label(551, 471, 'Inverted order', anchor='start')
-	legend += alignments.site(900, 462, '*', alignments.BLUE)
-	legend += alignments.label(926, 471, 'Centromere', anchor='start')
-	return ''.join(guides) + standard + inverted + _loop_overpass(inverted_path) + legend
+	for key in guide_keys:
+		x1, y1 = standard.anchors[key]
+		x2, y2 = inverted.anchors[key]
+		guides.append(illustrations.genetics.inversions.inversion_alignments.guide(
+			f'M {x1:g} {y1:g} L {x2:g} {y2:g}'))
+	pairing = ''.join(guides) + standard.fragment + inverted.fragment + _loop_overpass(inverted_pose)
+	svg_tools.drawing.write_svg(out / pairing_name, 1200, 450, pairing_title, pairing_description, pairing, crop=True)
+	# The apex is halfway along both symmetric poses, between the paired B and C loci.
+	standard_left, standard_right = topology.split(standard_model, .5)
+	inverted_left, inverted_right = topology.split(inverted_model, .5)
+	recombinant_a = topology.join(standard_left, topology.reverse(inverted_left))
+	recombinant_d = topology.join(topology.reverse(standard_right), inverted_right)
+	topology.validate_conservation((standard_model, inverted_model), (recombinant_a, recombinant_d))
+	for (name, title, description), model in zip(products, (recombinant_a, recombinant_d), strict=True):
+		end = 20 + model.length/2
+		part = svg_tools.chromosomes.renderer.render_path(name, model, f'M 20 32 H {end}',
+			width=LOOP_WIDTH, palette=HOMOLOG_PALETTE, gene_palette=LOCUS_PALETTE)
+		svg_tools.drawing.write_svg(out / (name + '.drawn.svg'), end + 20, 64,
+			title, description, part.fragment, crop=True)
 
 
 #============================================
-def write_original_loop(path: pathlib.Path) -> None:
-	"""Draw aligned loci in a loop and show two possible classes of crossover products."""
-	description = ('One chromatid from each homolog stays aligned along the flanks and around the loop. '
-		'Opposing surface ridges show the reversal between matching loci B and C. A single crossover '
-		'inside the loop yields products with two and zero centromeres for a paracentric inversion, '
-		'or one centromere apiece with reciprocal gains and losses for a pericentric inversion.')
-	cards = '''
-	<g font-family="Atkinson Hyperlegible Next" fill="#263B43">
-		<rect x="82" y="518" width="500" height="320" rx="18" fill="#FFF1E9"/>
-		<rect x="618" y="518" width="500" height="320" rx="18" fill="#EAF5F8"/>
-		<text x="332" y="565" text-anchor="middle" font-size="32">Paracentric inversion</text>
-		<text x="868" y="565" text-anchor="middle" font-size="32">Pericentric inversion</text>
-		<text x="332" y="602" text-anchor="middle" font-size="25">Centromere outside the inversion</text>
-		<text x="868" y="602" text-anchor="middle" font-size="25">Centromere inside the inversion</text>
-		<g stroke-width="16" stroke-linecap="round" fill="none">
-			<path d="M 159 642 H 332 M 230 735 H 332 M 716 642 H 868 M 750 735 H 868" stroke="#24578F"/>
-			<path d="M 332 642 H 505 M 332 735 H 434 M 868 642 H 1020 M 868 735 H 986" stroke="#A64A19"/>
-		</g>
-		<path d="M 213 626 l 16 16 -16 16 -16 -16 Z M 451 626 l 16 16 -16 16 -16 -16 Z
-			M 790 626 l 16 16 -16 16 -16 -16 Z M 943 719 l 16 16 -16 16 -16 -16 Z"
-			fill="#61428B" stroke="white" stroke-width="3"/>
-		<text x="332" y="690" text-anchor="middle" font-size="26">Dicentric: 2 centromeres</text>
-		<text x="332" y="783" text-anchor="middle" font-size="26">Acentric: 0 centromeres</text>
-		<text x="868" y="690" text-anchor="middle" font-size="26">1 centromere in each product</text>
-		<text x="868" y="783" text-anchor="middle" font-size="26">Each has a gain and a loss</text>
-	</g>'''
-	svg_tools.drawing.write_svg(path, 1200, 875, 'Inversion pairing and crossover products',
-		description, _paired_loop() + cards)
+def write_paracentric_figures(out: pathlib.Path) -> None:
+	"""Draw the paracentric inversion set."""
+	_write_inversion_figures(out,
+		pairing_name='inversion_loops.drawn.svg', pairing_title='Paracentric inversion pairing',
+		pairing_description='Blue and rust homologs align loci A through D. White zigzags mark the two boundaries of the '
+			'inverted interval on the rust chromatid. Both centromere collars lie outside that interval.',
+		guide_keys=('gene_A', 'gene_B', 'gene_C', 'gene_D', 'centromere'),
+		products=(
+			('paracentric_dicentric', 'Dicentric chromatid',
+				'After a crossover between B and C, the two centromere-bearing arms are connected. '
+				'Their loci read A, B, C, A from left to right.'),
+			('paracentric_acentric', 'Acentric fragment',
+				'After the same crossover, the other two arms form a fragment with no centromere. '
+				'Their loci read D, C, B, D from left to right.'),
+		))
+
+
+#============================================
+def write_pericentric_figures(out: pathlib.Path) -> None:
+	"""Draw the pericentric inversion set."""
+	_write_inversion_figures(out,
+		pairing_name='pericentric_inversion_loop.drawn.svg', pairing_title='Pericentric inversion pairing',
+		pairing_description='Blue and rust homologs align loci A through D. White zigzags mark the two boundaries of the '
+			'inverted interval on the rust chromatid. Both centromere collars lie inside that interval.',
+		guide_keys=('gene_A', 'centromere', 'gene_B', 'gene_C', 'gene_D'),
+		products=(
+			('pericentric_recombinant_a', 'Pericentric recombinant',
+				'After a crossover between B and C, this recombinant retains one centromere and has two A loci. '
+				'Its loci read A, B, C, A from left to right.'),
+			('pericentric_recombinant_d', 'Pericentric recombinant',
+				'After the same crossover, this recombinant retains one centromere and has two D loci. '
+				'Its loci read D, C, B, D from left to right.'),
+		), standard_centromere=400+220j, inverted_centromere=450+250j)
 
 
 #============================================
@@ -295,8 +338,8 @@ def main(out: pathlib.Path) -> None:
 				svg_tools.drawing.svg_root(root), encoding='ascii', xml_declaration=True,
 			)
 		)
-	output = out / 'image_006_replacement.svg'
-	write_original_loop(output)
+	write_paracentric_figures(out)
+	write_pericentric_figures(out)
 
 
 if __name__ == '__main__':

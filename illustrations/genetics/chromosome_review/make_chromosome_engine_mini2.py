@@ -21,8 +21,8 @@ import svg_tools.parts
 import svg_tools.palette
 import svg_tools.drawing as drawing
 import svg_tools.annotations
-import svg_tools.chromosomes
-import svg_tools.chromosome_topology as topology
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.topology
 
 
 C01_PALETTE = {
@@ -41,13 +41,15 @@ C22_BEND = ((392, 268), (449, 268), (478, 268), (512, 268), (544.5, 279.25),
 
 
 #============================================
-def c01_models() -> tuple[topology.Chromatid, topology.Chromatid]:
+def c01_models() -> tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid]:
 	"""Place centromeres and loci on the two input chromosomes."""
 
-	def parent(source_id: str, letters: str, positions: tuple[int, ...], length: float) -> topology.Chromatid:
+	def parent(
+		source_id: str, letters: str, positions: tuple[int, ...], length: float
+	) -> svg_tools.chromosomes.topology.Chromatid:
 		# The centromere sits between the second and third loci, with room for its collar.
 		genes = {letter: position / length for letter, position in zip(letters, positions, strict=True)}
-		return topology.chromosome(source_id, length=length, centromere=129 / length, genes=genes)
+		return svg_tools.chromosomes.topology.chromosome(source_id, length=length, centromere=129 / length, genes=genes)
 
 	donor = parent('chr1', 'ABCDEFGH', (39, 80, 178, 220, 282, 330, 392, 446), 485)
 	recipient = parent('chr2', 'JKLMNO', (39, 80, 178, 240, 302, 352), 390)
@@ -55,12 +57,13 @@ def c01_models() -> tuple[topology.Chromatid, topology.Chromatid]:
 
 
 #============================================
-def c01_insertion_pieces(donor: topology.Chromatid, recipient: topology.Chromatid
-	) -> tuple[topology.Chromatid, ...]:
+def c01_insertion_pieces(
+	donor: svg_tools.chromosomes.topology.Chromatid, recipient: svg_tools.chromosomes.topology.Chromatid
+) -> tuple[svg_tools.chromosomes.topology.Chromatid, ...]:
 	"""Cut out EF and open the recipient between L and M."""
-	donor_left, donor_right = topology.split(donor, 251 / donor.length)
-	insert, donor_tip = topology.split(donor_right, 110 / donor_right.length)
-	recipient_head, recipient_tail = topology.split(recipient, 209 / recipient.length)
+	donor_left, donor_right = svg_tools.chromosomes.topology.split(donor, 251 / donor.length)
+	insert, donor_tip = svg_tools.chromosomes.topology.split(donor_right, 110 / donor_right.length)
+	recipient_head, recipient_tail = svg_tools.chromosomes.topology.split(recipient, 209 / recipient.length)
 	return donor_left, insert, donor_tip, recipient_head, recipient_tail
 
 
@@ -70,21 +73,34 @@ def build_c01(path: pathlib.Path) -> None:
 	ink = '#213449'
 	donor, recipient = c01_models()
 	donor_left, insert, donor_tip, recipient_head, recipient_tail = c01_insertion_pieces(donor, recipient)
-	donor_head, donor_end = topology.split(donor, 361 / donor.length)
-	recipient_left, recipient_end = topology.split(recipient, 271 / recipient.length)
+	donor_head, donor_end = svg_tools.chromosomes.topology.split(donor, 361 / donor.length)
+	recipient_left, recipient_end = svg_tools.chromosomes.topology.split(recipient, 271 / recipient.length)
 	rows = (
-		('insertion', 'Insertional translocation', 122,
-			(topology.join(donor_left, donor_tip),
-				topology.join(recipient_head, insert, recipient_tail))),
-		('reciprocal', 'Reciprocal translocation', 358,
-			(topology.join(donor_head, recipient_end), topology.join(recipient_left, donor_end))),
+		(
+			'insertion',
+			'Insertional translocation',
+			122,
+			(
+				svg_tools.chromosomes.topology.join(donor_left, donor_tip),
+				svg_tools.chromosomes.topology.join(recipient_head, insert, recipient_tail),
+			),
+		),
+		(
+			'reciprocal',
+			'Reciprocal translocation',
+			358,
+			(
+				svg_tools.chromosomes.topology.join(donor_head, recipient_end),
+				svg_tools.chromosomes.topology.join(recipient_left, donor_end),
+			),
+		),
 	)
 
 	body = drawing.text(288, 57, 'Before', size=30, color=ink)
 	body += drawing.text(905, 57, 'After', size=30, color=ink)
 	body += drawing.line(45, 305, 1155, 305, color='#C9D5DF', width=2)
 	for row_id, label, y, products in rows:
-		topology.validate_conservation((donor, recipient), products)
+		svg_tools.chromosomes.topology.validate_conservation((donor, recipient), products)
 		body += f'<g id="c01-{row_id}">'
 		body += drawing.text(600, y, label, size=34, color=ink)
 		body += svg_tools.annotations.connector([(552, y+92), (633, y+92)], color=ink,
@@ -94,7 +110,7 @@ def build_c01(path: pathlib.Path) -> None:
 		):
 			for index, chromatid in enumerate(chromatids):
 				baseline = y + 59 + index*66
-				part = svg_tools.chromosomes.render(f'c01-{row_id}-{state}-{index+1}', chromatid,
+				part = svg_tools.chromosomes.renderer.render(f'c01-{row_id}-{state}-{index+1}', chromatid,
 					points=[(x, baseline), (x+chromatid.length, baseline)], width=38,
 					palette=C01_PALETTE, gene_palette=C01_GENE_PALETTE)
 				body += part.fragment
@@ -121,21 +137,21 @@ def build_c16(path: pathlib.Path) -> None:
 	body = []
 	for group, (x, hue) in enumerate(zip(columns, hues), start=1):
 		name = f'wheat-group-{group}'
-		model = topology.chromosome(name, length=length, centromere=.5)
-		sisters = topology.replicate(model)
+		model = svg_tools.chromosomes.topology.chromosome(name, length=length, centromere=.5)
+		sisters = svg_tools.chromosomes.topology.replicate(model)
 		palette = {(name, 'body'): svg_tools.palette.shade(hue, 'dark')}
 		strands = []
 		centromeres = []
 		for model, side in ((sisters.first, -1), (sisters.second, 1)):
 			points = tuple((side * dx, y) for dx, y in pose)
-			part = svg_tools.chromosomes.render(model.id, model, points=points,
+			part = svg_tools.chromosomes.renderer.render(model.id, model, points=points,
 				width=width, palette=palette, texture=False)
 			strand = svg_tools._xml.parse(part.fragment)
 			strand.remove(strand.find("g[@data-layer='centromere']"))
 			strands.append(lxml.etree.tostring(strand, encoding='unicode'))
 			centromeres.append(part.anchors['centromere'])
 		(left, y), (right, _) = centromeres
-		belt = svg_tools.chromosomes.centromere_part(f'{name}-belt',
+		belt = svg_tools.chromosomes.renderer.centromere_part(f'{name}-belt',
 			thickness=width, across=right-left+width*1.3)
 		belt = svg_tools.parts.transform(belt, x=(left+right)/2, y=y, rotation=90)
 		definitions.append(f'<g id="{name}">{"".join(strands)}{belt.fragment}</g>')
@@ -157,28 +173,37 @@ def build_c16(path: pathlib.Path) -> None:
 
 #============================================
 def c22_products() -> tuple[
-	topology.SisterPair, topology.SisterPair,
-	tuple[topology.Chromatid, ...],
+	svg_tools.chromosomes.topology.SisterPair, svg_tools.chromosomes.topology.SisterPair,
+	tuple[svg_tools.chromosomes.topology.Chromatid, ...],
 ]:
 	"""Replicate each homolog and exchange the tips of the two inner chromatids."""
-	map_model = topology.chromosome('c22-map', length=313, centromere=.18,
+	map_model = svg_tools.chromosomes.topology.chromosome('c22-map', length=313, centromere=.18,
 		genes={'locus-a': .42, 'locus-b': .84})
-	ab = topology.replicate(topology.homolog(map_model, 'ab', alleles={'locus-a': 'a', 'locus-b': 'b'}))
-	plus = topology.replicate(topology.homolog(map_model, 'wild', alleles={'locus-a': '+', 'locus-b': '+'}))
-	ab_left, ab_tip = topology.split(ab.second, .625)
-	plus_left, plus_tip = topology.split(plus.first, .625)
-	products = (ab.first, topology.join(ab_left, plus_tip), topology.join(plus_left, ab_tip), plus.second)
+	ab = svg_tools.chromosomes.topology.replicate(
+		svg_tools.chromosomes.topology.homolog(map_model, 'ab', alleles={'locus-a': 'a', 'locus-b': 'b'})
+	)
+	plus = svg_tools.chromosomes.topology.replicate(
+		svg_tools.chromosomes.topology.homolog(map_model, 'wild', alleles={'locus-a': '+', 'locus-b': '+'})
+	)
+	ab_left, ab_tip = svg_tools.chromosomes.topology.split(ab.second, .625)
+	plus_left, plus_tip = svg_tools.chromosomes.topology.split(plus.first, .625)
+	products = (
+		ab.first,
+		svg_tools.chromosomes.topology.join(ab_left, plus_tip),
+		svg_tools.chromosomes.topology.join(plus_left, ab_tip),
+		plus.second,
+	)
 	return ab, plus, products
 
 
 #============================================
-def c22_exchange_bodies(chromatids: tuple[topology.Chromatid, ...], poses: tuple) -> str:
+def c22_exchange_bodies(chromatids: tuple[svg_tools.chromosomes.topology.Chromatid, ...], poses: tuple) -> str:
 	"""Draw separate crossover curves under one centromere belt per sister pair."""
 	body = ''
 	width = 40
 	exchange_parts = []
 	for index, (chromatid, pose) in enumerate(zip(chromatids, poses, strict=True), 1):
-		part = svg_tools.chromosomes.render(f'c22-exchange-{index}', chromatid,
+		part = svg_tools.chromosomes.renderer.render(f'c22-exchange-{index}', chromatid,
 			points=pose, width=width, palette=C22_PALETTE)
 		exchange_parts.append(part)
 		strand = svg_tools._xml.parse(part.fragment)
@@ -187,7 +212,7 @@ def c22_exchange_bodies(chromatids: tuple[topology.Chromatid, ...], poses: tuple
 	for index, (first, second) in enumerate(zip(exchange_parts[::2], exchange_parts[1::2]), 1):
 		x, y1 = first.anchors['centromere']
 		_, y2 = second.anchors['centromere']
-		belt = svg_tools.chromosomes.centromere_part(f'c22-exchange-belt-{index}',
+		belt = svg_tools.chromosomes.renderer.centromere_part(f'c22-exchange-belt-{index}',
 			thickness=width, across=y2-y1+width*1.3)
 		body += svg_tools.parts.transform(belt, x=x, y=(y1+y2)/2).fragment
 	return body
@@ -196,7 +221,7 @@ def c22_exchange_bodies(chromatids: tuple[topology.Chromatid, ...], poses: tuple
 #============================================
 def build_c22(path: pathlib.Path) -> None:
 	"""Draw the replicated homologs, the crossover pose, and aligned products."""
-	render = svg_tools.chromosomes.render
+	render = svg_tools.chromosomes.renderer.render
 	ink = '#213449'
 	palette = C22_PALETTE
 	width = 40
@@ -222,7 +247,7 @@ def build_c22(path: pathlib.Path) -> None:
 		y = 176+(index-1)*85
 		body += render(f'c22-product-{index}', product, points=((754, y), (1067, y)),
 			width=width, palette=palette).fragment
-		alleles = ''.join(gene.allele for gene in topology.project_genes(product))
+		alleles = ''.join(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(product))
 		classification = 'Recombinant' if product.junctions else 'Parental'
 		body += drawing.text(1082, y-1, alleles, size=26, color=ink, anchor='start')
 		body += drawing.text(1082, y+25, classification, size=18, color=ink, anchor='start')
@@ -235,23 +260,23 @@ def build_c22(path: pathlib.Path) -> None:
 
 #============================================
 def _c23_products() -> tuple[
-	tuple[topology.SisterPair, topology.SisterPair],
-	tuple[topology.SisterPair, topology.SisterPair],
+	tuple[svg_tools.chromosomes.topology.SisterPair, svg_tools.chromosomes.topology.SisterPair],
+	tuple[svg_tools.chromosomes.topology.SisterPair, svg_tools.chromosomes.topology.SisterPair],
 ]:
 	"""Exchange the same two nonsisters' middle intervals and group by centromere."""
-	red = topology.chromosome('red', length=220, centromere=.5)
-	blue = topology.homolog(red, 'blue')
-	red_pair, blue_pair = topology.replicate(red), topology.replicate(blue)
+	red = svg_tools.chromosomes.topology.chromosome('red', length=220, centromere=.5)
+	blue = svg_tools.chromosomes.topology.homolog(red, 'blue')
+	red_pair, blue_pair = svg_tools.chromosomes.topology.replicate(red), svg_tools.chromosomes.topology.replicate(blue)
 	# The second cut is relative to the 167 units remaining after the first cut.
 	first_cut, second_cut = 53 / 220, 114 / 167
-	red_left, red_remainder = topology.split(red_pair.second, first_cut)
-	red_middle, red_right = topology.split(red_remainder, second_cut)
-	blue_left, blue_remainder = topology.split(blue_pair.first, first_cut)
-	blue_middle, blue_right = topology.split(blue_remainder, second_cut)
-	red_ends = topology.join(red_left, blue_middle, red_right)
-	blue_ends = topology.join(blue_left, red_middle, blue_right)
-	red_dyad = topology.SisterPair(red_pair.first, blue_ends)
-	blue_dyad = topology.SisterPair(red_ends, blue_pair.second)
+	red_left, red_remainder = svg_tools.chromosomes.topology.split(red_pair.second, first_cut)
+	red_middle, red_right = svg_tools.chromosomes.topology.split(red_remainder, second_cut)
+	blue_left, blue_remainder = svg_tools.chromosomes.topology.split(blue_pair.first, first_cut)
+	blue_middle, blue_right = svg_tools.chromosomes.topology.split(blue_remainder, second_cut)
+	red_ends = svg_tools.chromosomes.topology.join(red_left, blue_middle, red_right)
+	blue_ends = svg_tools.chromosomes.topology.join(blue_left, red_middle, blue_right)
+	red_dyad = svg_tools.chromosomes.topology.SisterPair(red_pair.first, blue_ends)
+	blue_dyad = svg_tools.chromosomes.topology.SisterPair(red_ends, blue_pair.second)
 	return (red_pair, blue_pair), (red_dyad, blue_dyad)
 
 
@@ -261,17 +286,17 @@ def build_c23(path: pathlib.Path) -> None:
 	ink = '#213449'
 	palette = {('red', 'body'): '#C63D47', ('blue', 'body'): '#076DAD'}
 	centromere_styles = {
-		('red', 'red.cen'): svg_tools.chromosomes.CentromereStyle(label='R', fill='#F4C9CD'),
-		('blue', 'blue.cen'): svg_tools.chromosomes.CentromereStyle(label='B', fill='#C4E3F7'),
+		('red', 'red.cen'): svg_tools.chromosomes.renderer.CentromereStyle(label='R', fill='#F4C9CD'),
+		('blue', 'blue.cen'): svg_tools.chromosomes.renderer.CentromereStyle(label='B', fill='#C4E3F7'),
 	}
 	outline = '#93A6B8'
 	(red, blue), (red_dyad, blue_dyad) = _c23_products()
 	body: list[str] = []
 
 	def chromosome(name: str,
-		model: topology.Chromatid | topology.SisterPair,
+		model: svg_tools.chromosomes.topology.Chromatid | svg_tools.chromosomes.topology.SisterPair,
 		points: tuple[tuple[float, float], ...], *, width: float, scale: float = 1) -> None:
-		part = svg_tools.chromosomes.render(f'c23-{name}', model, points=points, width=width,
+		part = svg_tools.chromosomes.renderer.render(f'c23-{name}', model, points=points, width=width,
 			scale=scale, palette=palette, centromere_styles=centromere_styles)
 		body.append(part.fragment)
 
@@ -340,24 +365,31 @@ def build_c23(path: pathlib.Path) -> None:
 
 
 #============================================
-def _c25_exchange() -> tuple[topology.SisterPair, topology.SisterPair,
-	topology.Chromatid, topology.Chromatid]:
+def _c25_exchange() -> tuple[svg_tools.chromosomes.topology.SisterPair, svg_tools.chromosomes.topology.SisterPair,
+	svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid]:
 	"""Exchange the inner nonsisters between the centromere and both loci."""
 	loci = {'A': .66, 'B': .84}
-	reference = topology.chromosome('c25-reference', length=240, centromere=.22, genes=loci)
-	blue = topology.homolog(reference, 'c25-blue', alleles={'A': 'a'})
-	green = topology.homolog(reference, 'c25-green', alleles={'B': 'b'})
-	upper = topology.replicate(blue)
-	lower = topology.replicate(green)
-	blue_head, blue_tail = topology.split(upper.second, .50)
-	green_head, green_tail = topology.split(lower.first, .50)
-	return upper, lower, topology.join(blue_head, green_tail), topology.join(green_head, blue_tail)
+	reference = svg_tools.chromosomes.topology.chromosome('c25-reference', length=240, centromere=.22, genes=loci)
+	blue = svg_tools.chromosomes.topology.homolog(reference, 'c25-blue', alleles={'A': 'a'})
+	green = svg_tools.chromosomes.topology.homolog(reference, 'c25-green', alleles={'B': 'b'})
+	upper = svg_tools.chromosomes.topology.replicate(blue)
+	lower = svg_tools.chromosomes.topology.replicate(green)
+	blue_head, blue_tail = svg_tools.chromosomes.topology.split(upper.second, .50)
+	green_head, green_tail = svg_tools.chromosomes.topology.split(lower.first, .50)
+	return (
+		upper,
+		lower,
+		svg_tools.chromosomes.topology.join(blue_head, green_tail),
+		svg_tools.chromosomes.topology.join(green_head, blue_tail),
+	)
 
 
 #============================================
-def _c25_genotype(first: topology.Chromatid, second: topology.Chromatid) -> str:
+def _c25_genotype(
+	first: svg_tools.chromosomes.topology.Chromatid, second: svg_tools.chromosomes.topology.Chromatid
+) -> str:
 	"""Read the displayed genotype from the retained alleles."""
-	haplotypes = [''.join(gene.allele for gene in topology.project_genes(chromatid))
+	haplotypes = [''.join(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(chromatid))
 		for chromatid in (first, second)]
 	return '/'.join(sorted(haplotypes, reverse=True))
 
@@ -377,8 +409,13 @@ def build_c25(path: pathlib.Path) -> None:
 	def arrow(points: list[tuple[float, float]]) -> None:
 		fragments.append(svg_tools.annotations.connector(points, color=ink, stroke_width=3, head_size=13).fragment)
 
-	def straight(name: str, model: topology.Chromatid | topology.SisterPair, x: float, y: float) -> str:
-		return svg_tools.chromosomes.render(name, model, points=((x, y), (x+240, y)),
+	def straight(
+		name: str,
+		model: svg_tools.chromosomes.topology.Chromatid | svg_tools.chromosomes.topology.SisterPair,
+		x: float,
+		y: float,
+	) -> str:
+		return svg_tools.chromosomes.renderer.render(name, model, points=((x, y), (x+240, y)),
 			width=width, palette=palette).fragment
 
 	label(148, 174, 'Replicated homologs', 25, bold=True)
@@ -396,13 +433,13 @@ def build_c25(path: pathlib.Path) -> None:
 		('green-recombinant', green_recombinant,
 			((330, 297.8), (377, 297.8), (392, 297.8), (494, 246.2), (509, 246.2), (556, 246.2))),
 	):
-		part = svg_tools.chromosomes.render(f'c25-{name}', model, points=points, width=width, palette=palette)
+		part = svg_tools.chromosomes.renderer.render(f'c25-{name}', model, points=points, width=width, palette=palette)
 		crossing.append(part)
 		fragments.append(part.fragment)
 	for index, (outer, inner) in enumerate(((crossing[0], crossing[2]), (crossing[1], crossing[3]))):
 		x1, y1 = outer.anchors['centromere']
 		x2, y2 = inner.anchors['centromere']
-		belt = svg_tools.chromosomes.centromere_part(f'c25-exchange-belt-{index}', thickness=width,
+		belt = svg_tools.chromosomes.renderer.centromere_part(f'c25-exchange-belt-{index}', thickness=width,
 			across=abs(y2-y1)+width*1.3)
 		fragments.append(svg_tools.parts.transform(belt, x=(x1+x2)/2, y=(y1+y2)/2).fragment)
 
@@ -442,12 +479,15 @@ _C28_INNER = ((48, 229), (111, 225), (144, 216), (168, 200), (190, 191), (220, 1
 
 
 #============================================
-def _c28_exchange(first: topology.Chromatid, second: topology.Chromatid,
-	cut: float) -> tuple[topology.Chromatid, topology.Chromatid]:
+def _c28_exchange(first: svg_tools.chromosomes.topology.Chromatid, second: svg_tools.chromosomes.topology.Chromatid,
+	cut: float) -> tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid]:
 	"""Exchange the distal material between two nonsister chromatids."""
-	first_left, first_right = topology.split(first, cut)
-	second_left, second_right = topology.split(second, cut)
-	products = (topology.join(first_left, second_right), topology.join(second_left, first_right))
+	first_left, first_right = svg_tools.chromosomes.topology.split(first, cut)
+	second_left, second_right = svg_tools.chromosomes.topology.split(second, cut)
+	products = (
+		svg_tools.chromosomes.topology.join(first_left, second_right),
+		svg_tools.chromosomes.topology.join(second_left, first_right),
+	)
 	return products
 
 
@@ -459,9 +499,12 @@ def build_c28(path: pathlib.Path) -> None:
 	brown = '#774627'
 	ochre = '#BD760E'
 	palette = {('AB', 'body'): brown, ('ab', 'body'): ochre}
-	upper = topology.chromosome('AB', length=100, centromere=.23, genes={'A': .36, 'B': .895})
-	lower = topology.homolog(upper, 'ab', alleles={'A': 'a', 'B': 'b'})
-	upper_sisters, lower_sisters = topology.replicate(upper), topology.replicate(lower)
+	upper = svg_tools.chromosomes.topology.chromosome('AB', length=100, centromere=.23, genes={'A': .36, 'B': .895})
+	lower = svg_tools.chromosomes.topology.homolog(upper, 'ab', alleles={'A': 'a', 'B': 'b'})
+	upper_sisters, lower_sisters = (
+		svg_tools.chromosomes.topology.replicate(upper),
+		svg_tools.chromosomes.topology.replicate(lower),
+	)
 	# Each displayed length preserves the authored pose. Cuts fall at the shared crossing knots.
 	inner = _c28_exchange(upper_sisters.second, lower_sisters.first, .488531771)
 	outer = _c28_exchange(upper_sisters.first, lower_sisters.second, .678062389)
@@ -474,19 +517,19 @@ def build_c28(path: pathlib.Path) -> None:
 	):
 		rising = tuple((x, 556-y) for x, y in points)
 		for pose, product, origin in zip((points, rising), products, ('AB', 'ab')):
-			part = svg_tools.chromosomes.render(f'c28-{name}-{origin}', product, points=pose,
+			part = svg_tools.chromosomes.renderer.render(f'c28-{name}-{origin}', product, points=pose,
 				width=width, scale=scale, palette=palette, texture=False)
 			strand = svg_tools._xml.parse(part.fragment)
 			# The two independently posed sisters share one collar at the source locus.
 			strand.remove(strand.find("g[@data-layer='centromere']"))
 			belt_centers[origin].append(part.anchors['centromere'])
-			haplotype = ''.join(gene.allele for gene in topology.project_genes(product))
+			haplotype = ''.join(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(product))
 			strand.set('data-haplotype', haplotype)
 			haplotypes.append(haplotype)
 			scene.append(strand)
 	for origin, centers in belt_centers.items():
 		(x1, y1), (x2, y2) = centers
-		belt = svg_tools.chromosomes.centromere_part(f'c28-{origin}-belt', thickness=width, across=86)
+		belt = svg_tools.chromosomes.renderer.centromere_part(f'c28-{origin}-belt', thickness=width, across=86)
 		belt = svg_tools.parts.transform(belt, x=(x1+x2)/2, y=(y1+y2)/2)
 		scene.append(svg_tools._xml.parse(belt.fragment))
 	ascus = lxml.etree.Element('g', {'id': 'c28-ascus'})
@@ -518,13 +561,15 @@ def build_c31(path: pathlib.Path) -> None:
 		26, 26, 8, 14, 5, 16, 7, 12, 8, 15, 19)
 	c_regions = (14, 15)
 	boundaries = tuple(itertools.accumulate(lengths, initial=0))
-	regions = tuple(topology.Region(f'band-{index}', start, stop)
+	regions = tuple(svg_tools.chromosomes.topology.Region(f'band-{index}', start, stop)
 		for index, (start, stop) in enumerate(itertools.pairwise(boundaries)))
 	length = boundaries[-1]
-	site = topology.CentromericSite('centromere', boundaries[c_regions[1]])
-	source = topology.SourceMaterial('c31', length, regions, (), (site,))
-	model = topology.Chromatid(source.id, (topology.Span(source, source.id, 0, length),))
-	sisters = topology.replicate(model)
+	site = svg_tools.chromosomes.topology.CentromericSite('centromere', boundaries[c_regions[1]])
+	source = svg_tools.chromosomes.topology.SourceMaterial('c31', length, regions, (), (site,))
+	model = svg_tools.chromosomes.topology.Chromatid(
+		source.id, (svg_tools.chromosomes.topology.Span(source, source.id, 0, length),)
+	)
+	sisters = svg_tools.chromosomes.topology.replicate(model)
 
 	gray = '#AAAAAA'
 	purple, yellow, teal = '#752499', '#FFFF80', '#00775F'
@@ -548,8 +593,8 @@ def build_c31(path: pathlib.Path) -> None:
 	top, bottom, width = 68, 512, 60
 	for method, label, label_color, x, colors, belt in methods:
 		palette = {(source.id, region.id): color for region, color in zip(regions, colors)}
-		style = {(source.id, site.id): svg_tools.chromosomes.CentromereStyle(fill=belt)}
-		pair = svg_tools.chromosomes.render(f'c31-{method}', sisters, points=((x, top), (x, bottom)),
+		style = {(source.id, site.id): svg_tools.chromosomes.renderer.CentromereStyle(fill=belt)}
+		pair = svg_tools.chromosomes.renderer.render(f'c31-{method}', sisters, points=((x, top), (x, bottom)),
 			width=width, scale=(bottom-top) / length, palette=palette, texture=False, centromere_styles=style)
 		# One opaque color strip avoids PDF stitching between separately painted bands.
 		rows = [rgb for rgb, band_length in zip(map(PIL.ImageColor.getrgb, colors), lengths)
@@ -585,14 +630,14 @@ def build_c31(path: pathlib.Path) -> None:
 #============================================
 def build_c55(path: pathlib.Path, *, loop_only: bool = False) -> None:
 	"""Draw the gene-order comparison or the matching loci in the pairing loop."""
-	render = svg_tools.chromosomes.render
+	render = svg_tools.chromosomes.renderer.render
 	genes = {'A': .071, 'B': .42, 'C': .5, 'D': .58, 'E': .929}
-	normal = topology.chromosome('c55-normal', length=1000, centromere=.17, genes=genes)
-	intact = topology.homolog(normal, 'c55-inverted')
+	normal = svg_tools.chromosomes.topology.chromosome('c55-normal', length=1000, centromere=.17, genes=genes)
+	intact = svg_tools.chromosomes.topology.homolog(normal, 'c55-inverted')
 	lower_cut, upper_cut = .26, .74
-	left, rest = topology.split(intact, lower_cut)
-	middle, right = topology.split(rest, (upper_cut-lower_cut)/(1-lower_cut))
-	inverted = topology.join(left, topology.reverse(middle), right)
+	left, rest = svg_tools.chromosomes.topology.split(intact, lower_cut)
+	middle, right = svg_tools.chromosomes.topology.split(rest, (upper_cut-lower_cut)/(1-lower_cut))
+	inverted = svg_tools.chromosomes.topology.join(left, svg_tools.chromosomes.topology.reverse(middle), right)
 	palette = {('c55-normal', 'body'): '#83BCE3', ('c55-inverted', 'body'): '#CE9A74'}
 
 	loop_width, loop_scale = 32, 1.13
@@ -620,7 +665,7 @@ def build_c55(path: pathlib.Path, *, loop_only: bool = False) -> None:
 	front_x = x0 + (crossing[0]-x0)*pose_scale
 	front_y = y0 + (crossing[1]-y0)*pose_scale
 	dx, dy = 60, -52
-	front_material, _ = topology.split(right, .45)
+	front_material, _ = svg_tools.chromosomes.topology.split(right, .45)
 	front = render('c55-loop-front', front_material,
 		points=((front_x-dx, front_y-dy), (front_x+dx, front_y+dy)), width=loop_width,
 		scale=2*math.hypot(dx, dy)/front_material.length, palette=palette, texture=False)
@@ -666,16 +711,16 @@ def build_c61(path: pathlib.Path) -> None:
 		('chr22', 'body'): '#74396B',
 	}
 	centromere_styles = {
-		('chr9', 'chr9.cen'): svg_tools.chromosomes.CentromereStyle(label='9'),
-		('chr22', 'chr22.cen'): svg_tools.chromosomes.CentromereStyle(label='22'),
+		('chr9', 'chr9.cen'): svg_tools.chromosomes.renderer.CentromereStyle(label='9'),
+		('chr22', 'chr22.cen'): svg_tools.chromosomes.renderer.CentromereStyle(label='22'),
 	}
-	chr9 = topology.chromosome('chr9', length=310, centromere=68.2 / 310)
-	chr22 = topology.chromosome('chr22', length=155, centromere=34.1 / 155)
-	left9, tip9 = topology.split(chr9, (chr9.length - 25) / chr9.length)
-	left22, tip22 = topology.split(chr22, (chr22.length - 75) / chr22.length)
-	der9 = topology.join(left9, tip22)
-	der22 = topology.join(left22, tip9)
-	topology.validate_conservation((chr9, chr22), (der9, der22))
+	chr9 = svg_tools.chromosomes.topology.chromosome('chr9', length=310, centromere=68.2 / 310)
+	chr22 = svg_tools.chromosomes.topology.chromosome('chr22', length=155, centromere=34.1 / 155)
+	left9, tip9 = svg_tools.chromosomes.topology.split(chr9, (chr9.length - 25) / chr9.length)
+	left22, tip22 = svg_tools.chromosomes.topology.split(chr22, (chr22.length - 75) / chr22.length)
+	der9 = svg_tools.chromosomes.topology.join(left9, tip22)
+	der22 = svg_tools.chromosomes.topology.join(left22, tip9)
+	svg_tools.chromosomes.topology.validate_conservation((chr9, chr22), (der9, der22))
 
 	scale = 1.29
 	width = 36
@@ -694,7 +739,7 @@ def build_c61(path: pathlib.Path) -> None:
 		('der22', 'Philadelphia chromosome', der22, after, 389),
 	):
 		body += drawing.text(x, y - 48, label, size=34, color=ink, anchor='start')
-		part = svg_tools.chromosomes.render(f'c61-{name}', model,
+		part = svg_tools.chromosomes.renderer.render(f'c61-{name}', model,
 			points=[(x, y), (x + 1, y)], width=width, scale=scale, palette=palette,
 			centromere_styles=centromere_styles)
 		body += part.fragment
@@ -714,19 +759,19 @@ def build_c61(path: pathlib.Path) -> None:
 
 
 #============================================
-def _c63_chromatids() -> dict[int, topology.Chromatid]:
+def _c63_chromatids() -> dict[int, svg_tools.chromosomes.topology.Chromatid]:
 	"""Use whole-chromosome lengths in Mb and retain the schematic exchange and loci."""
 	# Hoskins et al. (2002), Fig. 1: https://doi.org/10.1186/gb-2002-3-12-research0085
-	x = topology.chromosome('X', length=41.8, centromere=.11, genes={'rb+': .41})
-	normal_2 = topology.chromosome('2', length=60.8, centromere=28.4/60.8, genes={'dp': .16})
-	partner_2 = topology.homolog(normal_2, '2-wildtype', alleles={'dp': 'dp+'})
-	y = topology.chromosome('Y', length=40.9, centromere=.30)
+	x = svg_tools.chromosomes.topology.chromosome('X', length=41.8, centromere=.11, genes={'rb+': .41})
+	normal_2 = svg_tools.chromosomes.topology.chromosome('2', length=60.8, centromere=28.4/60.8, genes={'dp': .16})
+	partner_2 = svg_tools.chromosomes.topology.homolog(normal_2, '2-wildtype', alleles={'dp': 'dp+'})
+	y = svg_tools.chromosomes.topology.chromosome('Y', length=40.9, centromere=.30)
 	tip_length = 15
-	x_base, x_tip = topology.split(x, 1-tip_length/x.length)
-	two_base, two_tip = topology.split(partner_2, 1-tip_length/partner_2.length)
-	der_x = topology.join(x_base, two_tip)
-	der_2 = topology.join(two_base, x_tip)
-	topology.validate_conservation((x, partner_2), (der_x, der_2))
+	x_base, x_tip = svg_tools.chromosomes.topology.split(x, 1-tip_length/x.length)
+	two_base, two_tip = svg_tools.chromosomes.topology.split(partner_2, 1-tip_length/partner_2.length)
+	der_x = svg_tools.chromosomes.topology.join(x_base, two_tip)
+	der_2 = svg_tools.chromosomes.topology.join(two_base, x_tip)
+	svg_tools.chromosomes.topology.validate_conservation((x, partner_2), (der_x, der_2))
 	models = {1: der_x, 2: normal_2, 3: y, 4: der_2}
 	return models
 
@@ -754,7 +799,7 @@ def write_c63_view(path: pathlib.Path, title: str, description: str,
 	}
 	colors['2-wildtype'] = colors['2']
 	palette = {(source, 'body'): fill for source, (_, fill, _) in colors.items()}
-	collars = {(source, f'{source}.cen'): svg_tools.chromosomes.CentromereStyle(label, fill)
+	collars = {(source, f'{source}.cen'): svg_tools.chromosomes.renderer.CentromereStyle(label, fill)
 		for source, (label, _, fill) in colors.items()}
 	text = svg_tools.text.label
 	pitch = column_width + 12
@@ -778,12 +823,12 @@ def write_c63_view(path: pathlib.Path, title: str, description: str,
 					size=24, color=ink, anchor='start').fragment)
 				model = models[chromosome_id]
 				x = left + 24
-				part = svg_tools.chromosomes.render(f'c63-pair-{pair_id}-chr-{chromosome_id}', model,
+				part = svg_tools.chromosomes.renderer.render(f'c63-pair-{pair_id}-chr-{chromosome_id}', model,
 					points=((x, y), (x + scale * model.length, y)), width=chromatid_width, scale=scale,
 					palette=palette, centromere_styles=collars)
 				body.append(part.fragment)
 			body.append('</g>')
-	collar_marker = svg_tools.chromosomes.centromere_part('c63-legend', thickness=20,
+	collar_marker = svg_tools.chromosomes.renderer.centromere_part('c63-legend', thickness=20,
 		label='X', fill=colors['X'][2])
 	legend_x = (width - 344) // 2
 	body.append(svg_tools.parts.transform(collar_marker, legend_x, 567).fragment)

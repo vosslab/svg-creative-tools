@@ -10,8 +10,9 @@ import pathlib
 
 # Local modules
 import svg_tools.cells
+import svg_tools.organelles.parts
 import svg_tools.drawing
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 
 
 #============================================
@@ -33,13 +34,13 @@ def cell(stage: int, x: float, locus: str) -> str:
 			'C 76 -10 91 -31 83 -50 C 105 -20 71 5 57 19 '
 			'C 37 40 56 81 26 86 C -3 90 1 36 -24 36 '
 			'C -51 37 -64 72 -96 64 Z" fill="#344651" opacity=".14"/>')
-	nucleus = svg_tools.cells.nucleus(width=82, height=87, color='#C7A6C8').fragment
-	model = svg_tools.chromosomes.Chromosome((
-		svg_tools.chromosomes.Segment('', '#F2D16F', 5),
-		svg_tools.chromosomes.Segment('', locus, 9),
-		svg_tools.chromosomes.Segment('', '#F2D16F', 49),
+	nucleus = svg_tools.organelles.parts.nucleus(width=82, height=87, color='#C7A6C8').fragment
+	model = svg_tools.chromosomes.renderer.Chromosome((
+		svg_tools.chromosomes.renderer.Segment('', '#F2D16F', 5),
+		svg_tools.chromosomes.renderer.Segment('', locus, 9),
+		svg_tools.chromosomes.renderer.Segment('', '#F2D16F', 49),
 	))
-	rod = svg_tools.chromosomes.chromosome_part(f'stage-{stage}-chromosome', model,
+	rod = svg_tools.chromosomes.renderer.chromosome_part(f'stage-{stage}-chromosome', model,
 		length=65, thickness=11, orientation='vertical', texture=False, labels=False)
 	return (f'<g id="stage-{stage}" transform="translate({x} 198)">'
 		f'<g id="stage-{stage}-cell">{envelope}</g>'

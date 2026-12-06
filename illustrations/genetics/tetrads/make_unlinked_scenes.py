@@ -6,7 +6,7 @@ import pathlib
 import svgpathtools
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes as chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 BASE = pathlib.Path(__file__).resolve().parent
@@ -37,10 +37,10 @@ def chromatid(parent: lxml.etree._Element, name: str, pieces: tuple[str, ...],
 	paths = tuple(svgpathtools.parse_path(piece) for piece in pieces)
 	full = svgpathtools.Path(*(segment for path in paths for segment in path))
 	# Rounded arc weights avoid svgpathtools boundary inversion roundoff (<0.00001 units).
-	model = chromosomes.Chromosome(tuple(chromosomes.Segment(f'{name}-{i}', color,
+	model = svg_tools.chromosomes.renderer.Chromosome(tuple(svg_tools.chromosomes.renderer.Segment(f'{name}-{i}', color,
 		round(path.length(), 5)) for i, (path, color) in enumerate(zip(paths, colors))),
-		centromeres=(chromosomes.Centromere(1),))
-	part = chromosomes.chromosome_path_part(name, model, full.d(), thickness=width,
+		centromeres=(svg_tools.chromosomes.renderer.Centromere(1),))
+	part = svg_tools.chromosomes.renderer.chromosome_path_part(name, model, full.d(), thickness=width,
 		labels=False)
 	node = part_node(part.fragment)
 	# A joined sister pair shares one source-centered marker above both sisters.
@@ -56,7 +56,7 @@ def chromatid(parent: lxml.etree._Element, name: str, pieces: tuple[str, ...],
 
 def centromere(parent: lxml.etree._Element, name: str, x: float, y: float,
 	width: float, angle: float = 0) -> None:
-	node = part_node(chromosomes.centromere_part(name, thickness=width).fragment)
+	node = part_node(svg_tools.chromosomes.renderer.centromere_part(name, thickness=width).fragment)
 	node.set('transform', f'translate({x:g} {y:g}) rotate({angle:g})')
 	node.set('data-source-centromere', f'{x:g},{y:g}')
 	parent.append(node)

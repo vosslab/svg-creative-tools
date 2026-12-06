@@ -6,7 +6,7 @@ import pathlib
 
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 BASE = pathlib.Path(__file__).resolve().parent
@@ -25,9 +25,9 @@ def main(output_dir: pathlib.Path) -> None:
 			if body is not None:
 				index = int(body)
 				model = models['segments'][index]
-				chromosome = svg_tools.chromosomes.Chromosome((
-					svg_tools.chromosomes.Segment('', model['stroke']),))
-				part = svg_tools.chromosomes.chromosome_path_part(
+				chromosome = svg_tools.chromosomes.renderer.Chromosome((
+					svg_tools.chromosomes.renderer.Segment('', model['stroke']),))
+				part = svg_tools.chromosomes.renderer.chromosome_path_part(
 					f'chromatid-{index:02d}', chromosome, model['d'], thickness=8, labels=False)
 				element = svg_tools._xml.parse(part.fragment)
 				for key, value in slot.attrib.items():
@@ -36,7 +36,7 @@ def main(output_dir: pathlib.Path) -> None:
 			elif marker is not None:
 				index = int(marker)
 				model = models['markers'][index]
-				part = svg_tools.chromosomes.centromere_part(f'centromere-{index:02d}', thickness=8)
+				part = svg_tools.chromosomes.renderer.centromere_part(f'centromere-{index:02d}', thickness=8)
 				element = svg_tools._xml.parse(part.fragment)
 				element.set('transform', f"translate({model['cx']} {model['cy']})")
 			else:

@@ -12,15 +12,15 @@ relationships.
 
 | Task | Use | Runnable example module |
 | --- | --- | --- |
-| Place, align and group repeated parts | `parts.transform`, `align`, `distribute`, `group` | `placement` |
+| Place, align and group repeated parts | `svg_tools.parts` | `placement` |
 | Labels, scripts, wrapping and source text | `text` | `text_labels`, `styled_text` |
 | Compose an existing static SVG | `svg_import.import_svg` | `svg_composition` |
 | Search for general icons | `icons.search_icons`, `icon` | `icons` |
 | Process, decision and relationship arrows | `annotations.box`, `connector` | `annotations` |
 | Place objects along a path | `curves.sample_curve` | `curve_samples` |
 | Membranes and receptor signaling | `signaling` | `membranes`, `proteins`, `signaling` |
-| Cells and organelles | `cells` | `cells`, `organelles`, `illustrations.genetics.tetrads.yeast_mating` |
-| Chromosomes, rearrangements and gene tracks | `chromosomes`, `gene_tracks` | `placement`, `gene_features` |
+| Cells and organelles | `svg_tools.cells`, `svg_tools.organelles.parts` | `cells`, `organelles`, `illustrations.genetics.tetrads.yeast_mating` |
+| Chromosomes, rearrangements and gene tracks | `chromosomes.models`, `chromosomes.renderer`, `gene_tracks` | `svg_tools.chromosomes.examples`, `placement`, `gene_features` |
 | Binding and detection | `binding` | `binding`, `illustrations.biotech.proteomics.western_detection` |
 | Seed and flower phenotypes | `phenotypes` | `phenotypes`, `illustrations.genetics.meiosis_assortment.seed_cross` |
 | Data plots | `plots` with Matplotlib | `plots`, `illustrations.genetics.genome_composition.genome_composition` |
@@ -111,8 +111,16 @@ then render at the intended display size and inspect legibility, clipping and bi
 
 ## API reference by subject
 
-Import modules explicitly, for example `from svg_tools import cells, parts`. Width, height, length
-and size are drawing units; colors are caller choices. They describe meaning or identity, and should be consistent across the illustration. Use semantic colors consistently across related figures.
+Import modules by their full paths.
+
+```python
+import svg_tools.cells
+import svg_tools.parts
+import svg_tools.organelles.parts
+```
+
+Width, height, length and size are drawing units. Choose colors that convey meaning or identity
+consistently across related figures.
 
 - `annotations.box(label, width, height, fill, shape='process', ...)` accepts a string or a
   `list[svg_tools.text.TextRun]` for a styled label, centers a process box or `shape='decision'`
@@ -134,11 +142,12 @@ and size are drawing units; colors are caller choices. They describe meaning or 
   `ligand` and `receptor` take width, height and color. The receptor membrane plane is local
   `y=0`. `phosphate(part, site='modification', site_label=None, radius=10)` attaches to a
   named anchor independently of activity; activity is not inferred from phosphorylation.
-- `cells.cell_envelope(kind=..., width=..., height=..., color=..., wall_color=None)` accepts
+- `svg_tools.cells.cell_envelope(kind=..., width=..., height=..., color=..., wall_color=None)` accepts
   `animal`, `bacterial`, `yeast`, `fused_yeast`, and `plant`; plant requires a wall color.
-  Place `nucleus` and `nucleolus` separately. `organelle(kind=..., width=..., height=...,
-  color=...)` accepts `mitochondrion`, `chloroplast`, `er`, `rough_er`, `golgi`, `lysosome`,
-  and `vesicle`. Use `er` for generic ER and `rough_er` for stacked sheets with a representative
+- `svg_tools.organelles.parts` supplies `nucleus` and `nucleolus` for separate placement. Its
+  `organelle(kind=..., width=..., height=..., color=...)` accepts `mitochondrion`,
+  `chloroplast`, `er`, `rough_er`, `golgi`, `lysosome`, and `vesicle`.
+  Use `er` for generic ER and `rough_er` for stacked sheets with a representative
   ramp and cytosolic ribosomes. Compose lysosome and vesicle contents in the calling recipe.
   Cardinal boundary anchors exclude stroke. [ORGANELLE_REFERENCES.md](ORGANELLE_REFERENCES.md)
 - `binding.antibody`, `antigen`, and `enzyme_tag` each take keyword width, height and color.
@@ -147,15 +156,17 @@ and size are drawing units; colors are caller choices. They describe meaning or 
 - `phenotypes.seed(size=..., color=..., shape='round')` also accepts `wrinkled`.
   `flower(size=..., color=..., petals=5)` is a generic radial wildflower, not pea anatomy.
   Place and count individual parts explicitly.
-- `chromosomes.Segment`, `Chromosome`, `render_chromosome_layout`, `chromosome_part`,
-  `chromosome_path_part` (authored curved single chromatids), `centromere_part`
-  (a source-known locus only), `delete_segments`,
-  `reciprocal_translocation`, and `read_cytobands` support chromosome models. `gene_tracks.gene_track_part` adapts exon/intron tracks; `gene_feature_part`,
+- `chromosomes.models` defines `Segment` and `Chromosome` and supplies `delete_segments`,
+  `reciprocal_translocation`, and `read_cytobands`. `chromosomes.renderer` supplies
+  `render_chromosome_layout`, `chromosome_part`, `chromosome_path_part` for authored curved
+  single chromatids, and `centromere_part` for source-known loci.
+- `gene_tracks.gene_track_part` adapts exon/intron tracks. `gene_feature_part`,
   `landmark_part`, and `operon_part` compose supplied directions and offsets. The detailed
   [chromosome and gene-track reference](../svg_tools/README.md#chromosome-drawing-tool)
   documents sizes, boundaries, source maps and rearrangement limits.
-- `chromosomes.render_path(..., directional_textures=(DirectionalTexture(start, stop, color),))`
-  paints subtle chevrons from `start` toward `stop`. Distances are display arc units from
+- `chromosomes.renderer.render_path(..., directional_textures=(DirectionalTexture(start, stop, color),))`
+  paints subtle chevrons from `start` toward `stop`. Import `DirectionalTexture` from
+  `chromosomes.surface`. Distances are display arc units from
   the start of the path. Set `phase` to carry the pattern across a cropped drawing.
 - `svg_import.import_svg(markup, name=..., size=None)` imports supported static SVG markup;
   `size` sets width and bounds are the clipped viewport, not tight paint bounds. Use distinct

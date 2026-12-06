@@ -5,6 +5,7 @@ import argparse
 import pathlib
 
 import svg_tools.cells
+import svg_tools.organelles.parts
 import svg_tools.drawing
 import svg_tools.parts
 import svg_tools.text
@@ -32,7 +33,7 @@ def main() -> None:
 		items = [move(svg_tools.cells.cell_envelope(kind='fused_yeast', width=640, height=335,
 			color='#F7E4B2'), x=600, y=210)]
 		for x, genotype, fill, color in nuclei:
-			items.append(move(svg_tools.cells.nucleus(width=130 if len(nuclei) == 1 else 110,
+			items.append(move(svg_tools.organelles.parts.nucleus(width=130 if len(nuclei) == 1 else 110,
 				height=115 if len(nuclei) == 1 else 100, color=fill), x=x, y=210))
 			items.append(label(x, 224, genotype, size=46, color=color))
 		items.append(label(600, 430, caption, size=34, color='#213547'))

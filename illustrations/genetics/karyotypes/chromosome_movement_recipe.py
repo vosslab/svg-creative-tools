@@ -3,8 +3,8 @@ import pathlib
 
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
-import svg_tools.chromosome_surface
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.surface
 import svg_tools.drawing
 import svgpathtools
 
@@ -26,29 +26,29 @@ def main(kind: str, destination: pathlib.Path) -> None:
 	root = svg_tools._xml.read(HERE / 'templates' / f'{kind}_movement.drawn.svg')
 	source_path = svgpathtools.parse_path(first + ' ' + second)
 	source_join = source_path[0].end
-	path = svg_tools.chromosome_surface.smooth_centerline(source_path)
-	long_len = svg_tools.chromosome_surface.nearest_distance(path, source_join)
+	path = svg_tools.chromosomes.surface.smooth_centerline(source_path)
+	long_len = svg_tools.chromosomes.surface.nearest_distance(path, source_join)
 	short_len = path.length() - long_len
 	daughter_segments = (
-		svg_tools.chromosomes.Segment('', '#4c9ec7', long_len),
-		svg_tools.chromosomes.Segment('', '#4c9ec7', short_len),
+		svg_tools.chromosomes.renderer.Segment('', '#4c9ec7', long_len),
+		svg_tools.chromosomes.renderer.Segment('', '#4c9ec7', short_len),
 	)
-	daughter = svg_tools.chromosomes.Chromosome(
-		daughter_segments, (svg_tools.chromosomes.Centromere(1),))
+	daughter = svg_tools.chromosomes.renderer.Chromosome(
+		daughter_segments, (svg_tools.chromosomes.renderer.Centromere(1),))
 	length = bottom-top
 	fraction = (220-top)/length
 	metaphase_segments = (
-		svg_tools.chromosomes.Segment('', '#4c9ec7', fraction),
-		svg_tools.chromosomes.Segment('', '#4c9ec7', 1-fraction),
+		svg_tools.chromosomes.renderer.Segment('', '#4c9ec7', fraction),
+		svg_tools.chromosomes.renderer.Segment('', '#4c9ec7', 1-fraction),
 	)
-	metaphase = svg_tools.chromosomes.Chromosome(
-		metaphase_segments, (svg_tools.chromosomes.Centromere(1),))
-	rendered = svg_tools.chromosomes.render_chromosome_layout('metaphase-v2', metaphase, length=bottom-top,
+	metaphase = svg_tools.chromosomes.renderer.Chromosome(
+		metaphase_segments, (svg_tools.chromosomes.renderer.Centromere(1),))
+	rendered = svg_tools.chromosomes.renderer.render_chromosome_layout('metaphase-v2', metaphase, length=bottom-top,
 		thickness=26, orientation='vertical', sisters=True, texture=False, labels=False)
 	body = svg_tools._xml.parse(f'<g xmlns="{NS}" transform="translate(271.4 {top})">{rendered.svg}</g>')
-	left = svg_tools.chromosomes.chromosome_path_part('left-daughter-v2', daughter, first + ' ' + second,
+	left = svg_tools.chromosomes.renderer.chromosome_path_part('left-daughter-v2', daughter, first + ' ' + second,
 		thickness=26, labels=False)
-	right = svg_tools.chromosomes.chromosome_path_part('right-daughter-v2', daughter, first + ' ' + second,
+	right = svg_tools.chromosomes.renderer.chromosome_path_part('right-daughter-v2', daughter, first + ' ' + second,
 		thickness=26, labels=False)
 	daughter_svg = (
 		f'<g xmlns="{NS}">{left.fragment}'

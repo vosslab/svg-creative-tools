@@ -7,7 +7,7 @@ import pathlib
 # local repo modules
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 
@@ -27,12 +27,12 @@ def main(output_dir: pathlib.Path) -> None:
 			index = int(child.get('data-shared-part'))
 			item = source['parts'][index]
 			segments = (
-				svg_tools.chromosomes.Segment('', item['color'], item['before']),
-				svg_tools.chromosomes.Segment('', item['color'], item['after']),
+				svg_tools.chromosomes.renderer.Segment('', item['color'], item['before']),
+				svg_tools.chromosomes.renderer.Segment('', item['color'], item['after']),
 			)
-			centromeres = (svg_tools.chromosomes.Centromere(1),) if item['marker'] else ()
-			model = svg_tools.chromosomes.Chromosome(segments, centromeres=centromeres)
-			part = svg_tools.chromosomes.chromosome_path_part(
+			centromeres = (svg_tools.chromosomes.renderer.Centromere(1),) if item['marker'] else ()
+			model = svg_tools.chromosomes.renderer.Chromosome(segments, centromeres=centromeres)
+			part = svg_tools.chromosomes.renderer.chromosome_path_part(
 				f'chromatid-{index}', model, item['path'], thickness=23, labels=False)
 			fragment = svg_tools._xml.parse(part.fragment)
 			for node in list(fragment):

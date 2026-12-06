@@ -9,9 +9,9 @@ import lxml.etree
 import svgpathtools
 
 import svg_tools._xml
-import svg_tools.chromosome_surface
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes
+import svg_tools.chromosomes.surface
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.parts
 
@@ -54,25 +54,25 @@ def _intro(output_dir: pathlib.Path) -> None:
 #============================================
 def _centerline(path_d: str) -> svgpathtools.Path:
 	"""Measure the same smooth path that the chromosome renderer paints."""
-	path = svg_tools.chromosome_surface.authored_centerline(path_d, closed=False)
+	path = svg_tools.chromosomes.surface.authored_centerline(path_d, closed=False)
 	return path
 
 
 #============================================
-def _material(name: str, path: svgpathtools.Path, position: complex) -> topology.Chromatid:
+def _material(name: str, path: svgpathtools.Path, position: complex) -> svg_tools.chromosomes.topology.Chromatid:
 	"""Use the source path and localized centromere to establish the modeled material."""
 	length = path.length()
-	distance = svg_tools.chromosome_surface.nearest_distance(path, position)
-	model = topology.chromosome(name, length=length, centromere=distance/length)
+	distance = svg_tools.chromosomes.surface.nearest_distance(path, position)
+	model = svg_tools.chromosomes.topology.chromosome(name, length=length, centromere=distance/length)
 	return model
 
 
 #============================================
-def _body(name: str, model: topology.Chromatid, path_d: str, width: float, color: str,
+def _body(name: str, model: svg_tools.chromosomes.topology.Chromatid, path_d: str, width: float, color: str,
 	*, texture: bool) -> lxml.etree._Element:
 	"""Paint material along a measured pose whose marker is composed at its source location."""
 	source = model.spans[0].source.id
-	part = svg_tools.chromosomes.render_path(name, model, path_d, width=width,
+	part = svg_tools.chromosomes.renderer.render_path(name, model, path_d, width=width,
 		palette={(source, 'body'): color}, texture=texture, draw_centromeres=False)
 	return svg_tools._xml.parse(part.fragment)
 
@@ -84,13 +84,13 @@ def _marker(name: str, path_data: tuple[str, ...], position: complex,
 	tangent = 0j
 	for path_d in path_data:
 		path = _centerline(path_d)
-		distance = svg_tools.chromosome_surface.nearest_distance(path, position)
+		distance = svg_tools.chromosomes.surface.nearest_distance(path, position)
 		parameter = path.ilength(distance)
 		if abs(path.point(parameter) - position) > .001:
 			raise ValueError(f'{name}: measured centromere is off the centerline')
 		tangent += path.unit_tangent(parameter)
 	across = width * (1.5 if len(path_data) == 2 else 1.3)
-	part = svg_tools.chromosomes.centromere_part(name, thickness=width, across=across)
+	part = svg_tools.chromosomes.renderer.centromere_part(name, thickness=width, across=across)
 	placed = svg_tools.parts.transform(part, x=position.real, y=position.imag,
 		rotation=math.degrees(math.atan2(tangent.imag, tangent.real)))
 	return svg_tools._xml.parse(placed.fragment)
@@ -121,7 +121,7 @@ def _anaphase_telophase(output_dir: pathlib.Path) -> None:
 		markers = tuple(group.find(SVG + 'ellipse') for group in groups)
 		positions = tuple(complex(float(marker.get('cx')), float(marker.get('cy')))
 			for marker in markers)
-		pair = topology.replicate(_material(f'anaphase-{index}', _centerline(paths[0]), positions[0]))
+		pair = svg_tools.chromosomes.topology.replicate(_material(f'anaphase-{index}', _centerline(paths[0]), positions[0]))
 		for group, model, path_d, position, nucleus in zip(groups, (pair.first, pair.second),
 			paths, positions, telophase, strict=True):
 			name = group.get('id')

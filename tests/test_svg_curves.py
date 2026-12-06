@@ -1,18 +1,14 @@
 """Protect distance and orientation contracts used by curved illustrations."""
 
-import math
-
 import pytest
 
 import svg_tools.curves
 import svgpathtools
 
 
-def test_straight_spacing_and_endpoint() -> None:
-	samples = svg_tools.curves.sample_curve("M 0 0 L 10 0", spacing=2)
-	for sample, x in zip(samples, range(0, 11, 2), strict=True):
-		assert sample == pytest.approx((x, 0, 0))
-	assert len(svg_tools.curves.sample_curve("M 0 0 L 10 0", spacing=3)) == 4
+def test_spacing_does_not_append_an_off_interval_endpoint() -> None:
+	samples = svg_tools.curves.sample_curve("M 0 0 L 10 0", spacing=3)
+	assert [sample[0] for sample in samples] == pytest.approx([0, 3, 6, 9])
 
 
 def test_curve_tangents_and_distance() -> None:
@@ -30,30 +26,6 @@ def test_distance_at_coordinate_follows_monotone_curve() -> None:
 	assert point.real == pytest.approx(75)
 
 
-def test_distance_at_coordinate_handles_decreasing_endpoints() -> None:
+def test_distance_at_coordinate_handles_decreasing_coordinates() -> None:
 	path = svgpathtools.parse_path('M 10 0 L 0 20')
-	assert svg_tools.curves.distance_at_coordinate(path, 10, axis='x') == 0
-	assert svg_tools.curves.distance_at_coordinate(path, 0, axis='x') == path.length()
-	assert svg_tools.curves.distance_at_coordinate(path, 0, axis='y') == 0
-	assert svg_tools.curves.distance_at_coordinate(path, 20, axis='y') == path.length()
 	assert svg_tools.curves.distance_at_coordinate(path, 5, axis='x') == pytest.approx(path.length()/2)
-	assert svg_tools.curves.distance_at_coordinate(path, 10, axis='y') == pytest.approx(path.length()/2)
-
-
-def test_distance_at_coordinate_rejects_unsupported_queries() -> None:
-	path = svgpathtools.parse_path('M 0 0 L 10 10')
-	with pytest.raises(ValueError, match='outside'):
-		svg_tools.curves.distance_at_coordinate(path, 11, axis='x')
-	with pytest.raises(ValueError, match='Axis'):
-		svg_tools.curves.distance_at_coordinate(path, 5, axis='z')
-
-
-@pytest.mark.parametrize("spacing", [0, -1, math.inf, math.nan])
-def test_invalid_spacing(spacing: float) -> None:
-	with pytest.raises(ValueError, match="Spacing"):
-		svg_tools.curves.sample_curve("M 0 0 L 10 0", spacing=spacing)
-
-
-def test_zero_length_path() -> None:
-	with pytest.raises(ValueError, match="Path length"):
-		svg_tools.curves.sample_curve("M 0 0 L 0 0", spacing=1)

@@ -7,9 +7,9 @@ import lxml.etree
 
 import svg_tools._xml
 import svg_tools.annotations
-import svg_tools.chromosome_surface
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes
+import svg_tools.chromosomes.surface
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.parts
 import svg_tools.text
@@ -24,9 +24,9 @@ _SVG = '{' + svg_tools._xml.SVG + '}'
 
 
 #============================================
-def _haplotype(model: topology.Chromatid) -> str:
+def _haplotype(model: svg_tools.chromosomes.topology.Chromatid) -> str:
 	"""Read allele symbols in the current material order."""
-	return ''.join(gene.allele for gene in topology.project_genes(model))
+	return ''.join(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(model))
 
 
 #============================================
@@ -37,25 +37,25 @@ def _build_c24(path: pathlib.Path) -> None:
 		'C830 348 845 188 930 188 H1115')
 	lower_path = ('M85 348 H270 C355 348 370 188 455 188 H745 '
 		'C830 188 845 348 930 348 H1115')
-	centerline = svg_tools.chromosome_surface.authored_centerline(upper_path, closed=False)
+	centerline = svg_tools.chromosomes.surface.authored_centerline(upper_path, closed=False)
 	length = centerline.length()
 	first_cut = (185 + centerline[1].length() / 2) / length
 	second_cut = 1 - first_cut
 	loci = {'D': 95 / length, 'C': .5, 'H': 1 - 95 / length}
-	template = topology.chromosome('c24-map', length=length, genes=loci)
-	upper = topology.homolog(template, 'c24-upper', alleles={'D': '+', 'C': 'c', 'H': '+'})
-	lower = topology.homolog(template, 'c24-lower', alleles={'D': 'd', 'C': '+', 'H': 'h'})
-	upper_pair = topology.replicate(upper)
-	lower_pair = topology.replicate(lower)
+	template = svg_tools.chromosomes.topology.chromosome('c24-map', length=length, genes=loci)
+	upper = svg_tools.chromosomes.topology.homolog(template, 'c24-upper', alleles={'D': '+', 'C': 'c', 'H': '+'})
+	lower = svg_tools.chromosomes.topology.homolog(template, 'c24-lower', alleles={'D': 'd', 'C': '+', 'H': 'h'})
+	upper_pair = svg_tools.chromosomes.topology.replicate(upper)
+	lower_pair = svg_tools.chromosomes.topology.replicate(lower)
 	participants = (upper_pair.second, lower_pair.first)
-	upper_left, upper_rest = topology.split(participants[0], first_cut)
-	lower_left, lower_rest = topology.split(participants[1], first_cut)
+	upper_left, upper_rest = svg_tools.chromosomes.topology.split(participants[0], first_cut)
+	lower_left, lower_rest = svg_tools.chromosomes.topology.split(participants[1], first_cut)
 	middle_cut = (second_cut - first_cut) / (1 - first_cut)
-	upper_middle, upper_right = topology.split(upper_rest, middle_cut)
-	lower_middle, lower_right = topology.split(lower_rest, middle_cut)
-	traced = topology.join(upper_left, lower_middle, upper_right)
-	reciprocal = topology.join(lower_left, upper_middle, lower_right)
-	topology.validate_conservation((*participants, upper_pair.first, lower_pair.second),
+	upper_middle, upper_right = svg_tools.chromosomes.topology.split(upper_rest, middle_cut)
+	lower_middle, lower_right = svg_tools.chromosomes.topology.split(lower_rest, middle_cut)
+	traced = svg_tools.chromosomes.topology.join(upper_left, lower_middle, upper_right)
+	reciprocal = svg_tools.chromosomes.topology.join(lower_left, upper_middle, lower_right)
+	svg_tools.chromosomes.topology.validate_conservation((*participants, upper_pair.first, lower_pair.second),
 		(traced, reciprocal, upper_pair.first, lower_pair.second))
 	if (_haplotype(traced), _haplotype(reciprocal)) != ('+++', 'dch'):
 		raise ValueError('C24 double exchange must yield +++ and dch')
@@ -70,7 +70,7 @@ def _build_c24(path: pathlib.Path) -> None:
 	for name, model, pose, width in (
 		('reciprocal', reciprocal, lower_path, 46), ('traced', traced, upper_path, 58),
 	):
-		part = svg_tools.chromosomes.render_path(f'c24-{name}', model, pose, width=width,
+		part = svg_tools.chromosomes.renderer.render_path(f'c24-{name}', model, pose, width=width,
 			palette=palette)
 		fragments.append(part.fragment)
 	for start, end in ((40, 75), (1125, 1160)):
@@ -93,20 +93,23 @@ def _build_c24(path: pathlib.Path) -> None:
 def _build_c26(path: pathlib.Path) -> None:
 	"""Show the two ways chromatids can segregate after a distal crossover."""
 	# The crossover is between the centromere and A.
-	upper = topology.chromosome('c26-A', length=208, centromere=.16, genes={'A': .84})
-	lower = topology.homolog(upper, 'c26-a', alleles={'A': 'a'})
-	upper_pair, lower_pair = topology.replicate(upper), topology.replicate(lower)
-	upper_head, upper_tip = topology.split(upper_pair.second, .448)
-	lower_head, lower_tip = topology.split(lower_pair.first, .448)
-	upper_recombinant = topology.join(upper_head, lower_tip)
-	lower_recombinant = topology.join(lower_head, upper_tip)
+	upper = svg_tools.chromosomes.topology.chromosome('c26-A', length=208, centromere=.16, genes={'A': .84})
+	lower = svg_tools.chromosomes.topology.homolog(upper, 'c26-a', alleles={'A': 'a'})
+	upper_pair, lower_pair = (
+		svg_tools.chromosomes.topology.replicate(upper),
+		svg_tools.chromosomes.topology.replicate(lower),
+	)
+	upper_head, upper_tip = svg_tools.chromosomes.topology.split(upper_pair.second, .448)
+	lower_head, lower_tip = svg_tools.chromosomes.topology.split(lower_pair.first, .448)
+	upper_recombinant = svg_tools.chromosomes.topology.join(upper_head, lower_tip)
+	lower_recombinant = svg_tools.chromosomes.topology.join(lower_head, upper_tip)
 	before = (upper_pair.first, upper_pair.second, lower_pair.first, lower_pair.second)
 	loh = ((upper_pair.first, lower_recombinant), (lower_pair.second, upper_recombinant))
 	retained = ((upper_pair.first, lower_pair.second), (upper_recombinant, lower_recombinant))
 	for daughters in (loh, retained):
-		topology.validate_conservation(before, daughters[0] + daughters[1])
+		svg_tools.chromosomes.topology.validate_conservation(before, daughters[0] + daughters[1])
 		for daughter in daughters:
-			sites = [site for strand in daughter for site in topology.project_centromeres(strand)]
+			sites = [site for strand in daughter for site in svg_tools.chromosomes.topology.project_centromeres(strand)]
 			if len(sites) != 2 or {site.source_id for site in sites if site.active} != {'c26-A', 'c26-a'}:
 				raise ValueError('C26 daughters must inherit one active centromere from each homolog')
 	if tuple(tuple(sorted(map(_haplotype, daughter))) for daughter in loh) != (('A', 'A'), ('a', 'a')):
@@ -117,8 +120,14 @@ def _build_c26(path: pathlib.Path) -> None:
 	palette = {('c26-A', 'body'): _BLUE, ('c26-a', 'body'): _ORANGE}
 	fragments = []
 
-	def cell(name: str, x: int, y: int, chromosomes: tuple[topology.Chromatid, topology.Chromatid],
-		fill: str, stroke: str) -> None:
+	def cell(
+		name: str,
+		x: int,
+		y: int,
+		chromosomes: tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid],
+		fill: str,
+		stroke: str,
+	) -> None:
 		fragments.append(f'<ellipse cx="{x}" cy="{y}" rx="143" ry="91" fill="{fill}" '
 			f'stroke="{stroke}" stroke-width="3"/>')
 		genotype = '/'.join(sorted(map(_haplotype, chromosomes)))
@@ -126,7 +135,7 @@ def _build_c26(path: pathlib.Path) -> None:
 			role='sequence', bold=True).fragment)
 		for index, model in enumerate(chromosomes):
 			baseline = y + index*44
-			part = svg_tools.chromosomes.render(f'c26-{name}-{index}', model,
+			part = svg_tools.chromosomes.renderer.render(f'c26-{name}-{index}', model,
 				points=((x-104, baseline), (x+104, baseline)), width=30, palette=palette)
 			fragments.append(part.fragment)
 
@@ -157,12 +166,15 @@ def _build_c27(path: pathlib.Path) -> None:
 	filename = 'yeast_meiosis.drawn.svg'
 	models = json.loads((_TEMPLATES / 'models.json').read_text())[filename]
 	root = svg_tools._xml.read(_TEMPLATES / filename)
-	upper = topology.chromosome('c27-A', length=160, centromere=.215, genes={'A': .92})
-	lower = topology.homolog(upper, 'c27-a', alleles={'A': 'a'})
-	upper_pair, lower_pair = topology.replicate(upper), topology.replicate(lower)
+	upper = svg_tools.chromosomes.topology.chromosome('c27-A', length=160, centromere=.215, genes={'A': .92})
+	lower = svg_tools.chromosomes.topology.homolog(upper, 'c27-a', alleles={'A': 'a'})
+	upper_pair, lower_pair = (
+		svg_tools.chromosomes.topology.replicate(upper),
+		svg_tools.chromosomes.topology.replicate(lower),
+	)
 	meiotic_products = (lower_pair.first, lower_pair.second, upper_pair.first, upper_pair.second)
 	spores = (upper_pair.first, lower_pair.first, upper_pair.second, lower_pair.second)
-	topology.validate_conservation(meiotic_products, spores)
+	svg_tools.chromosomes.topology.validate_conservation(meiotic_products, spores)
 	stages = (upper, lower, upper_pair.first, upper_pair.second, lower_pair.first,
 		lower_pair.second, *meiotic_products, *meiotic_products, *spores)
 	palette = {('c27-A', 'body'): '#805333', ('c27-a', 'body'): '#A7730B'}
@@ -171,7 +183,7 @@ def _build_c27(path: pathlib.Path) -> None:
 	for index, (slot, model, pose) in enumerate(zip(slots, stages, models['bodies'], strict=True), 1):
 		if slot.get('data-body-slot') != pose['id']:
 			raise ValueError(f"C27 pose {pose['id']} does not match its template slot")
-		part = svg_tools.chromosomes.render_path(f'c27-chromatid-{index}', model, pose['path'],
+		part = svg_tools.chromosomes.renderer.render_path(f'c27-chromatid-{index}', model, pose['path'],
 			width=12, palette=palette, texture=False, draw_centromeres=index not in range(3, 11),
 			allow_external_genes=True)
 		node = svg_tools._xml.parse(part.fragment)
@@ -196,7 +208,7 @@ def _build_c27(path: pathlib.Path) -> None:
 		(7, 'after-meiosis-i'), (9, 'after-meiosis-i')):
 		x1, y1 = shapes[first]
 		x2, y2 = shapes[first + 1]
-		belt = svg_tools.chromosomes.centromere_part(f'c27-belt-{first}', thickness=12,
+		belt = svg_tools.chromosomes.renderer.centromere_part(f'c27-belt-{first}', thickness=12,
 			across=abs(y2-y1)+15.6)
 		belt = svg_tools.parts.transform(belt, x=(x1+x2)/2, y=(y1+y2)/2)
 		root.find(f".//*[@id='{group_id}']").append(svg_tools._xml.parse(belt.fragment))

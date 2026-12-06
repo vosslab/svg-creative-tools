@@ -9,8 +9,8 @@ import pathlib
 import lxml.etree
 import svg_tools._xml
 import svg_tools.annotations
-import svg_tools.chromosomes
-import svg_tools.chromosome_topology
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.topology
 import svg_tools.drawing
 import svg_tools.palette
 import svg_tools.parts
@@ -39,7 +39,7 @@ def generate_complements(model_path: pathlib.Path, output_dir: pathlib.Path) -> 
 	short arm of Y toward the proximal X pairing region. This lets the shape
 	suggest the orientation at male metaphase I.
 	"""
-	topology = svg_tools.chromosome_topology
+	topology = svg_tools.chromosomes.topology
 	data = json.loads(model_path.read_text(encoding='utf-8'))
 	composition = data['composition']
 	width = composition['chromosome_width']
@@ -68,9 +68,9 @@ def generate_complements(model_path: pathlib.Path, output_dir: pathlib.Path) -> 
 					points = [(x + dx, y + dy) for x, y in points]
 				palette = {(model.id, region): color for region, color in paints[rod].items()}
 				palette[model.id, 'heterochromatin'] = heterochromatin
-				collar = svg_tools.chromosomes.CentromereStyle(label=rod.upper(),
+				collar = svg_tools.chromosomes.renderer.CentromereStyle(label=rod.upper(),
 					fill=svg_tools.palette.shade(data['centromere_hues'][rod], 'extra_light'))
-				part = svg_tools.chromosomes.render(model.id + '-shared', model,
+				part = svg_tools.chromosomes.renderer.render(model.id + '-shared', model,
 					points=points, width=width, scale=composition['length_scale'], palette=palette,
 					centromere_styles={(model.id, f'{model.id}.cen'): collar})
 				chromosome = lxml.etree.SubElement(panel, 'g', {
@@ -96,7 +96,7 @@ def generate_complements(model_path: pathlib.Path, output_dir: pathlib.Path) -> 
 		label_svg = svg_tools.drawing.text(*label['position'], label['text'],
 			size=30, color=text_color, anchor='start', font=font)
 		legend.append(svg_tools._xml.parse(label_svg))
-	marker = svg_tools.chromosomes.centromere_part('legend', thickness=width)
+	marker = svg_tools.chromosomes.renderer.centromere_part('legend', thickness=width)
 	marker = svg_tools.parts.transform(marker,
 		*legend_layout['centromere']['marker_position'], rotation=90)
 	legend.append(svg_tools._xml.parse(marker.fragment))
@@ -121,17 +121,17 @@ def generate(data_directory: pathlib.Path, output_dir: pathlib.Path) -> None:
 			if 'id' in element.attrib}
 		for item in data['placements']:
 			model = item['model']
-			chromosome = svg_tools.chromosomes.Chromosome(tuple(
-				svg_tools.chromosomes.Segment('', color, length)
+			chromosome = svg_tools.chromosomes.renderer.Chromosome(tuple(
+				svg_tools.chromosomes.renderer.Segment('', color, length)
 			for color, length in model['segments']), centromeres=(
-				svg_tools.chromosomes.Centromere(model['centromere']),)
+				svg_tools.chromosomes.renderer.Centromere(model['centromere']),)
 			if model['centromere'] is not None else ())
 			if 'path' in item:
-				part = svg_tools.chromosomes.chromosome_path_part(
+				part = svg_tools.chromosomes.renderer.chromosome_path_part(
 					item['group'] + '-shared', chromosome, item['path'],
 					thickness=item['thickness'], labels=False)
 			else:
-				part = svg_tools.chromosomes.chromosome_part(
+				part = svg_tools.chromosomes.renderer.chromosome_part(
 					item['group'] + '-shared', chromosome, length=item['length'],
 					orientation=item['orientation'], thickness=item['thickness'],
 					texture=False, labels=False)

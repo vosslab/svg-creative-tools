@@ -3,7 +3,7 @@
 import argparse
 import json
 import pathlib
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 
 TEMPLATE_DIR = pathlib.Path(__file__).with_name('templates')
 
@@ -31,11 +31,11 @@ def main(destination: pathlib.Path) -> None:
 				cap = min(.61*thickness*.5, length*.08)
 				collar = min(.61*thickness*.48, length*.06)
 				fraction = (center-cap-collar/2)/(length-2*cap-collar)
-				model = svg_tools.chromosomes.Chromosome((
-					svg_tools.chromosomes.Segment('', color, fraction),
-					svg_tools.chromosomes.Segment('', color, 1-fraction)),
-					(svg_tools.chromosomes.Centromere(1),))
-				part = svg_tools.chromosomes.chromosome_part(
+				model = svg_tools.chromosomes.renderer.Chromosome((
+					svg_tools.chromosomes.renderer.Segment('', color, fraction),
+					svg_tools.chromosomes.renderer.Segment('', color, 1-fraction)),
+					(svg_tools.chromosomes.renderer.Centromere(1),))
+				part = svg_tools.chromosomes.renderer.chromosome_part(
 					ident, model, length=length, thickness=thickness,
 					orientation='vertical', texture=False, labels=False)
 				template = template.replace('@@' + ident + '@@',
@@ -43,15 +43,15 @@ def main(destination: pathlib.Path) -> None:
 		elif name.startswith('trisomic_'):
 			for kind, ident, geometry, segments, detail in records:
 				if kind == 'curve':
-					model = svg_tools.chromosomes.Chromosome(tuple(
-						svg_tools.chromosomes.Segment('', color, span)
+					model = svg_tools.chromosomes.renderer.Chromosome(tuple(
+						svg_tools.chromosomes.renderer.Segment('', color, span)
 						for color, span in segments))
-					part = svg_tools.chromosomes.chromosome_path_part(
+					part = svg_tools.chromosomes.renderer.chromosome_path_part(
 						ident, model, geometry, thickness=detail, labels=False)
 					replacement = part.fragment
 				elif kind == 'marker':
 					x, y, angle = geometry
-					part = svg_tools.chromosomes.centromere_part(
+					part = svg_tools.chromosomes.renderer.centromere_part(
 						ident.removesuffix('-centromere'), thickness=detail)
 					fragment = part.fragment.split('?>', 1)[-1]
 					replacement = (
@@ -59,60 +59,60 @@ def main(destination: pathlib.Path) -> None:
 						% (x, y, angle, fragment)
 					)
 				else:
-					model = svg_tools.chromosomes.Chromosome(tuple(
-						svg_tools.chromosomes.Segment('', color, span)
+					model = svg_tools.chromosomes.renderer.Chromosome(tuple(
+						svg_tools.chromosomes.renderer.Segment('', color, span)
 						for color, span in segments),
-						(svg_tools.chromosomes.Centromere(detail),))
-					part = svg_tools.chromosomes.chromosome_part(
+						(svg_tools.chromosomes.renderer.Centromere(detail),))
+					part = svg_tools.chromosomes.renderer.chromosome_part(
 						ident, model, length=144, thickness=10,
 						texture=False, labels=False)
 					replacement = '<g transform="%s translate(-72 -5)">%s</g>' % (geometry, part.fragment)
 				template = template.replace('@@' + ident + '@@', replacement)
 		elif name == 'down_syndrome_forms':
 			for ident, segments, centromere, length, thickness, center in records:
-				model = svg_tools.chromosomes.Chromosome(tuple(
-					svg_tools.chromosomes.Segment('', color, span)
+				model = svg_tools.chromosomes.renderer.Chromosome(tuple(
+					svg_tools.chromosomes.renderer.Segment('', color, span)
 					for color, span in segments),
-					(() if centromere is None else (svg_tools.chromosomes.Centromere(centromere),)))
-				part = svg_tools.chromosomes.chromosome_part(
+					(() if centromere is None else (svg_tools.chromosomes.renderer.Centromere(centromere),)))
+				part = svg_tools.chromosomes.renderer.chromosome_part(
 					ident, model, length=length, thickness=thickness,
 					orientation='vertical', texture=False, labels=False)
 				template = template.replace('@@' + ident + '@@', part.fragment)
 		elif name.startswith('nondisjunction_'):
 			for ident, color, length, thickness, paired in records:
-				model = svg_tools.chromosomes.Chromosome((
-					svg_tools.chromosomes.Segment('', color),
-					svg_tools.chromosomes.Segment('', color)),
-					(svg_tools.chromosomes.Centromere(1),))
-				part = svg_tools.chromosomes.chromosome_part(
+				model = svg_tools.chromosomes.renderer.Chromosome((
+					svg_tools.chromosomes.renderer.Segment('', color),
+					svg_tools.chromosomes.renderer.Segment('', color)),
+					(svg_tools.chromosomes.renderer.Centromere(1),))
+				part = svg_tools.chromosomes.renderer.chromosome_part(
 					ident, model, length=length, thickness=thickness/(2.2 if paired else 1),
 					orientation='vertical', texture=False, labels=False, sisters=paired)
 				template = template.replace('@@' + ident + '@@', part.fragment)
 		elif name == 'meiosis_ii_nondisjunction_lineage':
 			for ident, transform, length, thickness, paired in records:
-				model = svg_tools.chromosomes.Chromosome((
-					svg_tools.chromosomes.Segment('', '#aa96db', length/2),
-					svg_tools.chromosomes.Segment('', '#aa96db', length/2)),
-					(svg_tools.chromosomes.Centromere(1),))
+				model = svg_tools.chromosomes.renderer.Chromosome((
+					svg_tools.chromosomes.renderer.Segment('', '#aa96db', length/2),
+					svg_tools.chromosomes.renderer.Segment('', '#aa96db', length/2)),
+					(svg_tools.chromosomes.renderer.Centromere(1),))
 				if not paired and not ident.startswith('product-'):
 					bend = (5 if 'short' in ident else 8) * (1 if ident.endswith('left') else -1)
 					half = length/2
 					centerline = 'M %s %s Q %s %s 0 0 Q %s %s %s %s' % (
 						bend, -half, bend, -half/2, bend, half/2, bend, half)
-					part = svg_tools.chromosomes.chromosome_path_part(
+					part = svg_tools.chromosomes.renderer.chromosome_path_part(
 						ident, model, centerline, thickness=thickness, labels=False)
 					inner = part.fragment
 				else:
-					part = svg_tools.chromosomes.chromosome_part(
+					part = svg_tools.chromosomes.renderer.chromosome_part(
 						ident, model, length=length, thickness=thickness/(2.2 if paired else 1),
 						orientation='vertical', texture=False, labels=False, sisters=paired)
 					inner = '<g transform="translate(%s %s)">%s</g>' % (-thickness/2, -length/2, part.fragment)
 				template = template.replace('@@' + ident + '@@',
 					'<g transform="%s">%s</g>' % (transform, inner))
 		else:
-			model = svg_tools.chromosomes.Chromosome((svg_tools.chromosomes.Segment('', '#24578F'),))
+			model = svg_tools.chromosomes.renderer.Chromosome((svg_tools.chromosomes.renderer.Segment('', '#24578F'),))
 			parts = [
-				svg_tools.chromosomes.chromosome_path_part(
+				svg_tools.chromosomes.renderer.chromosome_path_part(
 					name + '-sister-' + str(i+1), model, path, thickness=23, labels=False).fragment
 				for i, path in enumerate(records)
 			]

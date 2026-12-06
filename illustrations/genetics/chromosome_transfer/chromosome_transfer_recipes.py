@@ -7,18 +7,18 @@ Gene blocks are schematic; their widths and identities stay constant during tran
 import argparse
 import pathlib
 
-import svg_tools.chromosomes as chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing as drawing
-import svg_tools.parts as parts
+import svg_tools.parts
 
 
 ASSET = pathlib.Path('chromosome_transfer_comparison.drawn.svg')
 INK = '#243746'
 PARENTS = (
-	chromosomes.Chromosome(tuple(chromosomes.Segment(letter, '#22BFD0', 52)
-		for letter in 'ABCDEFGH'), (chromosomes.Centromere(2),)),
-	chromosomes.Chromosome(tuple(chromosomes.Segment(letter, '#35B94B', 52)
-		for letter in 'JKLMNO'), (chromosomes.Centromere(2),)),
+	svg_tools.chromosomes.renderer.Chromosome(tuple(svg_tools.chromosomes.renderer.Segment(letter, '#22BFD0', 52)
+		for letter in 'ABCDEFGH'), (svg_tools.chromosomes.renderer.Centromere(2),)),
+	svg_tools.chromosomes.renderer.Chromosome(tuple(svg_tools.chromosomes.renderer.Segment(letter, '#35B94B', 52)
+		for letter in 'JKLMNO'), (svg_tools.chromosomes.renderer.Centromere(2),)),
 )
 
 
@@ -34,9 +34,9 @@ def panel(name: str, title: str, explanation: str, products: tuple) -> str:
 			y = 112 + index*100
 			body += drawing.text(x-20, y+27, f'Chr {index+1}', size=21,
 				color=INK, anchor='end')
-			part = chromosomes.chromosome_part(f'{name}-{state}-{index}', model,
+			part = svg_tools.chromosomes.renderer.chromosome_part(f'{name}-{state}-{index}', model,
 				thickness=40, labels=True)
-			body += parts.transform(part, x=x, y=y).fragment
+			body += svg_tools.parts.transform(part, x=x, y=y).fragment
 	body += '<path d="M 572 182 H 696" fill="none" stroke="#243746" stroke-width="5" marker-end="url(#process-head)"/>'
 	body += drawing.text(32, 308, explanation, size=25, color=INK, anchor='start')
 	return body
@@ -47,11 +47,11 @@ def main(output_dir: pathlib.Path) -> None:
 	"""Render the two source mechanisms with visible gene order and chromosome origin."""
 	donor, recipient = PARENTS
 	insertion = (
-		chromosomes.delete_segments(donor, 4, 6),
-		chromosomes.Chromosome(recipient.segments[:3] + donor.segments[4:6]
+		svg_tools.chromosomes.renderer.delete_segments(donor, 4, 6),
+		svg_tools.chromosomes.renderer.Chromosome(recipient.segments[:3] + donor.segments[4:6]
 			+ recipient.segments[3:], recipient.centromeres),
 	)
-	reciprocal = chromosomes.reciprocal_translocation(donor, 6, recipient, 4)
+	reciprocal = svg_tools.chromosomes.renderer.reciprocal_translocation(donor, 6, recipient, 4)
 	body = ('<defs><marker id="process-head" markerUnits="userSpaceOnUse" '
 		'markerWidth="16" markerHeight="16" refX="14" refY="8" orient="auto">'
 		'<path d="M 0 0 L 16 8 L 0 16 Z" fill="#243746"/></marker></defs>')

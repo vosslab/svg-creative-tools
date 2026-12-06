@@ -8,8 +8,8 @@ import argparse
 import pathlib
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes as chromosomes
-import svg_tools.parts as parts
+import svg_tools.chromosomes.renderer
+import svg_tools.parts
 import svg_tools.drawing
 
 SOURCE_ARTWORK = pathlib.Path(__file__).parent / 'source_artwork'
@@ -76,12 +76,14 @@ FIGURES = [
 
 def build(root: lxml.etree._Element, item: dict) -> None:
 	for fact in item['chromosomes']:
-		model = chromosomes.Chromosome((chromosomes.Segment('',fact['color']),)*2,
-			(chromosomes.Centromere(1),))
+		model = svg_tools.chromosomes.renderer.Chromosome((svg_tools.chromosomes.renderer.Segment('',fact['color']),)*2,
+			(svg_tools.chromosomes.renderer.Centromere(1),))
 		thickness = 11.5
-		part = chromosomes.chromosome_part(fact['id']+'-body', model, length=fact['length'],
+		part = svg_tools.chromosomes.renderer.chromosome_part(fact['id']+'-body', model, length=fact['length'],
 			thickness=thickness, orientation='vertical', sisters=fact['chromatids']==2, texture=False, labels=False)
-		part = parts.transform(part, fact['x']-thickness*(1.1 if fact['chromatids']==2 else .5), fact['y']-fact['length']/2)
+		part = svg_tools.parts.transform(
+			part, fact['x'] - thickness * (1.1 if fact['chromatids'] == 2 else 0.5), fact['y'] - fact['length'] / 2
+		)
 		group = next(e for e in root.iter() if e.get('id') == fact['id'])
 		group.insert(0, svg_tools._xml.parse(part.fragment))
 

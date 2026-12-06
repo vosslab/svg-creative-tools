@@ -10,9 +10,9 @@ import svgpathtools
 import lxml.etree
 import svg_tools._xml
 import svg_tools.annotations
-import svg_tools.chromosomes
-import svg_tools.chromosome_surface
-import svg_tools.chromosome_topology as topology
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.surface
+import svg_tools.chromosomes.topology
 import svg_tools.drawing
 import svg_tools.parts
 import svg_tools.text
@@ -40,15 +40,15 @@ def write_inversion_testcross(path: pathlib.Path, *, exercise: bool) -> None:
 	# Pale fills from the shared palette identify loci across both homologs.
 	loci = {'m': (.08, '#D1E3BF'), 'n': (.31, '#BFE3DC'), 'q': (.50, '#E3CCBF'),
 		'r': (.69, '#E3BFD7'), 's': (.91, '#FFFFCC')}
-	standard = topology.chromosome('standard', length=length, centromere=.16,
+	standard = svg_tools.chromosomes.topology.chromosome('standard', length=length, centromere=.16,
 		genes={locus: position for locus, (position, _) in loci.items()},
 		regions=((0, 'left'), (start, 'interval'), (stop, 'right')))
-	other = topology.homolog(standard, 'inverted',
+	other = svg_tools.chromosomes.topology.homolog(standard, 'inverted',
 		alleles={locus: locus.upper() for locus in loci})
-	left, remainder = topology.split(other, start)
-	middle, right = topology.split(remainder, (stop - start) / (1 - start))
-	inverted = topology.join(left, topology.reverse(middle), right)
-	topology.validate_conservation((other,), (inverted,))
+	left, remainder = svg_tools.chromosomes.topology.split(other, start)
+	middle, right = svg_tools.chromosomes.topology.split(remainder, (stop - start) / (1 - start))
+	inverted = svg_tools.chromosomes.topology.join(left, svg_tools.chromosomes.topology.reverse(middle), right)
+	svg_tools.chromosomes.topology.validate_conservation((other,), (inverted,))
 
 	# Show the same intact interval nearing the end of its turn, with its labels upright.
 	tilt = math.radians(19)
@@ -57,7 +57,7 @@ def write_inversion_testcross(path: pathlib.Path, *, exercise: bool) -> None:
 	body = (f'<path d="M {start_x:g} 116 V 442 M {stop_x:g} 116 V 442" '
 		'fill="none" stroke="#A8BDC8" stroke-width="2" stroke-dasharray="5 6"/>')
 	base, reversed_fill = '#076DAD', '#3056BC'
-	Texture = svg_tools.chromosomes.DirectionalTexture
+	Texture = svg_tools.chromosomes.renderer.DirectionalTexture
 	left_distance, right_distance = start_x - left_x, stop_x - left_x
 	for name, model, first, last, interval_fill, treads in (
 		('standard', standard, (left_x, standard_y), (right_x, standard_y), base,
@@ -73,7 +73,7 @@ def write_inversion_testcross(path: pathlib.Path, *, exercise: bool) -> None:
 		region_palette = {(source_id, 'left'): base, (source_id, 'interval'): interval_fill,
 			(source_id, 'right'): base}
 		gene_palette = {(source_id, locus): color for locus, (_, color) in loci.items()}
-		part = svg_tools.chromosomes.render_path(
+		part = svg_tools.chromosomes.renderer.render_path(
 			name, model, f'M {first[0]} {first[1]} L {last[0]} {last[1]}',
 			width=CHROMATID_WIDTH, palette=region_palette, gene_palette=gene_palette, directional_textures=treads,
 		)
@@ -107,15 +107,15 @@ def integrate_loci(root: lxml.etree._Element, source: dict) -> None:
 		part_number = number // 5
 		data = source['parts'][part_number]
 		path = svgpathtools.parse_path(data['path'])
-		surface = svg_tools.chromosome_surface.Surface(path, data['thickness'])
+		surface = svg_tools.chromosomes.surface.Surface(path, data['thickness'])
 		center_x, center_y = float(card.get('x'))+17, float(card.get('y'))+18
 		# These four rods are straight, but retaining the centerline calculation keeps
 		# the locus construction identical to curved chromatids.
-		center = svg_tools.chromosome_surface.nearest_distance(surface.path, complex(center_x, center_y))
+		center = svg_tools.chromosomes.surface.nearest_distance(surface.path, complex(center_x, center_y))
 		parent.remove(card)
 		parent.remove(label)
-		gene = svg_tools.chromosomes.Segment(label.text or '', '#F3D788', 24)
-		part = svg_tools.chromosomes.gene_locus_part(
+		gene = svg_tools.chromosomes.renderer.Segment(label.text or '', '#F3D788', 24)
+		part = svg_tools.chromosomes.renderer.gene_locus_part(
 			f'inversion-double-crossover-gene-{number}', surface, center, gene, cut_ends=data['cut_ends'])
 		parent.append(svg_tools._xml.parse(part.fragment))
 
@@ -153,11 +153,11 @@ def generate(source_path: pathlib.Path, output_root: pathlib.Path) -> None:
 				data = source['parts'][index]
 				thickness = 40 if position_effect_loci else data['thickness']
 				centromeres = () if data['centromere_after'] is None else (
-					svg_tools.chromosomes.Centromere(data['centromere_after']),)
-				model = svg_tools.chromosomes.Chromosome(tuple(
-					svg_tools.chromosomes.Segment(*segment) for segment in data['segments']),
+					svg_tools.chromosomes.renderer.Centromere(data['centromere_after']),)
+				model = svg_tools.chromosomes.renderer.Chromosome(tuple(
+					svg_tools.chromosomes.renderer.Segment(*segment) for segment in data['segments']),
 					centromeres=centromeres)
-				part = svg_tools.chromosomes.chromosome_path_part(f'migrated13bc-chromosome-{index}',
+				part = svg_tools.chromosomes.renderer.chromosome_path_part(f'migrated13bc-chromosome-{index}',
 					model, data['path'], thickness=thickness,
 					cut_ends=data['cut_ends'], labels=False)
 				replacement = svg_tools._xml.parse(part.fragment)
@@ -171,11 +171,11 @@ def generate(source_path: pathlib.Path, output_root: pathlib.Path) -> None:
 				for locus_index, source_center in position_effect_loci:
 					if index != locus_index:
 						continue
-					surface = svg_tools.chromosome_surface.Surface(
+					surface = svg_tools.chromosomes.surface.Surface(
 						svgpathtools.parse_path(data['path']), thickness)
-					center = svg_tools.chromosome_surface.nearest_distance(surface.path, source_center)
-					gene = svg_tools.chromosomes.Segment('w+', '#812F46', 65)
-					locus = svg_tools.chromosomes.gene_locus_part(
+					center = svg_tools.chromosomes.surface.nearest_distance(surface.path, source_center)
+					gene = svg_tools.chromosomes.renderer.Segment('w+', '#812F46', 65)
+					locus = svg_tools.chromosomes.renderer.gene_locus_part(
 						f'migrated13bc-position-effect-gene-{index}', surface, center, gene,
 						cut_ends=data['cut_ends'])
 					replacement.append(svg_tools._xml.parse(locus.fragment))
@@ -189,7 +189,7 @@ def generate(source_path: pathlib.Path, output_root: pathlib.Path) -> None:
 				x1, y1 = first[1]
 				x2, y2 = second[1]
 				thickness = first[2]
-				belt = svg_tools.chromosomes.centromere_part(
+				belt = svg_tools.chromosomes.renderer.centromere_part(
 					f'migrated13bc-sister-belt-{number}', thickness=thickness,
 					across=math.hypot(x2-x1, y2-y1)+thickness*1.3)
 				root.append(svg_tools._xml.parse(svg_tools.parts.transform(belt,

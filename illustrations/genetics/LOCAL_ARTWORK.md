@@ -91,17 +91,40 @@ two retain their parental segment patterns.
 
 ### Pairing and crossover outcomes
 
-![Paired chromatids form a nested inversion loop. Surface ridges follow opposite directions in the paired arch.](../../docs/screenshots/genetics_original_inversion_loops.webp)
+#### Paracentric inversion
 
-The pairing map follows one chromatid from each homolog. The flanks run side by side, and
-matching B and C loci align around the arch. Follow the subtle surface ridges to see how
-the inverted chromatid runs in the opposite direction along the paired arch.
+[![Blue and rust chromatids pair in an inversion loop with matching B and C loci](../../docs/screenshots/genetics_original_inversion_loops.webp)](../../docs/screenshots/genetics_original_inversion_loops.webp)
 
-A single crossover inside a paracentric inversion can produce a dicentric chromatid
-and an acentric fragment. With a pericentric inversion, each recombinant has one
-centromere, a duplication, and a deletion.
+The white zigzags mark the edges of the inverted interval. Both centromeres lie outside
+that interval in a paracentric inversion. The loop aligns corresponding B and C loci.
+The pairing map follows the two nonsister chromatids that take part in a single crossover
+between B and C. The other two chromatids retain their parental configurations.
 
-[SVG](artwork/inversion_loops.drawn.svg) | [Python recipe](inversions/inversion_loops.py)
+[Pairing SVG](artwork/inversion_loops.drawn.svg) | [Python recipe](inversions/inversion_loops.py)
+
+Both recombinant products retain a white breakpoint within the rust material, and
+the boundary between blue and rust marks the crossover.
+
+| Dicentric chromatid | Acentric fragment |
+| --- | --- |
+| [![Blue and rust recombinant chromatid with two centromere collars](../../docs/screenshots/genetics_paracentric_dicentric.webp)](../../docs/screenshots/genetics_paracentric_dicentric.webp)<br>Two collars mark the centromeres.<br>[SVG](artwork/paracentric_dicentric.drawn.svg) | [![Blue and rust fragment with no centromere collar](../../docs/screenshots/genetics_paracentric_acentric.webp)](../../docs/screenshots/genetics_paracentric_acentric.webp)<br>The fragment has no centromere.<br>[SVG](artwork/paracentric_acentric.drawn.svg) |
+
+#### Pericentric inversion
+
+[![Blue and rust chromatids pair in a pericentric inversion loop with matching B and C loci](../../docs/screenshots/genetics_pericentric_inversion_loop.webp)](../../docs/screenshots/genetics_pericentric_inversion_loop.webp)
+
+Both centromeres lie inside the inverted interval in this pairing. A crossover between B
+and C gives two recombinant chromatids. Each carries one centromere and a duplicated
+flanking segment paired with a loss of the opposite flank.
+
+[Pairing SVG](artwork/pericentric_inversion_loop.drawn.svg) | [Python recipe](inversions/inversion_loops.py)
+
+The white zigzags show the inversion boundaries in rust material. The blue-rust boundary
+within each recombinant shows the crossover.
+
+| Duplication A, loss D | Duplication D, loss A |
+| --- | --- |
+| [![Blue and rust recombinant chromatid with one centromere collar and two A loci](../../docs/screenshots/genetics_pericentric_recombinant_a.webp)](../../docs/screenshots/genetics_pericentric_recombinant_a.webp)<br>One collar. The loci read A-B-C-A.<br>[SVG](artwork/pericentric_recombinant_a.drawn.svg) | [![Blue and rust recombinant chromatid with one centromere collar and two D loci](../../docs/screenshots/genetics_pericentric_recombinant_d.webp)](../../docs/screenshots/genetics_pericentric_recombinant_d.webp)<br>One collar. The loci read D-C-B-D.<br>[SVG](artwork/pericentric_recombinant_d.drawn.svg) |
 
 ### Trace a crossover
 
@@ -136,6 +159,8 @@ The figures use newly authored vector geometry and live text.
 The inversion loop geometry illustrates the same pairing as the
 [OpenStax diagram](https://s3.amazonaws.com/microsite-cuny-prod/media/courseware/openstax/m66494/Figure_13_03_08.jpg)
 and [Li et al., Figure 1B](https://doi.org/10.1371/journal.pgen.1010702.g001).
+[Pericentric inversion recombinants](https://pmc.ncbi.nlm.nih.gov/articles/PMC6868022/)
+provide an empirical example of reciprocal terminal duplications and deletions.
 
 The earlier artwork layers and review templates are preserved locally under
 `LOCAL_ONLY/genetics/legacy_artwork/`.

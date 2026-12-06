@@ -3,8 +3,8 @@
 import argparse
 import pathlib
 
-import svg_tools.chromosome_topology as topology
-import svg_tools.chromosomes
+import svg_tools.chromosomes.topology
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 
@@ -34,20 +34,31 @@ def cell() -> str:
 
 
 #============================================
-def models() -> tuple[topology.SisterPair, topology.SisterPair, topology.Chromatid, topology.Chromatid]:
+def models() -> tuple[
+	svg_tools.chromosomes.topology.SisterPair,
+	svg_tools.chromosomes.topology.SisterPair,
+	svg_tools.chromosomes.topology.Chromatid,
+	svg_tools.chromosomes.topology.Chromatid,
+]:
 	"""Return replicated homologs and two crossover chromatids."""
-	blue = topology.chromosome('teal-homolog', length=150, centromere=.48)
-	orange = topology.homolog(blue, 'orange-homolog')
-	blue_pair, orange_pair = topology.replicate(blue), topology.replicate(orange)
-	blue_left, blue_right = topology.split(blue_pair.first, .62)
-	orange_left, orange_right = topology.split(orange_pair.first, .62)
-	blue_orange, orange_blue = topology.join(blue_left, orange_right), topology.join(orange_left, blue_right)
-	topology.validate_conservation((blue_pair.first, orange_pair.first), (blue_orange, orange_blue))
+	blue = svg_tools.chromosomes.topology.chromosome('teal-homolog', length=150, centromere=.48)
+	orange = svg_tools.chromosomes.topology.homolog(blue, 'orange-homolog')
+	blue_pair, orange_pair = (
+		svg_tools.chromosomes.topology.replicate(blue),
+		svg_tools.chromosomes.topology.replicate(orange),
+	)
+	blue_left, blue_right = svg_tools.chromosomes.topology.split(blue_pair.first, .62)
+	orange_left, orange_right = svg_tools.chromosomes.topology.split(orange_pair.first, .62)
+	blue_orange, orange_blue = (
+		svg_tools.chromosomes.topology.join(blue_left, orange_right),
+		svg_tools.chromosomes.topology.join(orange_left, blue_right),
+	)
+	svg_tools.chromosomes.topology.validate_conservation((blue_pair.first, orange_pair.first), (blue_orange, orange_blue))
 	return blue_pair, orange_pair, blue_orange, orange_blue
 
 
 #============================================
-def palette_for(*chromatids: topology.Chromatid) -> dict[tuple[str, str], str]:
+def palette_for(*chromatids: svg_tools.chromosomes.topology.Chromatid) -> dict[tuple[str, str], str]:
 	"""Keep homolog colors stable through the crossover products."""
 	palette = {}
 	for chromatid in chromatids:
@@ -57,9 +68,9 @@ def palette_for(*chromatids: topology.Chromatid) -> dict[tuple[str, str], str]:
 
 
 #============================================
-def path(name: str, chromatid: topology.Chromatid, drawing: str, *, width: float = 18) -> str:
+def path(name: str, chromatid: svg_tools.chromosomes.topology.Chromatid, drawing: str, *, width: float = 18) -> str:
 	"""Render a chromatid on an authored centerline with its provenance colors."""
-	return svg_tools.chromosomes.render_path(name, chromatid, drawing, width=width,
+	return svg_tools.chromosomes.renderer.render_path(name, chromatid, drawing, width=width,
 		palette=palette_for(chromatid), texture=False).fragment
 
 

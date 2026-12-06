@@ -10,10 +10,10 @@ import pathlib
 # local repo modules
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.palette
-import svg_tools.chromosome_topology as topology
+import svg_tools.chromosomes.topology
 
 
 #============================================
@@ -31,11 +31,11 @@ def draw_wide_panel(source: dict) -> lxml.etree._Element:
 	panels = lxml.etree.SubElement(root, 'g', {'font-family': font})
 
 	length = 256
-	cis_blue = topology.chromosome('cis-blue-homolog', length=length,
+	cis_blue = svg_tools.chromosomes.topology.chromosome('cis-blue-homolog', length=length,
 		centromere=60/length, genes={'w': 115/length, 'm': 215/length})
-	cis_orange = topology.homolog(cis_blue, 'cis-orange-homolog', alleles={'w': '+', 'm': '+'})
-	trans_blue = topology.homolog(cis_blue, 'trans-blue-homolog', alleles={'m': '+'})
-	trans_orange = topology.homolog(cis_blue, 'trans-orange-homolog', alleles={'w': '+'})
+	cis_orange = svg_tools.chromosomes.topology.homolog(cis_blue, 'cis-orange-homolog', alleles={'w': '+', 'm': '+'})
+	trans_blue = svg_tools.chromosomes.topology.homolog(cis_blue, 'trans-blue-homolog', alleles={'m': '+'})
+	trans_orange = svg_tools.chromosomes.topology.homolog(cis_blue, 'trans-orange-homolog', alleles={'w': '+'})
 	for name, blue, orange in (('cis', cis_blue, cis_orange), ('trans', trans_blue, trans_orange)):
 		layout = source['panels'][name]
 		panel = lxml.etree.SubElement(panels, 'g', {'id': name})
@@ -45,7 +45,7 @@ def draw_wide_panel(source: dict) -> lxml.etree._Element:
 		panel.append(label)
 		x = layout['caption_xy'][0] - length/2
 		for model, y, hue in ((blue, 154, 'sky_blue'), (orange, 270, 'dark_orange')):
-			part = svg_tools.chromosomes.render(f'{model.id}-chromatid', model,
+			part = svg_tools.chromosomes.renderer.render(f'{model.id}-chromatid', model,
 				points=((x, y), (x + length, y)), width=40,
 				palette={(model.id, 'body'): svg_tools.palette.shade(hue, 'dark')})
 			group = lxml.etree.SubElement(panel, 'g', {'id': model.id})
@@ -78,14 +78,14 @@ def draw_portrait_panel(source: dict) -> lxml.etree._Element:
 			'text-anchor': 'middle', 'font-style': 'italic'})
 		caption.text = name
 		for row in layout['homologs']:
-			segments = tuple(svg_tools.chromosomes.Segment('',
+			segments = tuple(svg_tools.chromosomes.renderer.Segment('',
 				'#F3D788' if any(abs((left + right)/2 - x) < 12 for x in positions) else row['color'],
 				right - left) for left, right in zip(boundaries, boundaries[1:]))
-			model = svg_tools.chromosomes.Chromosome(segments,
-				(svg_tools.chromosomes.Centromere(boundaries.index(centromere)),))
+			model = svg_tools.chromosomes.renderer.Chromosome(segments,
+				(svg_tools.chromosomes.renderer.Centromere(boundaries.index(centromere)),))
 			group = lxml.etree.SubElement(panel, 'g', {'id': f"{name}-{row['name']}-homolog"})
 			y = row['y']
-			part = svg_tools.chromosomes.chromosome_path_part(f'chromosome-{index}', model,
+			part = svg_tools.chromosomes.renderer.chromosome_path_part(f'chromosome-{index}', model,
 				f'M{start} {y} H{end}', thickness=40, labels=False)
 			group.append(svg_tools._xml.parse(part.fragment))
 			for x, allele in zip(loci, row['alleles'], strict=True):

@@ -8,7 +8,7 @@ then marks the long-arm centromere inactive before the final chromosome 2.
 """
 import pathlib
 import dataclasses
-import svg_tools.chromosomes as chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing as drawing
 
 PURPLE = '#867196'
@@ -27,21 +27,21 @@ RUNS = [[[114, 123, 'gold'], [123, 127, 'purple'], [127, 133, 'gold'], [133, 148
 		[516, 519, 'gold'], [519, 523, 'purple'], [523, 533, 'gold']]]
 
 
-def model(runs: list, sites: tuple[float, ...]) -> chromosomes.Chromosome:
+def model(runs: list, sites: tuple[float, ...]) -> svg_tools.chromosomes.renderer.Chromosome:
 	"""Keep the supplied band intervals and centromere positions as material."""
 	positions = sorted({runs[-1][1], *sites, *[a for a, b, color in runs]})
 	segments = []
 	for a,b in zip(positions,positions[1:]):
 		kind = next(color for lo,hi,color in runs if lo <= (a+b)/2 < hi)
-		segments.append(chromosomes.Segment('',PURPLE if kind=='purple' else GOLD,b-a))
-	return chromosomes.Chromosome(tuple(segments),
-		tuple(chromosomes.Centromere(positions.index(site)) for site in sites))
+		segments.append(svg_tools.chromosomes.renderer.Segment('',PURPLE if kind=='purple' else GOLD,b-a))
+	return svg_tools.chromosomes.renderer.Chromosome(tuple(segments),
+		tuple(svg_tools.chromosomes.renderer.Centromere(positions.index(site)) for site in sites))
 
 
-def rod(name: str, x: float, top: float, material: chromosomes.Chromosome) -> str:
+def rod(name: str, x: float, top: float, material: svg_tools.chromosomes.renderer.Chromosome) -> str:
 	"""Place a chromosome without rescaling its material length."""
 	bottom = top + sum(segment.length for segment in material.segments)
-	part = chromosomes.chromosome_path_part(name,material,f'M {x} {top} V {bottom}',
+	part = svg_tools.chromosomes.renderer.chromosome_path_part(name,material,f'M {x} {top} V {bottom}',
 		thickness=27,labels=False,texture=False)
 	return part.fragment
 

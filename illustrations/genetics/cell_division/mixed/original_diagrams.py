@@ -4,7 +4,7 @@ import pathlib
 
 import svgpathtools
 
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.parts
 
@@ -29,11 +29,11 @@ def rod(x: float, y: float, height: float, color: str, name: str, *, sister: boo
 	segments: tuple[str, str] | None = None) -> str:
 	"""Draw a shared-tool chromatid glyph with a centromere and optional sisters."""
 	colors = segments or (color, color)
-	parts = (svg_tools.chromosomes.Segment('', colors[0], 42),
-		svg_tools.chromosomes.Segment('', colors[0], 23),
-		svg_tools.chromosomes.Segment('', colors[1], 35))
-	model = svg_tools.chromosomes.Chromosome(parts, centromeres=(svg_tools.chromosomes.Centromere(1),))
-	part = svg_tools.chromosomes.chromosome_part(name, model, length=height,
+	parts = (svg_tools.chromosomes.renderer.Segment('', colors[0], 42),
+		svg_tools.chromosomes.renderer.Segment('', colors[0], 23),
+		svg_tools.chromosomes.renderer.Segment('', colors[1], 35))
+	model = svg_tools.chromosomes.renderer.Chromosome(parts, centromeres=(svg_tools.chromosomes.renderer.Centromere(1),))
+	part = svg_tools.chromosomes.renderer.chromosome_part(name, model, length=height,
 		thickness=18, orientation='vertical', texture=False, sisters=sister, labels=False)
 	return svg_tools.parts.transform(part, x=x, y=y).fragment
 
@@ -146,12 +146,12 @@ def write_crossovers(output_dir: pathlib.Path) -> None:
 	):
 		centerline = svgpathtools.parse_path(path)
 		exchange = 100 * centerline[0].length() / centerline.length()
-		model = svg_tools.chromosomes.Chromosome((
-			svg_tools.chromosomes.Segment('', colors[0], 42),
-			svg_tools.chromosomes.Segment('', colors[0], exchange - 42),
-			svg_tools.chromosomes.Segment('', colors[1], 100 - exchange),
-		), centromeres=(svg_tools.chromosomes.Centromere(1),))
-		body += svg_tools.chromosomes.chromosome_path_part(name, model, path,
+		model = svg_tools.chromosomes.renderer.Chromosome((
+			svg_tools.chromosomes.renderer.Segment('', colors[0], 42),
+			svg_tools.chromosomes.renderer.Segment('', colors[0], exchange - 42),
+			svg_tools.chromosomes.renderer.Segment('', colors[1], 100 - exchange),
+		), centromeres=(svg_tools.chromosomes.renderer.Centromere(1),))
+		body += svg_tools.chromosomes.renderer.chromosome_path_part(name, model, path,
 			thickness=18, labels=False, texture=False).fragment
 	body += f'<circle cx="660" cy="214" r="38" fill="none" stroke="{INK}" stroke-width="3" stroke-dasharray="6 5"/>'
 	body += text(660, 365, 'chiasma', 22, True)

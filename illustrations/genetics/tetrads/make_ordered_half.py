@@ -6,7 +6,7 @@ import pathlib
 
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 
@@ -27,10 +27,10 @@ def build_body(model: dict) -> lxml.etree._Element:
 	Returns:
 		SVG group positioned at the source location.
 	"""
-	chromosome = svg_tools.chromosomes.Chromosome((
-		svg_tools.chromosomes.Segment('', model['color'], model['length']),
+	chromosome = svg_tools.chromosomes.renderer.Chromosome((
+		svg_tools.chromosomes.renderer.Segment('', model['color'], model['length']),
 	))
-	layout = svg_tools.chromosomes.render_chromosome_layout(
+	layout = svg_tools.chromosomes.renderer.render_chromosome_layout(
 		model['id'], chromosome, length=model['length'], thickness=model['thickness'],
 		texture=False, labels=False,
 	)

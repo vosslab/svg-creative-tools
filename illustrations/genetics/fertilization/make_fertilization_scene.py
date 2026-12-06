@@ -9,7 +9,8 @@ import argparse
 import pathlib
 
 import svg_tools.cells
-import svg_tools.chromosomes
+import svg_tools.organelles.parts
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 import svg_tools.parts
 
@@ -26,18 +27,18 @@ def text(x: float, y: float, value: str, size: float) -> str:
 #============================================
 def nucleus_with_genotype(name: str, x: float, y: float, genotype: str) -> str:
 	"""Show the source genotype labels with locally drawn sex chromosomes."""
-	nucleus = svg_tools.cells.nucleus(width=68, height=58, color='#5e8fd6')
+	nucleus = svg_tools.organelles.parts.nucleus(width=68, height=58, color='#5e8fd6')
 	placed = svg_tools.parts.transform(nucleus, x=x, y=y)
 	colors = {'X': '#E7DDF1', 'Y': '#9CC9D8'}
 	spacing = 14
 	parts = []
 	for index, chromosome_name in enumerate(genotype):
-		model = svg_tools.chromosomes.Chromosome(
-			(svg_tools.chromosomes.Segment(chromosome_name, colors[chromosome_name], 1),
-			svg_tools.chromosomes.Segment(chromosome_name, colors[chromosome_name], 1)),
-			(svg_tools.chromosomes.Centromere(1),))
+		model = svg_tools.chromosomes.renderer.Chromosome(
+			(svg_tools.chromosomes.renderer.Segment(chromosome_name, colors[chromosome_name], 1),
+			svg_tools.chromosomes.renderer.Segment(chromosome_name, colors[chromosome_name], 1)),
+			(svg_tools.chromosomes.renderer.Centromere(1),))
 		center_x = x + (index - (len(genotype)-1)/2)*spacing
-		parts.append(svg_tools.chromosomes.chromosome_path_part(
+		parts.append(svg_tools.chromosomes.renderer.chromosome_path_part(
 			f'{name}-{chromosome_name}-{index}', model,
 			f'M {center_x} {y-16} V {y+10}', thickness=7,
 			labels=False, texture=False).fragment)

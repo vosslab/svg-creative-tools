@@ -1,21 +1,21 @@
 """Draw the labeled rod and joined-sister comparison."""
 import pathlib
 
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 
 def main(destination: pathlib.Path) -> None:
 	# Source: image_027.png, approximately equal upper and lower arms.
 	segments = (
-		svg_tools.chromosomes.Segment('', '#111111', 1),
-		svg_tools.chromosomes.Segment('', '#111111', 1),
+		svg_tools.chromosomes.renderer.Segment('', '#111111', 1),
+		svg_tools.chromosomes.renderer.Segment('', '#111111', 1),
 	)
-	model = svg_tools.chromosomes.Chromosome(
-		segments, (svg_tools.chromosomes.Centromere(1),))
-	rod = svg_tools.chromosomes.chromosome_path_part('haploid', model,
+	model = svg_tools.chromosomes.renderer.Chromosome(
+		segments, (svg_tools.chromosomes.renderer.Centromere(1),))
+	rod = svg_tools.chromosomes.renderer.chromosome_path_part('haploid', model,
 		'M 20 31 Q 34 48 34 78 Q 32 103 20 128', thickness=17, labels=False)
-	sisters = svg_tools.chromosomes.render_chromosome_layout('diploid', model, length=112, thickness=17,
+	sisters = svg_tools.chromosomes.renderer.render_chromosome_layout('diploid', model, length=112, thickness=17,
 		orientation='vertical', texture=False, sisters=True, labels=False)
 	body = ''
 	body += rod.fragment

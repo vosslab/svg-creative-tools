@@ -7,8 +7,8 @@ import svgpathtools
 
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
-import svg_tools.chromosome_surface
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.surface
 import svg_tools.drawing
 
 
@@ -52,24 +52,24 @@ def replace_group(group: lxml.etree._Element, parent: lxml.etree._Element) -> bo
 		markers = [complex(float(node.attrib['cx']), float(node.attrib['cy']))
 			for node in parent if node.tag == NAMESPACE+'circle']
 		marker = min(markers, key=lambda point: abs(line.point(line.ilength(
-			svg_tools.chromosome_surface.nearest_distance(line, point)))-point))
+			svg_tools.chromosomes.surface.nearest_distance(line, point)))-point))
 	else:
 		line = centerline([path for path, _ in body])
 	first = body[0][1]
 	second = body[1][1] if len(body) == 2 else None
 	center = first.length() if second is not None else line.length()/2
 	if circle is None:
-		center = svg_tools.chromosome_surface.nearest_distance(line, marker)
+		center = svg_tools.chromosomes.surface.nearest_distance(line, marker)
 	else:
 		if second is None or abs(first[0].start-marker) > .01 or abs(second[0].start-marker) > .01:
-			center = svg_tools.chromosome_surface.nearest_distance(line, marker)
+			center = svg_tools.chromosomes.surface.nearest_distance(line, marker)
 	base = body[0][0].attrib['stroke']
 	overlays = []
 	for path, overlay in parsed:
 		if circle is not None and (path, overlay) in body:
 			continue
-		start = svg_tools.chromosome_surface.nearest_distance(line, overlay[0].start)
-		end = svg_tools.chromosome_surface.nearest_distance(line, overlay[-1].end)
+		start = svg_tools.chromosomes.surface.nearest_distance(line, overlay[0].start)
+		end = svg_tools.chromosomes.surface.nearest_distance(line, overlay[-1].end)
 		overlays.append((min(start, end), max(start, end), path.attrib['stroke']))
 	breaks = {0.0, center, line.length()}
 	for start, end, _ in overlays:
@@ -79,14 +79,14 @@ def replace_group(group: lxml.etree._Element, parent: lxml.etree._Element) -> bo
 	for start, end in zip(breaks, breaks[1:]):
 		colour = next((fill for left, right, fill in overlays
 			if left <= (start+end)/2 <= right), base)
-		segments.append(svg_tools.chromosomes.Segment('', colour, end-start))
+		segments.append(svg_tools.chromosomes.renderer.Segment('', colour, end-start))
 	center_index = breaks.index(center)
 	if center_index == 0 or center_index == len(breaks)-1:
 		raise ValueError(f'{group.attrib["id"]}: source centromere at chromosome end')
-	model = svg_tools.chromosomes.Chromosome(
-		tuple(segments), centromeres=(svg_tools.chromosomes.Centromere(center_index),))
+	model = svg_tools.chromosomes.renderer.Chromosome(
+		tuple(segments), centromeres=(svg_tools.chromosomes.renderer.Centromere(center_index),))
 	thickness = max(float(path.attrib['stroke-width']) for path in paths)
-	part = svg_tools.chromosomes.chromosome_path_part(
+	part = svg_tools.chromosomes.renderer.chromosome_path_part(
 		group.attrib['id']+'-shared', model, line.d(), thickness=thickness,
 		labels=False)
 	for node in list(group):

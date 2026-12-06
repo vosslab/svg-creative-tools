@@ -6,27 +6,28 @@ from pathlib import Path
 
 import svgpathtools
 
-from svg_tools import annotations, chromosomes, drawing
-from svg_tools import chromosome_topology as topology
+from svg_tools import annotations, drawing
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.topology
 
 
 INK = '#263B48'
 
 
-def _rod(name: str, model: topology.Chromatid | topology.SisterPair,
+def _rod(name: str, model: svg_tools.chromosomes.topology.Chromatid | svg_tools.chromosomes.topology.SisterPair,
 	x: float, y: float, width: float, palette: dict[tuple[str, str], str], *,
 	angle: float = 0, scale: float = 1) -> str:
 	"""Place a vertical rod or sister pair by its midpoint, with rotation from vertical."""
-	material = model.first if isinstance(model, topology.SisterPair) else model
+	material = model.first if isinstance(model, svg_tools.chromosomes.topology.SisterPair) else model
 	half_length = material.length * scale / 2
 	dx = -math.sin(math.radians(angle)) * half_length
 	dy = math.cos(math.radians(angle)) * half_length
 	start, end = (x-dx, y-dy), (x+dx, y+dy)
-	if isinstance(model, topology.SisterPair):
-		part = chromosomes.render_sisters(name, model, start=start, end=end,
+	if isinstance(model, svg_tools.chromosomes.topology.SisterPair):
+		part = svg_tools.chromosomes.renderer.render_sisters(name, model, start=start, end=end,
 			width=width, scale=scale, palette=palette, texture=False)
 	else:
-		part = chromosomes.render(name, model, points=(start, end), width=width,
+		part = svg_tools.chromosomes.renderer.render(name, model, points=(start, end), width=width,
 			scale=scale, palette=palette, texture=False)
 	return f'<g data-source="{material.spans[0].source.id}">{part.fragment}</g>'
 
@@ -46,16 +47,18 @@ def _arrow(*points: tuple[float, float]) -> str:
 	return annotations.connector(points, color=INK, stroke_width=3, head_size=13).fragment
 
 
-def _sisters(pairs: collections.abc.Iterable[topology.SisterPair]) -> tuple[topology.Chromatid, ...]:
+def _sisters(
+	pairs: collections.abc.Iterable[svg_tools.chromosomes.topology.SisterPair],
+) -> tuple[svg_tools.chromosomes.topology.Chromatid, ...]:
 	return tuple(chromatid for pair in pairs for chromatid in (pair.first, pair.second))
 
 
-def _diploid(types: collections.abc.Iterable[topology.Chromatid]
-	) -> tuple[tuple[topology.Chromatid, topology.Chromatid], ...]:
-	return tuple((model, topology.homolog(model, f'{model.id}-homolog')) for model in types)
+def _diploid(types: collections.abc.Iterable[svg_tools.chromosomes.topology.Chromatid]
+	) -> tuple[tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid], ...]:
+	return tuple((model, svg_tools.chromosomes.topology.homolog(model, f'{model.id}-homolog')) for model in types)
 
 
-def _palette(groups: collections.abc.Iterable[collections.abc.Iterable[topology.Chromatid]],
+def _palette(groups: collections.abc.Iterable[collections.abc.Iterable[svg_tools.chromosomes.topology.Chromatid]],
 	colors: collections.abc.Iterable[str]) -> dict[tuple[str, str], str]:
 	return {(model.id, 'body'): color
 		for group, color in zip(groups, colors, strict=True) for model in group}
@@ -73,7 +76,7 @@ def _c37(output: Path) -> None:
 		('purple', 285.95, 61.75, '#D1B8ED'),
 		('yellow', 205.2, 101.65, '#E9D46B'),
 	)
-	models = tuple(topology.chromosome(f'c37-{kind}', length=length, centromere=center/length)
+	models = tuple(svg_tools.chromosomes.topology.chromosome(f'c37-{kind}', length=length, centromere=center/length)
 		for kind, length, center, _ in spec)
 	palette = _palette(((model,) for model in models), (color for _, _, _, color in spec))
 	body = []
@@ -83,7 +86,7 @@ def _c37(output: Path) -> None:
 		body.append(drawing.text(x+170.25, y+37, title, size=30, color=INK))
 		for column, model in enumerate(models):
 			for index in range(ploidy):
-				copy = topology.copy(model, f'{model.id}-{ploidy}-{index+1}')
+				copy = svg_tools.chromosomes.topology.copy(model, f'{model.id}-{ploidy}-{index+1}')
 				x_center = x+62+107*column+26*(index-(ploidy-1)/2)
 				body.append(_rod(copy.id, copy, x_center, y+61+model.length/2, 17, palette))
 		body.append('</g>')
@@ -94,13 +97,13 @@ def _c37(output: Path) -> None:
 
 def _c38(output: Path) -> None:
 	"""Follow two replicated homologs to the same pole when one pair fails to separate."""
-	short = topology.chromosome('c38-short', length=32, centromere=.5)
-	long = topology.chromosome('c38-blue', length=55, centromere=.5)
+	short = svg_tools.chromosomes.topology.chromosome('c38-short', length=32, centromere=.5)
+	long = svg_tools.chromosomes.topology.chromosome('c38-blue', length=55, centromere=.5)
 	shorts = _diploid((short,))[0]
-	longs = (long, topology.homolog(long, 'c38-orange'))
+	longs = (long, svg_tools.chromosomes.topology.homolog(long, 'c38-orange'))
 	palette = _palette((shorts, (longs[0],), (longs[1],)), ('#687580', '#24689B', '#B75E31'))
-	short_left, short_right = map(topology.replicate, shorts)
-	long_left, long_right = map(topology.replicate, longs)
+	short_left, short_right = map(svg_tools.chromosomes.topology.replicate, shorts)
+	long_left, long_right = map(svg_tools.chromosomes.topology.replicate, longs)
 	all_sisters = _sisters((short_left, short_right, long_left, long_right))
 	assignments = (
 		('nondisjunction', 365, (short_left, long_left, long_right), (short_right,)),
@@ -108,7 +111,7 @@ def _c38(output: Path) -> None:
 	)
 	body = [drawing.text(700, 34, 'Meiosis I', size=30, color=INK)]
 	for stage, center, left, right in assignments:
-		topology.validate_conservation(all_sisters, _sisters(left + right))
+		svg_tools.chromosomes.topology.validate_conservation(all_sisters, _sisters(left + right))
 		body.append(f'<g id="c38-{stage}" data-chromosome-count="{len(left)+len(right)}">')
 		body.append(_ellipse(center, 142, 135, 92, width=3))
 		pole_left, pole_right = center-123, center+123
@@ -133,13 +136,13 @@ def _c38(output: Path) -> None:
 
 def _c39(output: Path) -> None:
 	"""Keep the four cohesin rings along the arms of one replicated chromosome."""
-	model = topology.chromosome('c39-blue', length=272, centromere=(157-24)/272)
-	pair = topology.replicate(model)
+	model = svg_tools.chromosomes.topology.chromosome('c39-blue', length=272, centromere=(157-24)/272)
+	pair = svg_tools.chromosomes.topology.replicate(model)
 	palette = {(model.id, 'body'): '#24578F'}
 	body = ['<g transform="translate(320 0) rotate(90)">']
 	# Keep an even gap across the four rings.
 	for chromatid, x in zip(_sisters((pair,)), (78, 122), strict=True):
-		body.append(chromosomes.render_path(chromatid.id, chromatid, f'M {x} 24 V 296',
+		body.append(svg_tools.chromosomes.renderer.render_path(chromatid.id, chromatid, f'M {x} 24 V 296',
 			width=23, palette=palette, texture=False, draw_centromeres=False).fragment)
 	body.append('<g id="cohesin" fill="none" stroke="#935D00" stroke-width="7">')
 	for y in (64, 116, 190, 254):
@@ -162,8 +165,10 @@ def _c40(output: Path) -> None:
 		('M-11 9 Q-21 -10 11 -8', '#C45462'),
 		('M-18 0 L18 0', '#697AA6'),
 	)
-	models = tuple(topology.chromosome(f'c40-type-{index}', length=svgpathtools.parse_path(pose).length())
-		for index, (pose, _) in enumerate(types, 1))
+	models = tuple(
+		svg_tools.chromosomes.topology.chromosome(f'c40-type-{index}', length=svgpathtools.parse_path(pose).length())
+		for index, (pose, _) in enumerate(types, 1)
+	)
 	palette = _palette(((model,) for model in models), (color for _, color in types))
 	body = []
 	for sets, x, y, label in (
@@ -178,8 +183,8 @@ def _c40(output: Path) -> None:
 			'fill="#F3F6F8" stroke="#647681" stroke-width="2"/>')
 		for row in range(sets):
 			for column, (model, (pose, _)) in enumerate(zip(models, types, strict=True)):
-				copy = topology.copy(model, f'{model.id}-{sets}-{row+1}')
-				part = chromosomes.render_path(copy.id, copy, pose, width=8, palette=palette, texture=False)
+				copy = svg_tools.chromosomes.topology.copy(model, f'{model.id}-{sets}-{row+1}')
+				part = svg_tools.chromosomes.renderer.render_path(copy.id, copy, pose, width=8, palette=palette, texture=False)
 				body.append(f'<g transform="translate({x+30+50*column} {y+25+36*row})">{part.fragment}</g>')
 		body.append('</g>')
 		body.append(drawing.text(x+230, y+height+(64 if sets == 1 else 45), label, size=26, color=INK))
@@ -190,15 +195,15 @@ def _c40(output: Path) -> None:
 
 def _c41(output: Path) -> None:
 	"""Trace unreduced gametes and the union of their unchanged chromosome complements."""
-	types = tuple(topology.chromosome(f'c41-{name}', length=length, centromere=.5)
+	types = tuple(svg_tools.chromosomes.topology.chromosome(f'c41-{name}', length=length, centromere=.5)
 		for name, length in (('blue', 61), ('red', 76), ('green', 43)))
 	parent = _diploid(types)
 	palette = _palette(parent, ('#617DE0', '#E66B58', '#57A68C'))
-	replicated = tuple(tuple(map(topology.replicate, group)) for group in parent)
+	replicated = tuple(tuple(map(svg_tools.chromosomes.topology.replicate, group)) for group in parent)
 	first_gamete = tuple(tuple(pair.first for pair in group) for group in replicated)
 	second_gamete = tuple(tuple(pair.second for pair in group) for group in replicated)
 	zygote = tuple(first + second for first, second in zip(first_gamete, second_gamete, strict=True))
-	topology.validate_conservation(_sisters(pair for group in replicated for pair in group),
+	svg_tools.chromosomes.topology.validate_conservation(_sisters(pair for group in replicated for pair in group),
 		tuple(model for group in zygote for model in group))
 
 	body = ['<defs><radialGradient id="c41-cell-fill" cx="30%" cy="25%" r="80%">'
@@ -240,12 +245,12 @@ def _c41(output: Path) -> None:
 
 def _c42(output: Path) -> None:
 	"""Show doubling after a division error, followed by meiosis and gamete fusion."""
-	types = tuple(topology.chromosome(f'c42-type-{index}', length=length, centromere=.5)
+	types = tuple(svg_tools.chromosomes.topology.chromosome(f'c42-type-{index}', length=length, centromere=.5)
 		for index, length in enumerate((94, 66, 42), 1))
 	parent = _diploid(types)
 	palette = _palette(parent, ('#9277BF',)*len(parent))
-	doubled = tuple(_sisters(map(topology.replicate, group)) for group in parent)
-	meiosis = tuple(tuple(map(topology.replicate, group)) for group in doubled)
+	doubled = tuple(_sisters(map(svg_tools.chromosomes.topology.replicate, group)) for group in parent)
+	meiosis = tuple(tuple(map(svg_tools.chromosomes.topology.replicate, group)) for group in doubled)
 	# One gamete from each of the two meiosis I cells is shown; their other gametes are implicit.
 	gamete_a = tuple((group[0].first, group[2].first) for group in meiosis)
 	gamete_b = tuple((group[1].second, group[3].second) for group in meiosis)
@@ -287,15 +292,20 @@ def _c42(output: Path) -> None:
 
 def _c43(output: Path) -> None:
 	"""Contrast doubling within one species with combining two species' genomes."""
-	a_types, b_types = (tuple(topology.chromosome(f'c43-{species}-{kind}', length=length, centromere=.5)
-		for kind, length in (('long', 112), ('short', 72))) for species in ('a', 'b'))
+	a_types, b_types = (
+		tuple(
+			svg_tools.chromosomes.topology.chromosome(f'c43-{species}-{kind}', length=length, centromere=0.5)
+			for kind, length in (('long', 112), ('short', 72))
+		)
+		for species in ('a', 'b')
+	)
 	a_groups, b_groups = _diploid(a_types), _diploid(b_types)
 	palette = _palette(a_groups + b_groups, ('#2D719E', '#B95040', '#7BA9CA', '#DE8E77'))
 	a_parent = tuple(chromatid for group in a_groups for chromatid in group)
 	b_parent = tuple(chromatid for group in b_groups for chromatid in group)
-	a_extra = tuple(topology.copy(model, f'{model.id}-extra') for model in a_parent)
-	a_hybrid = _sisters(map(topology.replicate, a_types))
-	b_hybrid = _sisters(map(topology.replicate, b_types))
+	a_extra = tuple(svg_tools.chromosomes.topology.copy(model, f'{model.id}-extra') for model in a_parent)
+	a_hybrid = _sisters(map(svg_tools.chromosomes.topology.replicate, a_types))
+	b_hybrid = _sisters(map(svg_tools.chromosomes.topology.replicate, b_types))
 	outline = ('M -139,-6 C -144,-66 -93,-101 -29,-103 C 40,-114 117,-85 137,-29 '
 		'C 162,40 111,94 44,104 C -29,121 -129,84 -139,-6 Z')
 	shadow = ('M -128,24 C -101,82 -27,100 41,90 C 91,84 124,57 137,26 '

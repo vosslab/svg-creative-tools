@@ -7,7 +7,7 @@ import pathlib
 # local repo modules
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 
@@ -23,12 +23,12 @@ def main(output_dir: pathlib.Path) -> None:
 			if child.get('data-source-centromere') == 'true':
 				x,y=float(child.get('cx')),float(child.get('cy'))
 				segments = (
-					svg_tools.chromosomes.Segment('', '#777777', 10),
-					svg_tools.chromosomes.Segment('', '#777777', 10),
+					svg_tools.chromosomes.renderer.Segment('', '#777777', 10),
+					svg_tools.chromosomes.renderer.Segment('', '#777777', 10),
 				)
-				model = svg_tools.chromosomes.Chromosome(
-					segments, centromeres=(svg_tools.chromosomes.Centromere(1),))
-				part = svg_tools.chromosomes.chromosome_path_part(
+				model = svg_tools.chromosomes.renderer.Chromosome(
+					segments, centromeres=(svg_tools.chromosomes.renderer.Centromere(1),))
+				part = svg_tools.chromosomes.renderer.chromosome_path_part(
 					f'marker-{parent.get("id")}-{int(y)}', model,
 					f'M{x-10} {y} H{x+10}', thickness=12, labels=False)
 				marker = next(node for node in svg_tools._xml.parse(part.fragment)
@@ -41,11 +41,11 @@ def main(output_dir: pathlib.Path) -> None:
 			i=int(child.get('data-shared-part'))
 			item=source['parts'][i]
 			segments = tuple(
-				svg_tools.chromosomes.Segment('', color, length)
+				svg_tools.chromosomes.renderer.Segment('', color, length)
 				for color, length in item['regions']
 			)
-			model = svg_tools.chromosomes.Chromosome(segments)
-			part = svg_tools.chromosomes.chromosome_path_part(
+			model = svg_tools.chromosomes.renderer.Chromosome(segments)
+			part = svg_tools.chromosomes.renderer.chromosome_path_part(
 				f'chromatid-{i}', model, item['path'], thickness=12, labels=False)
 			parent.insert(list(parent).index(child),svg_tools._xml.parse(part.fragment))
 			parent.remove(child)

@@ -5,7 +5,7 @@ import pathlib
 
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 DIRECTORY = pathlib.Path(__file__).resolve().parent
@@ -36,8 +36,8 @@ def main(output_dir: pathlib.Path) -> None:
 					continue
 				color = node.get('stroke')
 				width = float(node.get('stroke-width'))
-				model = svg_tools.chromosomes.Chromosome((svg_tools.chromosomes.Segment('', color, 1),))
-				part = svg_tools.chromosomes.chromosome_path_part(f'{name}-chromatid-{count-1}', model,
+				model = svg_tools.chromosomes.renderer.Chromosome((svg_tools.chromosomes.renderer.Segment('', color, 1),))
+				part = svg_tools.chromosomes.renderer.chromosome_path_part(f'{name}-chromatid-{count-1}', model,
 					node.get('d'), thickness=width, labels=False)
 				body = svg_tools._xml.parse(part.fragment)
 				if node.get('id'):

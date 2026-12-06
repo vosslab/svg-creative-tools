@@ -66,9 +66,10 @@ The apparatus recipe and 1200/320-pixel review renders live in the local scratch
 For source-addressed loci and centromeres, material operations, and poses from shape points,
 start with [CHROMOSOME_ENGINE.md](../docs/CHROMOSOME_ENGINE.md).
 
-Use [chromosomes.py](chromosomes.py) for schematic segments, colors, sizes, independently
-constructed sisters, condensation, and source-backed named cytobands. Follow the shared
-chromosome style in [SVG_VISUAL_STYLE.md](../docs/SVG_VISUAL_STYLE.md#chromosome-family-authority):
+The [chromosome models](chromosomes/models.py) represent schematic segments and source-backed
+cytobands. The [renderer](chromosomes/renderer.py) draws straight, curved, condensed, and paired
+forms. Follow the shared chromosome style in
+[SVG_VISUAL_STYLE.md](../docs/SVG_VISUAL_STYLE.md#chromosome-family-authority):
 BPQ black body outlines, modestly rounded gray ends, gene labels, and labelable rectangular
 centromeres. Production recipes compose shared bodies rather than defining silhouettes. Segment
 colors retain source identity throughout a composition.
@@ -77,11 +78,14 @@ colors retain source identity throughout a composition.
 import pathlib
 
 import svg_tools.drawing
-import svg_tools.chromosomes
+import svg_tools.chromosomes.models
+import svg_tools.chromosomes.renderer
 
 pathlib.Path("_temp").mkdir(exist_ok=True)
-rod = svg_tools.chromosomes.Chromosome((svg_tools.chromosomes.Segment("", "#00775F"),))
-layout = svg_tools.chromosomes.render_chromosome_layout(
+rod = svg_tools.chromosomes.models.Chromosome((
+	svg_tools.chromosomes.models.Segment("", "#00775F"),
+))
+layout = svg_tools.chromosomes.renderer.render_chromosome_layout(
 	"plain", rod, length=300, thickness=50, texture=False,
 )
 svg_tools.drawing.write_svg("_temp/plain.drawn.svg", layout.width + 20, layout.height + 20,
@@ -105,11 +109,11 @@ The full convention is
 [CHROMOSOME_GENE_LABELS.md](../docs/CHROMOSOME_GENE_LABELS.md).
 
 For a locus supplied in source drawing coordinates,
-`chromosome_surface.nearest_distance(path, point)` measures its arc distance on the
+`svg_tools.chromosomes.surface.nearest_distance(path, point)` measures its arc distance on the
 known chromosome centerline. Associate the locus with its chromosome explicitly;
 choosing the nearest chromosome in a crossing can attach it to the wrong chromatid.
 
-`chromosome_surface.smooth_centerline(path)` supplies the same tangent-continuous centerline
+`svg_tools.chromosomes.surface.smooth_centerline(path)` supplies the same tangent-continuous centerline
 used automatically by chromosome bodies and `Surface.path`. Recipes that derive band lengths,
 centromeres, or gene positions from geometry use this final path for those calculations.
 Already tangent-continuous paths retain their exact geometry. Keep enough space around bends
@@ -136,18 +140,18 @@ part transforms; the recipe owns biological annotations and connector meanings.
 Continue the example with a known centromere after segment two:
 
 ```python
-parent = svg_tools.chromosomes.Chromosome(tuple(
-	svg_tools.chromosomes.Segment(letter, "#8356A8", length)
+parent = svg_tools.chromosomes.models.Chromosome(tuple(
+	svg_tools.chromosomes.models.Segment(letter, "#8356A8", length)
 	for letter, length in zip("ABCDE", (70, 90, 60, 80, 100))
-), (svg_tools.chromosomes.Centromere(2),))
-shorter = svg_tools.chromosomes.delete_segments(parent, 3, 4)
-deleted = svg_tools.chromosomes.chromosome_part(
+), (svg_tools.chromosomes.models.Centromere(2),))
+shorter = svg_tools.chromosomes.models.delete_segments(parent, 3, 4)
+deleted = svg_tools.chromosomes.renderer.chromosome_part(
 	"deleted", shorter, junctions=(3,),
 )
-other = svg_tools.chromosomes.Chromosome(tuple(
-	svg_tools.chromosomes.Segment(letter, "#3479A8") for letter in "MNOPQ"
-), (svg_tools.chromosomes.Centromere(2),))
-product_a, product_b = svg_tools.chromosomes.reciprocal_translocation(parent, 3, other, 3)
+other = svg_tools.chromosomes.models.Chromosome(tuple(
+	svg_tools.chromosomes.models.Segment(letter, "#3479A8") for letter in "MNOPQ"
+), (svg_tools.chromosomes.models.Centromere(2),))
+product_a, product_b = svg_tools.chromosomes.models.reciprocal_translocation(parent, 3, other, 3)
 ```
 
 `render_chromosome_layout()` and `chromosome_part()` create straight forms. Their centromeres
@@ -166,14 +170,14 @@ material. Explicit length is useful for standalone placement. Recipes own cut ar
 
 ### Curved chromatid bodies
 
-Use `chromosomes.chromosome_path_part(name, chromosome, path_d, *, thickness=28,
+Use `svg_tools.chromosomes.renderer.chromosome_path_part(name, chromosome, path_d, *, thickness=28,
 closed=False, cut_ends=False, labels=True)` for a single authored curved chromatid. It follows
 the centerline with constant-width SVG strokes; thickness is per chromatid. Segment lengths
 give relative arc spans along one continuous centerline; source colors and local band boundaries
 follow the segments.
 
 ```python
-curved = svg_tools.chromosomes.chromosome_path_part(
+curved = svg_tools.chromosomes.renderer.chromosome_path_part(
 	"curved", parent, "M 30 90 C 120 10 210 170 300 90", thickness=28,
 )
 svg_tools.drawing.write_svg("_temp/curved.drawn.svg", 340, 190,
@@ -188,7 +192,7 @@ with `cut_ends`. Open/closed path geometry must agree with the flag. Recipes own
 spacing, crossing order, pairing and biological claims; the helper does not infer crossover
 mechanisms or turn separate homologs into sisters. Use the straight layout API for parallel sisters and source cytoband maps.
 
-Write completed artifacts with `drawing.write_svg()` so the normal SVG and XLink
+Write completed artifacts with `svg_tools.drawing.write_svg()` so the normal SVG and XLink
 namespaces survive XML composition.
 
 ### Named cytobands
@@ -196,10 +200,10 @@ namespaces survive XML composition.
 Load the bundled 44-row UCSC hg38 chromosome 7 map from the repository root:
 
 ```python
-model, records = svg_tools.chromosomes.read_cytobands(
-	pathlib.Path("svg_tools/data/chr7_hg38_cytobands.tsv"),
+model, records = svg_tools.chromosomes.models.read_cytobands(
+	pathlib.Path("svg_tools/chromosomes/data/chr7_hg38_cytobands.tsv"),
 )
-banded = svg_tools.chromosomes.render_chromosome_layout(
+banded = svg_tools.chromosomes.renderer.render_chromosome_layout(
 	"chr7", model, length=700, thickness=100, orientation="vertical",
 	texture=False, labels=False,
 )
@@ -228,7 +232,7 @@ starting at zero, with p then q arms and adjacent p/q `acen` rows. It rejects un
 Supported stains are white `gneg`, progressively darker `gpos25/50/75/100`, lavender `acen`,
 pale-blue `gvar` and teal `stalk`; the last fill does not add satellite anatomy. There is no
 runtime download. Source URL, retrieval date and checksum are recorded in
-[chr7_hg38_cytobands.provenance.json](data/chr7_hg38_cytobands.provenance.json).
+[chr7_hg38_cytobands.provenance.json](chromosomes/data/chr7_hg38_cytobands.provenance.json).
 The bundled intervals are approximate cytoband positions, not precise CFTR
 molecular coordinates. The schematic `17q41.3` teaching exercise is not a real chromosome 17 map.
 
@@ -238,11 +242,12 @@ For DNA exons and introns, use the separate [gene_tracks.py](gene_tracks.py):
 
 ```python
 import svg_tools.gene_tracks
+import svg_tools.chromosomes.models
 
 exons = (
-	svg_tools.chromosomes.Segment("1", "#3479A8", 80),
-	svg_tools.chromosomes.Segment("2", "#3479A8", 60),
-	svg_tools.chromosomes.Segment("3", "#3479A8", 90),
+	svg_tools.chromosomes.models.Segment("1", "#3479A8", 80),
+	svg_tools.chromosomes.models.Segment("2", "#3479A8", 60),
+	svg_tools.chromosomes.models.Segment("3", "#3479A8", 90),
 )
 genomic, genomic_width, exon_starts = svg_tools.gene_tracks.gene_track_svg(
 	"genomic", exons, (50, 70),
@@ -266,13 +271,21 @@ The [earlier specimen](../gallery/chromosome_tool.drawn.svg) records the first a
 to the sister form and rearrangement examples.
 
 The `make_banded_chromosomes_1_3(path)` recipe uses the three hg38 source TSVs
-`data/chr1_hg38_cytobands.tsv`, `data/chr2_hg38_cytobands.tsv`, and
-`data/chr3_hg38_cytobands.tsv`; portable source and retrieval details are in
-[data/chr1_2_3_hg38_cytobands.provenance.json](data/chr1_2_3_hg38_cytobands.provenance.json).
+`chromosomes/data/chr1_hg38_cytobands.tsv`, `chromosomes/data/chr2_hg38_cytobands.tsv`, and
+`chromosomes/data/chr3_hg38_cytobands.tsv`; portable source and retrieval details are in
+[chromosomes/data/chr1_2_3_hg38_cytobands.provenance.json](chromosomes/data/chr1_2_3_hg38_cytobands.provenance.json).
 Regenerate to a scratch path from the repository root:
 
 ```sh
-source source_me.sh && python3 -c 'import pathlib; import svg_tools.chromosome_examples as e; e.make_banded_chromosomes_1_3(pathlib.Path("_temp/banded_chromosomes_1_3.drawn.svg"))'
+source source_me.sh && python3 - <<'PYTHON'
+import pathlib
+
+import svg_tools.chromosomes.examples
+
+svg_tools.chromosomes.examples.make_banded_chromosomes_1_3(
+	pathlib.Path("_temp/banded_chromosomes_1_3.drawn.svg"),
+)
+PYTHON
 ```
 
 The 187 true intervals share one genomic scale; 46 band labels, 16 region numbers, six arm
@@ -285,11 +298,11 @@ The helper adapts the useful Biology Problems visual style in SVG: continuous ou
 subtle terminal treatment, rectangular centromeres, segment colors, bands, and explicit joins.
 Recipes own pairing, exchange, layering, telomere relationships, and all biological claims.
 
-The durable recipe is [chromosome_examples.py](chromosome_examples.py). From the
+The durable recipe is [chromosome examples](chromosomes/examples.py). From the
 repository root, use the repository bootstrap:
 
 ```bash
-source source_me.sh && python3 -m svg_tools.chromosome_examples _temp/chromosome_tool_v2.drawn.svg
+source source_me.sh && python3 -m svg_tools.chromosomes.examples _temp/chromosome_tool_v2.drawn.svg
 ```
 
 The default destination is `gallery/chromosome_tool_v2.drawn.svg`. Pass an explicit

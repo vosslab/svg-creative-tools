@@ -78,10 +78,10 @@ Four files have separate origins from the gallery build. The earlier specimen is
 chromosome 7 specimen is [chromosome_tool_v2.drawn.svg](../gallery/chromosome_tool_v2.drawn.svg).
 The historical comparison images are [before_after_gallery.webp](../gallery/before_after_gallery.webp)
 and [before_after_details.webp](../gallery/before_after_details.webp). To regenerate the chromosome 7
-specimen in scratch, use its own recipe. [chromosome_examples.py](../svg_tools/chromosome_examples.py)
+specimen in scratch, use its own recipe. [chromosome examples](../svg_tools/chromosomes/examples.py)
 
 ```sh
-source source_me.sh && python3 -m svg_tools.chromosome_examples _temp/chromosome_tool_v2.drawn.svg
+source source_me.sh && python3 -m svg_tools.chromosomes.examples _temp/chromosome_tool_v2.drawn.svg
 ```
 
 ## Normalize a viewport

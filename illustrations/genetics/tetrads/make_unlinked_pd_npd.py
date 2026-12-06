@@ -9,7 +9,7 @@ import pathlib
 # local repo modules
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 BASE = pathlib.Path(__file__).resolve().parent
@@ -24,10 +24,10 @@ def main(output_dir: pathlib.Path) -> None:
 	models = json.loads((DATA / 'unlinked_pd_npd_models.json').read_text())
 	for model in models:
 		group = root.find(".//{%s}g[@id='%s']" % (NS, model['id']))
-		chromosome = svg_tools.chromosomes.Chromosome((
-			svg_tools.chromosomes.Segment(model['id'], model['color']),
+		chromosome = svg_tools.chromosomes.renderer.Chromosome((
+			svg_tools.chromosomes.renderer.Segment(model['id'], model['color']),
 		))
-		part = svg_tools.chromosomes.chromosome_path_part(
+		part = svg_tools.chromosomes.renderer.chromosome_path_part(
 			model['id'] + '-body', chromosome, model['path'], thickness=28, labels=False,
 		)
 		group.set('data-chromatid', 'true')

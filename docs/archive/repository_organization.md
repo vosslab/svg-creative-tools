@@ -41,7 +41,7 @@ centromeres. Fit the whole composition, including strokes, inside the viewport.
 
 | File or directory | Intended change | Canonical source for generated output |
 | --- | --- | --- |
-| `svg_tools/examples/placement.py`, `gallery/` | Adjust the demo's proportions and framing. Review and refresh intentionally current gallery outputs. | `svg_tools/examples/build_gallery.py` calls the component examples. `svg_tools/chromosome_examples.py` owns the separate chromosome 7 recipe. |
+| `svg_tools/examples/placement.py`, `gallery/` | Adjust the demo's proportions and framing. Review and refresh intentionally current gallery outputs. | `svg_tools/examples/build_gallery.py` calls the component examples. `svg_tools/chromosome_examples.py` (now `svg_tools/chromosomes/examples.py`) owns the separate chromosome 7 recipe. |
 | `docs/USAGE.md` | Explain directory roles, SVG file roles, and the scope of the gallery rebuild. Name the historical or separately generated assets. | Gallery builder and collection indexes |
 | `illustrations/genetics/README.md`, `illustrations/biotech/README.md` | Link representative runnable recipes by subject with invocation, output shape, and input or provenance requirements. | Each recipe's entry point and source notes |
 | `docs/GRAPHIFY.md`, `docs/GRAPHIFY_map.svg` | Retire the unrelated generated map. | `devel/graphify_map_repo.py` publishes a map when this checkout has graph data. |

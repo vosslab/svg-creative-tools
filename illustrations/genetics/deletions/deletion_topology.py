@@ -3,9 +3,9 @@
 import base64
 from pathlib import Path
 
-from svg_tools import chromosome_topology as topology
+import svg_tools.chromosomes.topology
 from svg_tools import drawing
-from svg_tools import chromosomes
+import svg_tools.chromosomes.renderer
 
 
 FONT = 'Atkinson Hyperlegible Next'
@@ -15,10 +15,10 @@ MISSING = '#CC0066'
 
 
 #============================================
-def gene_card_palette(model: topology.Chromatid) -> dict[tuple[str, str], str]:
+def gene_card_palette(model: svg_tools.chromosomes.topology.Chromatid) -> dict[tuple[str, str], str]:
 	"""Give the deletion figures white gene cards."""
 	return {(gene.source_id, gene.locus_id): '#FFFFFF'
-		for gene in topology.project_genes(model)}
+		for gene in svg_tools.chromosomes.topology.project_genes(model)}
 
 
 #============================================
@@ -31,18 +31,18 @@ def _label(x: float, y: float, value: str, size: float, *, anchor: str = 'middle
 def deletion_overview(output_dir: Path) -> None:
 	"""Draw the source deletion as conserved material instead of unrelated rods."""
 	labels = 'ABCDEFGH'
-	intact = topology.chromosome('deletion-source', length=512, centromere=5/8,
+	intact = svg_tools.chromosomes.topology.chromosome('deletion-source', length=512, centromere=5/8,
 		genes={label: (index+.5)/8 for index, label in enumerate(labels)},
 		regions=tuple((index/8, label) for index, label in enumerate(labels)))
-	left, remainder = topology.split(intact, 3/8)
-	removed, right = topology.split(remainder, 1/5)
-	deleted = topology.join(left, right)
-	topology.validate_conservation((intact,), (deleted, removed))
+	left, remainder = svg_tools.chromosomes.topology.split(intact, 3/8)
+	removed, right = svg_tools.chromosomes.topology.split(remainder, 1/5)
+	deleted = svg_tools.chromosomes.topology.join(left, right)
+	svg_tools.chromosomes.topology.validate_conservation((intact,), (deleted, removed))
 	palette = {(intact.id, label): '#460a5c' if label == 'D' else '#b731e7'
 		for label in labels}
 	body = []
 	for name, model, y in (('before', intact, 94), ('after', deleted, 183)):
-		part = chromosomes.render_path(name, model, f'M218 {y} H{218+model.length:g}',
+		part = svg_tools.chromosomes.renderer.render_path(name, model, f'M218 {y} H{218+model.length:g}',
 			width=36, palette=palette, gene_palette=gene_card_palette(model), marker_size=(20, 45))
 		body.extend((_label(48, y+10, name.capitalize(), 32, anchor='start'), part.fragment))
 		if model is intact:
@@ -61,9 +61,9 @@ def quantitative_map(output_dir: Path) -> None:
 		_label(890, 244, 'centromere', 20, anchor='start', color='#72508C')]
 	for name, x, start, stop in (('X', 105, 42, 250), ('Y', 280, 72, 475),
 		('2', 455, 42, 460), ('3', 625, 30, 510), ('4', 805, 242, 250)):
-		model = topology.chromosome(f'map-{name}', length=stop-start,
+		model = svg_tools.chromosomes.topology.chromosome(f'map-{name}', length=stop-start,
 			centromere=(250-start)/(stop-start))
-		part = chromosomes.render_path(model.id, model, f'M{x} {start} V{stop}', width=14,
+		part = svg_tools.chromosomes.renderer.render_path(model.id, model, f'M{x} {start} V{stop}', width=14,
 			palette={(model.id, 'body'): MAP_BODY}, draw_centromeres=False)
 		cx, cy = part.anchors['centromere']
 		body.extend((part.fragment, f'<ellipse cx="{cx:g}" cy="{cy:g}" rx="11" ry="6" '
@@ -98,17 +98,17 @@ def polytene_mixed(output_dir: Path, source_image: bytes) -> None:
 		'width="663" height="500"/>', '<rect x="183" y="42" width="151" height="133" fill="white"/>']
 	for side in range(2):
 		for chromosome, x, tip in (('2', 207+side*18, 231+side*18), ('3', 293+side*18, 269+side*18)):
-			model = topology.chromosome(f'inset-{chromosome}-{side}', length=1)
-			body.append(chromosomes.render_path(model.id, model,
+			model = svg_tools.chromosomes.topology.chromosome(f'inset-{chromosome}-{side}', length=1)
+			body.append(svg_tools.chromosomes.renderer.render_path(model.id, model,
 				f'M{x} 59 C{x} 70 {tip} 78 {tip} 88 C{tip} 98 {x} 109 {x} 122', width=8,
 				palette={(model.id, 'body'): MAP_BODY}).fragment)
-		model = topology.chromosome(f'inset-4-{side}', length=1)
-		body.append(chromosomes.render_path(model.id, model, f'M{253+side*10} 88 V89', width=5,
+		model = svg_tools.chromosomes.topology.chromosome(f'inset-4-{side}', length=1)
+		body.append(svg_tools.chromosomes.renderer.render_path(model.id, model, f'M{253+side*10} 88 V89', width=5,
 			palette={(model.id, 'body'): MAP_BODY}).fragment)
 	for name, color, path in (('inset-X', '#086898', 'M246 116 V146'),
 		('inset-Y', '#417521', 'M262 146 C262 132 266 120 275 124')):
-		model = topology.chromosome(name, length=1)
-		body.append(chromosomes.render_path(name, model, path, width=8,
+		model = svg_tools.chromosomes.topology.chromosome(name, length=1)
+		body.append(svg_tools.chromosomes.renderer.render_path(name, model, path, width=8,
 			palette={(name, 'body'): color}).fragment)
 	for x, y, value in ((188, 57, 'R'), (188, 133, 'L'), (321, 57, 'R'), (321, 133, 'L'),
 		(209, 96, '2'), (295, 96, '3'), (253, 77, '4'), (242, 169, 'X'), (258, 169, 'Y')):
@@ -119,15 +119,22 @@ def polytene_mixed(output_dir: Path, source_image: bytes) -> None:
 
 
 #============================================
-def _reference(name: str, left: float, right: float, starts: list[tuple[float, str]]) -> topology.Chromatid:
+def _reference(
+	name: str, left: float, right: float, starts: list[tuple[float, str]]
+) -> svg_tools.chromosomes.topology.Chromatid:
 	stops = [x for x, _ in starts[1:]] + [right]
-	regions = tuple(topology.Region(label, start-left, stop-left) for (start, label), stop in zip(starts, stops))
-	source = topology.SourceMaterial(name, right-left, regions, (), ())
-	return topology.Chromatid(name, (topology.Span(source, name, 0, source.length),))
+	regions = tuple(
+		svg_tools.chromosomes.topology.Region(label, start - left, stop - left)
+		for (start, label), stop in zip(starts, stops)
+	)
+	source = svg_tools.chromosomes.topology.SourceMaterial(name, right-left, regions, (), ())
+	return svg_tools.chromosomes.topology.Chromatid(
+		name, (svg_tools.chromosomes.topology.Span(source, name, 0, source.length),)
+	)
 
 
 #============================================
-def _evidence_row(reference: topology.Chromatid, name: str, y: float, left: float,
+def _evidence_row(reference: svg_tools.chromosomes.topology.Chromatid, name: str, y: float, left: float,
 		interval: tuple[float, float] | None = None, expected: tuple[str, ...] | None = None) -> str:
 	source = reference.spans[0].source
 	palette = {(source.id, region.id): '#666666' for region in source.regions}
@@ -135,10 +142,14 @@ def _evidence_row(reference: topology.Chromatid, name: str, y: float, left: floa
 	marker = ''
 	if interval:
 		start, stop = interval
-		left_arm, rest = topology.split(reference, (start-left)/reference.length)
-		missing, right_arm = topology.split(rest, (stop-start)/rest.length)
-		topology.validate_conservation((reference,), (left_arm, missing, right_arm))
-		if expected and tuple(region.region_id for region in topology.project_regions(missing)) != expected:
+		left_arm, rest = svg_tools.chromosomes.topology.split(reference, (start-left)/reference.length)
+		missing, right_arm = svg_tools.chromosomes.topology.split(rest, (stop-start)/rest.length)
+		svg_tools.chromosomes.topology.validate_conservation((reference,), (left_arm, missing, right_arm))
+		if (
+			expected
+			and tuple(region.region_id for region in svg_tools.chromosomes.topology.project_regions(missing))
+			!= expected
+		):
 			raise ValueError(f'{name} does not delete {expected}')
 		retained = left_arm, right_arm
 		marker = (
@@ -148,7 +159,7 @@ def _evidence_row(reference: topology.Chromatid, name: str, y: float, left: floa
 	parts = []
 	for index, piece in enumerate(retained):
 		span, = piece.spans
-		parts.append(chromosomes.render_path(f'{name}-{index}', piece,
+		parts.append(svg_tools.chromosomes.renderer.render_path(f'{name}-{index}', piece,
 			f'M{left+span.start:g} {y:g} H{left+span.stop:g}', width=25, palette=palette).fragment)
 	return f'<g id="{name}"><g data-layer="retained-dna">{"".join(parts)}</g>{marker}</g>'
 

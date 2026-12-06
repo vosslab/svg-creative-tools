@@ -7,7 +7,7 @@ import pathlib
 # local repo modules
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
+import svg_tools.chromosomes.renderer
 import svg_tools.drawing
 
 
@@ -25,16 +25,18 @@ def main(output_dir: pathlib.Path) -> None:
 			i=int(child.get('data-shared-part'))
 			item=source['parts'][i]
 			segments = tuple(
-				svg_tools.chromosomes.Segment('', color, length)
+				svg_tools.chromosomes.renderer.Segment('', color, length)
 				for color, length in item['regions']
 			)
 			centromeres = (
 				() if item['center'] is None
-				else (svg_tools.chromosomes.Centromere(item['center']),)
+				else (svg_tools.chromosomes.renderer.Centromere(item['center']),)
 			)
-			model = svg_tools.chromosomes.Chromosome(
+			model = svg_tools.chromosomes.renderer.Chromosome(
 				segments, centromeres=centromeres)
-			part=svg_tools.chromosomes.chromosome_path_part(f'chromatid-{i}',model,item['path'],thickness=9.5,labels=False)
+			part = svg_tools.chromosomes.renderer.chromosome_path_part(
+				f'chromatid-{i}', model, item['path'], thickness=9.5, labels=False
+			)
 			parent.insert(list(parent).index(child),svg_tools._xml.parse(part.fragment))
 			parent.remove(child)
 	out = output_dir / 'double_crossover_meiosis.drawn.svg'

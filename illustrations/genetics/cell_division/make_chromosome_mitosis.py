@@ -8,8 +8,8 @@ import svgpathtools
 
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosomes
-import svg_tools.chromosome_surface
+import svg_tools.chromosomes.renderer
+import svg_tools.chromosomes.surface
 import svg_tools.drawing
 
 
@@ -28,17 +28,21 @@ def chromosome(name: str, chromatids: int, path_d: str | None,
 		# checkpoint art).  Keep it as the shared hollow marker rather than
 		# replacing it with an unmarked rod.
 		segments = (
-			svg_tools.chromosomes.Segment('', '#56529A', centromere_fraction),
-			svg_tools.chromosomes.Segment('', '#56529A', 1-centromere_fraction))
-		model = svg_tools.chromosomes.Chromosome(segments, centromeres=(svg_tools.chromosomes.Centromere(1),))
+			svg_tools.chromosomes.renderer.Segment('', '#56529A', centromere_fraction),
+			svg_tools.chromosomes.renderer.Segment('', '#56529A', 1-centromere_fraction))
+		model = svg_tools.chromosomes.renderer.Chromosome(
+			segments, centromeres=(svg_tools.chromosomes.renderer.Centromere(1),)
+		)
 	else:
-		segments = (svg_tools.chromosomes.Segment('', '#56529A'),
-			svg_tools.chromosomes.Segment('', '#56529A'))
-		model = svg_tools.chromosomes.Chromosome(segments, centromeres=(svg_tools.chromosomes.Centromere(1),))
+		segments = (svg_tools.chromosomes.renderer.Segment('', '#56529A'),
+			svg_tools.chromosomes.renderer.Segment('', '#56529A'))
+		model = svg_tools.chromosomes.renderer.Chromosome(
+			segments, centromeres=(svg_tools.chromosomes.renderer.Centromere(1),)
+		)
 	if chromatids == 1 and path_d:
-		return svg_tools.chromosomes.chromosome_path_part(name, model, path_d,
+		return svg_tools.chromosomes.renderer.chromosome_path_part(name, model, path_d,
 			thickness=thickness, labels=False).fragment
-	part = svg_tools.chromosomes.chromosome_part(name, model, length=length,
+	part = svg_tools.chromosomes.renderer.chromosome_part(name, model, length=length,
 		thickness=thickness/2.2, orientation='horizontal', sisters=True, texture=False, labels=False)
 	return f'<g transform="translate({-length/2} {-thickness/2})">' + part.fragment + '</g>'
 
@@ -74,8 +78,8 @@ def source_centromere_fraction(group: lxml.etree._Element, path_d: str) -> float
 	if ellipse is None:
 		return .5
 	marker = complex(float(ellipse.attrib['cx']), float(ellipse.attrib['cy']))
-	path = svg_tools.chromosome_surface.smooth_centerline(svgpathtools.parse_path(path_d))
-	return max(.001, min(.999, svg_tools.chromosome_surface.nearest_distance(path, marker)/path.length()))
+	path = svg_tools.chromosomes.surface.smooth_centerline(svgpathtools.parse_path(path_d))
+	return max(.001, min(.999, svg_tools.chromosomes.surface.nearest_distance(path, marker)/path.length()))
 
 
 def svg_fragment(fragment: str) -> lxml.etree._Element:

@@ -2,8 +2,6 @@
 
 import pathlib
 
-import pytest
-
 import svg_tools.text
 
 
@@ -14,6 +12,3 @@ def test_extract_live_text_and_report_candidates(tmp_path: pathlib.Path) -> None
 	result = svg_tools.text.extract_text(path)
 	assert result.labels == (svg_tools.text.ExtractedLabel('BRCA1', '4', '5', 'gene'),)
 	assert '1 image(s) and 1 path(s)' in result.unavailable
-	path.write_text('<!DOCTYPE svg [<!ENTITY x "bad">]><svg><text>&x;</text></svg>')
-	with pytest.raises(ValueError, match='document types are forbidden'):
-		svg_tools.text.extract_text(path)

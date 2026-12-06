@@ -12,11 +12,11 @@ from pathlib import Path
 # Local repo modules
 import lxml.etree
 import svg_tools._xml
-import svg_tools.chromosome_topology as topology
+import svg_tools.chromosomes.topology
 import svg_tools.drawing
 from illustrations.genetics.deletions import deletion_topology
 from illustrations.genetics.deletions import direct_repeat_ring
-from svg_tools import chromosomes
+import svg_tools.chromosomes.renderer
 
 NS = '{http://www.w3.org/2000/svg}'
 
@@ -340,7 +340,7 @@ BACKDROP_PATHS = {
 }
 
 def _model_from_regions(name: str, regions: list[tuple[str, str, float]],
-	centromere: int | None) -> tuple[topology.Chromatid, dict[tuple[str, str], str]]:
+	centromere: int | None) -> tuple[svg_tools.chromosomes.topology.Chromatid, dict[tuple[str, str], str]]:
 	"""Translate the source's labelled rod into immutable shared-model material."""
 	length = sum(length for _, _, length in regions)
 	starts = []
@@ -348,55 +348,57 @@ def _model_from_regions(name: str, regions: list[tuple[str, str, float]],
 	for index, (label, color, segment_length) in enumerate(regions):
 		starts.append((position, f'region-{index}', label, color, segment_length))
 		position += segment_length
-	source_regions = tuple(topology.Region(region_id, start, start + segment_length)
+	source_regions = tuple(svg_tools.chromosomes.topology.Region(region_id, start, start + segment_length)
 		for start, region_id, _, _, segment_length in starts)
-	genes = tuple(topology.Gene(f'locus-{index}', start + segment_length / 2, label)
+	genes = tuple(svg_tools.chromosomes.topology.Gene(f'locus-{index}', start + segment_length / 2, label)
 		for index, (start, _, label, _, segment_length) in enumerate(starts) if label)
 	sites = () if centromere is None else (
-		topology.CentromericSite(f'{name}.cen', starts[centromere][0]),)
-	source = topology.SourceMaterial(name, length, source_regions, genes, sites)
-	model = topology.Chromatid(name, (topology.Span(source, name, 0, length),))
+		svg_tools.chromosomes.topology.CentromericSite(f'{name}.cen', starts[centromere][0]),)
+	source = svg_tools.chromosomes.topology.SourceMaterial(name, length, source_regions, genes, sites)
+	model = svg_tools.chromosomes.topology.Chromatid(name, (svg_tools.chromosomes.topology.Span(source, name, 0, length),))
 	palette = {(name, region_id): color for _, region_id, _, color, _ in starts}
 	return model, palette
 
 
-def _palette(model: topology.Chromatid,
+def _palette(model: svg_tools.chromosomes.topology.Chromatid,
 	sources: dict[str, dict[str, str]]) -> dict[tuple[str, str], str]:
 	"""Carry each source's authored region colors into a derived product."""
 	return {(span.source.id, region.id): sources[span.source.id][region.id]
 		for span in model.spans for region in span.source.regions}
 
 
-def _derived_rods() -> dict[str, tuple[topology.Chromatid, dict[tuple[str, str], str]]]:
+def _derived_rods() -> dict[str, tuple[svg_tools.chromosomes.topology.Chromatid, dict[tuple[str, str], str]]]:
 	"""Build every displayed rearrangement from the source rod it depicts."""
-	def source(stem: str, index: int) -> tuple[topology.Chromatid, dict[str, dict[str, str]]]:
+	def source(stem: str, index: int) -> tuple[svg_tools.chromosomes.topology.Chromatid, dict[str, dict[str, str]]]:
 		name, regions, centromere, _thickness, _joins = MODELS[stem][index]
 		model, palette = _model_from_regions(name, regions, centromere)
 		return model, {name: {region_id: color for (source_id, region_id), color in palette.items()
 			if source_id == name}}
 
-	def finish(model: topology.Chromatid,
-		sources: dict[str, dict[str, str]]) -> tuple[topology.Chromatid, dict[tuple[str, str], str]]:
-		if len(topology.project_centromeres(model)) != 1:
+	def finish(model: svg_tools.chromosomes.topology.Chromatid,
+		sources: dict[str, dict[str, str]]) -> tuple[svg_tools.chromosomes.topology.Chromatid, dict[tuple[str, str], str]]:
+		if len(svg_tools.chromosomes.topology.project_centromeres(model)) != 1:
 			raise ValueError(f'{model.id} must display exactly one centromere')
 		return model, _palette(model, sources)
 
 	rods = {}
 	before, colors = source('duplication_overview', 0)
-	left, rest = topology.split(before, 1 / 8)
-	bc, right = topology.split(rest, 2 / 7)
-	after = topology.join(left, topology.copy(bc, 'duplication-copy'), bc, right)
-	if tuple(gene.allele for gene in topology.project_genes(after)) != tuple('ABCBCDEFGH'):
+	left, rest = svg_tools.chromosomes.topology.split(before, 1 / 8)
+	bc, right = svg_tools.chromosomes.topology.split(rest, 2 / 7)
+	after = svg_tools.chromosomes.topology.join(
+		left, svg_tools.chromosomes.topology.copy(bc, 'duplication-copy'), bc, right
+	)
+	if tuple(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(after)) != tuple('ABCBCDEFGH'):
 		raise ValueError('Duplication must retain ABCBCDEFGH source order')
 	rods['duplication-before'] = finish(before, colors)
 	rods['duplication-after'] = finish(after, colors)
 
 	before, colors = source('inversion_overview', 0)
-	left, rest = topology.split(before, 1 / 8)
-	bcd, right = topology.split(rest, 3 / 7)
-	after = topology.join(left, topology.reverse(bcd), right)
-	topology.validate_conservation((before,), (after,))
-	if tuple(gene.allele for gene in topology.project_genes(after)) != tuple('ADCBEFGH'):
+	left, rest = svg_tools.chromosomes.topology.split(before, 1 / 8)
+	bcd, right = svg_tools.chromosomes.topology.split(rest, 3 / 7)
+	after = svg_tools.chromosomes.topology.join(left, svg_tools.chromosomes.topology.reverse(bcd), right)
+	svg_tools.chromosomes.topology.validate_conservation((before,), (after,))
+	if tuple(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(after)) != tuple('ADCBEFGH'):
 		raise ValueError('Inversion must retain ADCBEFGH source order')
 	rods['inversion-before'] = finish(before, colors)
 	rods['inversion-after'] = finish(after, colors)
@@ -404,13 +406,13 @@ def _derived_rods() -> dict[str, tuple[topology.Chromatid, dict[tuple[str, str],
 	first, first_colors = source('translocation_overview', 0)
 	second, second_colors = source('translocation_overview', 1)
 	colors = first_colors | second_colors
-	first_left, first_right = topology.split(first, 2 / 8)
-	second_left, second_right = topology.split(second, 3 / 6)
-	product_first = topology.join(second_left, first_right)
-	product_second = topology.join(first_left, second_right)
-	topology.validate_conservation((first, second), (product_first, product_second))
-	if (tuple(gene.allele for gene in topology.project_genes(product_first)) != tuple('MNOCDEFGH')
-		or tuple(gene.allele for gene in topology.project_genes(product_second)) != tuple('ABPQR')):
+	first_left, first_right = svg_tools.chromosomes.topology.split(first, 2 / 8)
+	second_left, second_right = svg_tools.chromosomes.topology.split(second, 3 / 6)
+	product_first = svg_tools.chromosomes.topology.join(second_left, first_right)
+	product_second = svg_tools.chromosomes.topology.join(first_left, second_right)
+	svg_tools.chromosomes.topology.validate_conservation((first, second), (product_first, product_second))
+	if (tuple(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(product_first)) != tuple('MNOCDEFGH')
+		or tuple(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(product_second)) != tuple('ABPQR')):
 		raise ValueError('Reciprocal translocation must exchange the specified termini')
 	rods['translocation-before-1'] = finish(first, colors)
 	rods['translocation-before-2'] = finish(second, colors)
@@ -418,52 +420,96 @@ def _derived_rods() -> dict[str, tuple[topology.Chromatid, dict[tuple[str, str],
 	rods['translocation-after-2'] = finish(product_second, colors)
 
 	intact, wild_colors = source('deletion_parent', 0)
-	left, rest = topology.split(intact, 3 / 7)
-	missing, right = topology.split(rest, 3 / 4)
-	deleted = topology.join(left, right)
-	topology.validate_conservation((intact,), (deleted, missing))
-	if tuple(gene.allele for gene in topology.project_genes(deleted)) != ('a+', 'b+', 'f+'):
+	left, rest = svg_tools.chromosomes.topology.split(intact, 3 / 7)
+	missing, right = svg_tools.chromosomes.topology.split(rest, 3 / 4)
+	deleted = svg_tools.chromosomes.topology.join(left, right)
+	svg_tools.chromosomes.topology.validate_conservation((intact,), (deleted, missing))
+	if tuple(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(deleted)) != ('a+', 'b+', 'f+'):
 		raise ValueError('Deletion must retain the left arm and a+, b+, f+')
 	rods['parent-intact'] = finish(intact, wild_colors)
 	rods['parent-deleted'] = finish(deleted, wild_colors)
 
-	tester = topology.homolog(intact, 'tester-source', alleles={
+	tester = svg_tools.chromosomes.topology.homolog(intact, 'tester-source', alleles={
 		f'locus-{index}': label + '-' for index, label in enumerate('abcdef', 1)})
 	tester_colors = {'tester-source': next(iter(wild_colors.values()))}
-	if tuple(gene.allele for gene in topology.project_genes(tester)) != tuple(label + '-' for label in 'abcdef'):
+	if tuple(gene.allele for gene in svg_tools.chromosomes.topology.project_genes(tester)) != tuple(
+		label + '-' for label in 'abcdef'
+	):
 		raise ValueError('Tester must retain six recessive alleles')
-	rods['tester-1'] = finish(topology.copy(tester, 'tester-1'), tester_colors)
-	rods['tester-2'] = finish(topology.copy(tester, 'tester-2'), tester_colors)
+	rods['tester-1'] = finish(svg_tools.chromosomes.topology.copy(tester, 'tester-1'), tester_colors)
+	rods['tester-2'] = finish(svg_tools.chromosomes.topology.copy(tester, 'tester-2'), tester_colors)
 
-	progeny_intact = topology.copy(intact, 'progeny-intact')
-	progeny_deleted = topology.copy(deleted, 'progeny-deleted')
-	rods.update({
-		'progeny-wildtype-mutant': finish(topology.copy(tester, 'progeny-wild-tester'), tester_colors),
-		'progeny-wildtype-intact': finish(progeny_intact, wild_colors),
-		'progeny-deletion-mutant': finish(topology.copy(tester, 'progeny-deletion-tester'), tester_colors),
-		'progeny-deletion-deleted': finish(progeny_deleted, wild_colors),
-	})
+	progeny_intact = svg_tools.chromosomes.topology.copy(intact, 'progeny-intact')
+	progeny_deleted = svg_tools.chromosomes.topology.copy(deleted, 'progeny-deleted')
+	rods.update(
+		{
+			'progeny-wildtype-mutant': finish(
+				svg_tools.chromosomes.topology.copy(tester, 'progeny-wild-tester'), tester_colors
+			),
+			'progeny-wildtype-intact': finish(progeny_intact, wild_colors),
+			'progeny-deletion-mutant': finish(
+				svg_tools.chromosomes.topology.copy(tester, 'progeny-deletion-tester'), tester_colors
+			),
+			'progeny-deletion-deleted': finish(progeny_deleted, wild_colors),
+		}
+	)
 
 	parent, parent_colors = source('deletion_testcross_outcomes', 0)
-	left, rest = topology.split(parent, 3 / 7)
-	missing, deleted = topology.split(rest, 3 / 4)
-	deleted = topology.join(left, deleted)
-	topology.validate_conservation((parent,), (deleted, missing))
-	tester = topology.homolog(parent, 'outcome-tester', alleles={
+	left, rest = svg_tools.chromosomes.topology.split(parent, 3 / 7)
+	missing, deleted = svg_tools.chromosomes.topology.split(rest, 3 / 4)
+	deleted = svg_tools.chromosomes.topology.join(left, deleted)
+	svg_tools.chromosomes.topology.validate_conservation((parent,), (deleted, missing))
+	tester = svg_tools.chromosomes.topology.homolog(parent, 'outcome-tester', alleles={
 		f'locus-{index}': label + '-' for index, label in enumerate('abcdef', 1)})
 	tester_colors = {'outcome-tester': next(iter(parent_colors.values()))}
 	for name, model, colors in (
 		('chromosome-parent-intact', parent, parent_colors),
 		('chromosome-parent-deleted', deleted, parent_colors),
-		('chromosome-tester-upper', topology.copy(tester, 'outcome-tester-upper'), tester_colors),
-		('chromosome-tester-lower', topology.copy(tester, 'outcome-tester-lower'), tester_colors),
-		('chromosome-gamete-intact', topology.copy(parent, 'outcome-gamete-intact'), parent_colors),
-		('chromosome-gamete-deleted', topology.copy(deleted, 'outcome-gamete-deleted'), parent_colors),
-		('chromosome-gamete-tester', topology.copy(tester, 'outcome-gamete-tester'), tester_colors),
-		('chromosome-offspring-wild-tester', topology.copy(tester, 'outcome-wild-tester'), tester_colors),
-		('chromosome-offspring-wild-intact', topology.copy(parent, 'outcome-wild-intact'), parent_colors),
-		('chromosome-offspring-uncovered-tester', topology.copy(tester, 'outcome-uncovered-tester'), tester_colors),
-		('chromosome-offspring-uncovered-deleted', topology.copy(deleted, 'outcome-uncovered-deleted'), parent_colors),
+		(
+			'chromosome-tester-upper',
+			svg_tools.chromosomes.topology.copy(tester, 'outcome-tester-upper'),
+			tester_colors,
+		),
+		(
+			'chromosome-tester-lower',
+			svg_tools.chromosomes.topology.copy(tester, 'outcome-tester-lower'),
+			tester_colors,
+		),
+		(
+			'chromosome-gamete-intact',
+			svg_tools.chromosomes.topology.copy(parent, 'outcome-gamete-intact'),
+			parent_colors,
+		),
+		(
+			'chromosome-gamete-deleted',
+			svg_tools.chromosomes.topology.copy(deleted, 'outcome-gamete-deleted'),
+			parent_colors,
+		),
+		(
+			'chromosome-gamete-tester',
+			svg_tools.chromosomes.topology.copy(tester, 'outcome-gamete-tester'),
+			tester_colors,
+		),
+		(
+			'chromosome-offspring-wild-tester',
+			svg_tools.chromosomes.topology.copy(tester, 'outcome-wild-tester'),
+			tester_colors,
+		),
+		(
+			'chromosome-offspring-wild-intact',
+			svg_tools.chromosomes.topology.copy(parent, 'outcome-wild-intact'),
+			parent_colors,
+		),
+		(
+			'chromosome-offspring-uncovered-tester',
+			svg_tools.chromosomes.topology.copy(tester, 'outcome-uncovered-tester'),
+			tester_colors,
+		),
+		(
+			'chromosome-offspring-uncovered-deleted',
+			svg_tools.chromosomes.topology.copy(deleted, 'outcome-uncovered-deleted'),
+			parent_colors,
+		),
 	):
 		rods[name] = finish(model, colors)
 	return rods
@@ -481,7 +527,7 @@ def render_rods(output_dir: Path) -> None:
 			# Keep the source's exact rod length and anchor positions, while leaving
 			# enough longitudinal space for locus cards between slim collars.
 			body_width = thickness * .65
-			part = chromosomes.render_path(name, model, f'M0 0 H{model.length}',
+			part = svg_tools.chromosomes.renderer.render_path(name, model, f'M0 0 H{model.length}',
 				width=body_width, palette=palette,
 				gene_palette=deletion_topology.gene_card_palette(model),
 				marker_size=(16, body_width * 1.3))
@@ -505,8 +551,8 @@ def path_body(
 		raise ValueError('Closed and locus-labelled paths are owned by the ring recipe')
 	model, palette = _model_from_regions(name, [('', color, length) for color, length in regions], None)
 	if cut:
-		model = topology.Chromatid(model.id, model.spans, ('break', 'break'))
-	part = chromosomes.render_path(name, model, path, width=thickness, palette=palette)
+		model = svg_tools.chromosomes.topology.Chromatid(model.id, model.spans, ('break', 'break'))
+	part = svg_tools.chromosomes.renderer.render_path(name, model, path, width=thickness, palette=palette)
 	parent.append(svg_tools._xml.parse('<g xmlns="http://www.w3.org/2000/svg">'+part.fragment+'</g>'))
 
 def write_svg(root: lxml.etree._Element, path: Path) -> None:

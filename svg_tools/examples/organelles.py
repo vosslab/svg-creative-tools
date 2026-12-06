@@ -4,6 +4,7 @@
 import pathlib
 
 import svg_tools.cells
+import svg_tools.organelles.parts
 import svg_tools.drawing
 import svg_tools.parts
 import svg_tools.text
@@ -30,7 +31,7 @@ LYSOSOME_CONTENTS = (
 #============================================
 def gallery_organelle(kind: str, width: float, height: float, color: str) -> svg_tools.parts.SvgPart:
 	"""Add schematic lysosome contents to the shared membrane part at either size."""
-	part = svg_tools.cells.organelle(kind=kind, width=width, height=height, color=color)
+	part = svg_tools.organelles.parts.organelle(kind=kind, width=width, height=height, color=color)
 	if kind == 'lysosome':
 		contents = (f'<g transform="scale({width / 100} {height / 100})" fill="#660033" fill-opacity=".64" '
 			f'data-role="lysosome-contents">{LYSOSOME_CONTENTS}</g>')
@@ -41,7 +42,7 @@ def gallery_organelle(kind: str, width: float, height: float, color: str) -> svg
 #============================================
 def gallery_nucleus() -> svg_tools.parts.SvgPart:
 	"""Place representative interphase chromatin and one nucleolus inside the envelope."""
-	envelope = svg_tools.cells.nucleus(width=130, height=115, color='#cbdcf0')
+	envelope = svg_tools.organelles.parts.nucleus(width=130, height=115, color='#cbdcf0')
 	contents = (
 		'<path data-role="chromatin" fill="#001966" fill-opacity=".12" '
 		'd="M -42 -20 C -39 -28 -29 -32 -24 -27 C -20 -23 -27 -20 -28 -16 '
