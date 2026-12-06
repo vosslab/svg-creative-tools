@@ -10,11 +10,11 @@ used during the review. [Gallery recipe](../svg_tools/examples/organelles.py)
 
 ## Mitochondrion
 
-An elongated section shows the smooth outer membrane and the continuous inner membrane
-folding into the matrix. Curved cristae leave open matrix between their tips. Their lumens
-open through junctions to the intermembrane space, so each fold must visibly connect to
-the inner boundary. Crista shape and packing can vary within a single mitochondrion, and
-mitochondria can form tubular networks.
+An elongated, curved tubule section shows a smooth outer membrane and one continuous
+inner membrane. Seven broad folds curve into the matrix from alternating stretches of that
+boundary. Their open tips leave matrix between folds and their short shaded walls keep
+the membrane topology visible. Crista shape and packing can vary within a mitochondrion,
+and mitochondria can form tubular networks.
 
 - Lodish et al., *Molecular Cell Biology*, 9th ed. (2021), sec. 12.3, Fig. 12-6 and
   "Mitochondria Are Dynamic Organelles." `Molecular_Cell_Biology-2021.md`,
@@ -24,10 +24,11 @@ mitochondria can form tubular networks.
 
 ## Chloroplast
 
-A lens-shaped section shows two envelope membranes around the stroma. Flattened
-thylakoids form local stacks called grana. Narrow unstacked stroma lamellae join the
-stacks, with openings at the illustrated joins to convey that the thylakoid lumen is
-continuous. Leave stroma visible between the network and the envelope.
+A lens-shaped, oblique section shows two envelope membranes around open stroma.
+Flattened thylakoids form three local grana. Broad, partly occluded stroma lamellae pass
+behind selected stacks to suggest their connected membrane system. The rendering uses
+overlap and shared color to communicate continuity. It does not make a measured claim
+about the exact positions of thylakoid openings in the section.
 
 - Lodish et al., *Molecular Cell Biology*, 9th ed. (2021), sec. 12.8, Fig. 12-33.
   `Molecular_Cell_Biology-2021.md`, lines 14853-14864.
@@ -39,11 +40,12 @@ continuous. Leave stroma visible between the network and the envelope.
 
 ## Golgi apparatus
 
-The side view shows a shallow bow of separate, flattened cisternae, with thin centers
-and gently flared ends. Clear gaps distinguish cisternae from each other. Two detached
-spherical profiles suggest nearby transport vesicles. The stack has cis and trans
-polarity in cells, and cisternal maturation accounts for much forward cargo movement.
-The two profiles leave coat, cargo, and direction unspecified.
+The oblique view layers four broad, cupped cisternae. Their overlapping lower planes,
+unequal flared rims, and two representative rim fenestrations make the stack read as a
+single apparatus while preserving separate sacs. Two detached spherical profiles sit at
+opposite rims. The stack has cis and trans polarity in cells, and cisternal maturation
+accounts for much forward cargo movement. The two profiles leave coat, cargo, and
+direction unspecified.
 
 - Bolsover et al., *Cell Biology: A Short Course*, 2nd ed. (2004), ch. 10, Fig. 10.8
   and discussion of cisternal rims and neighboring vesicles.
@@ -56,11 +58,12 @@ The two profiles leave coat, cargo, and direction unspecified.
 
 ## Rough endoplasmic reticulum
 
-The oblique view shows stacked sheets with ribosomes on the exposed cytosolic faces.
-The ER lumen runs inside the sheets and through the connection. Cytosol fills the gaps
-between sheets and the opening at the ramp's inner edge. The curved ramp represents a
-connection seen in some stacks. Serial-section electron microscopy reconstructs this
-geometry in mouse cortical neuronal cell bodies and parotid acinar cells.
+The oblique view projects one broad helicoidal cisterna through just over two turns.
+The rim, shaded edge, and staggered ribosome rows share the same underlying sheet geometry.
+Ribosomes sit on exposed cytosolic faces, while the lumen follows the sheet and the open
+ends remain visible. The ramp represents a connection seen in some stacks. Serial-section
+electron microscopy reconstructs this geometry in mouse cortical neuronal cell bodies and
+parotid acinar cells.
 
 - Cooper and Hausman, *The Cell: A Molecular Approach*, 4th ed. (2007), ch. 10,
   Fig. 10.1. `The_Cell_A_Molecular_Approach-2007.md`, lines 1675-1683.
@@ -72,9 +75,9 @@ geometry in mouse cortical neuronal cell bodies and parotid acinar cells.
 
 ## Lysosome
 
-One membrane encloses the acidic lumen. The uneven interior marks
-suggest a mixture of digestive enzymes and material undergoing degradation. The marks
-leave enzyme identities, particle counts, and substrate identities unspecified.
+One membrane encloses the acidic lumen. Large irregular fragments, softer lobes, and
+small flecks suggest a mixture of digestive enzymes and material undergoing degradation.
+The marks leave enzyme identities, particle counts, and substrate identities unspecified.
 Lysosomes vary in shape, size, and contents.
 
 - Bolsover et al., *Cell Biology: A Short Course*, 2nd ed. (2004), ch. 3, single-membrane
@@ -103,9 +106,10 @@ lumen and membrane cargo can sit in the bilayer.
 The interphase nucleus has two membrane outlines separated by a narrow perinuclear space.
 Nuclear pores span both membranes. The overview leaves pores implicit and reserves room for
 the separately placed nucleolus. Subdued irregular patches suggest interphase chromatin.
-In cells, the outer nuclear membrane and perinuclear space
-continue into the ER membrane and lumen, respectively. In the vignette, a visible gap places
-the ER nearby and leaves the junction outside the illustrated plane.
+In cells, the outer nuclear membrane and perinuclear space continue into the ER membrane and
+lumen, respectively. The revised vignette exposes one small continuation so readers can follow
+both membrane and lumen from the nuclear envelope into the nearby rough ER. This is a schematic
+section rather than a measurement of membrane spacing or pore density.
 
 - Cooper and Hausman, *The Cell: A Molecular Approach*, 4th ed. (2007), ch. 9,
   Fig. 9.1 and nuclear pore discussion. `The_Cell_A_Molecular_Approach-2007.md`,
@@ -141,3 +145,14 @@ Preview the full composition and a reduced version to catch merged lines or lost
 especially in the smaller in-cell parts.
 `A_Handbook_of_Biological_Illustration-1988.md`, lines 207-214, 273-292, 354-374.
 [SVG_VISUAL_STYLE.md](SVG_VISUAL_STYLE.md)
+
+## 2026 redraw review
+
+The redraw prioritizes structural continuity over added texture. At gallery size, readers should
+be able to trace the mitochondrial inner membrane into each crista, follow a rough-ER rim through
+one helicoidal turn, recognize the Golgi as a compact stack of separate cisternae, and distinguish
+the lysosome's heterogeneous lumen from an empty transport vesicle. Native-size, reduced, and
+unlabeled baseline crops are retained under `_temp/organelle_redraw/` for the implementation
+review. The final independent review accepted the revised ER rim at native size. At 600 px,
+the organelle groupings remain recognizable while individual crista junctions, ER dots and rim,
+and the cell-scale ER bridge are too small for detailed inspection.

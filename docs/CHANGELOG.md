@@ -42,6 +42,10 @@
 
 ### Fixes and Maintenance
 
+- Redraw the organelle gallery around visibly connected anatomical forms. Clarify mitochondrial
+  cristae, rough-ER sheet turns and ribosome placement, Golgi rims and nearby vesicles, chloroplast
+  lamella joins, and lysosome contents. Show one outer-nuclear-envelope to rough-ER continuation
+  in the animal-cell vignette and retain both standalone and composed views.
 - Make the chromosome arms and centromeres visible in the placement demo and fit both chromosomes
   within the viewport. Refresh the current gallery previews and index.
 - Show rendered seed cross and Western blot examples beside their generation commands in the usage
