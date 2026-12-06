@@ -42,6 +42,8 @@
 
 ### Fixes and Maintenance
 
+- Replace the spiral-like rough ER with nested cisternae based on the reviewed reference image,
+  and widen the Golgi cisternal rims from reviewed TEM morphology.
 - Redraw the organelle gallery around visibly connected anatomical forms. Clarify mitochondrial
   cristae, rough-ER sheet turns and ribosome placement, Golgi rims and nearby vesicles, chloroplast
   lamella joins, and lysosome contents. Show one outer-nuclear-envelope to rough-ER continuation

@@ -64,26 +64,22 @@ def gallery_nucleus() -> svg_tools.parts.SvgPart:
 #============================================
 def er_nuclear_junction() -> svg_tools.parts.SvgPart:
 	"""Continue the rough-ER lumen through the gap in the outer nuclear rim."""
-	# Section the central turn just before the rounded shoulder. The rear rim and
-	# the two edges of its visible wall meet the continuation at the same ruling.
-	upper = 'M 934.31 213.23 C 938 215.45 950 205 960.85 199'
-	lower = 'M 934.31 220.38 C 943 214.8 950 219 960.85 221'
+	# The two margins leave the cut edge of the foreground cisterna and join the
+	# outer envelope on either side of its opening into the perinuclear space.
+	upper = 'M 935.4 201.6 C 946 192.5 955 209 960.85 199'
+	lower = 'M 937.15 204.4 C 947 196 955 211 960.85 221'
 	fragment = (
-		'<g data-role="er-nuclear-junction" stroke="#344651" stroke-width="1.1" '
+		'<g data-role="er-nuclear-junction" stroke="#344651" stroke-width=".8" '
 		'stroke-linecap="round" stroke-linejoin="round">'
 		'<defs><linearGradient id="er-lumen" gradientUnits="userSpaceOnUse" '
-		'x1="934.31" y1="0" x2="960.85" y2="0">'
-		'<stop stop-color="#afb0c8"/><stop offset="1" stop-color="#cbdcf0"/>'
+		'x1="936" y1="0" x2="960.85" y2="0">'
+		'<stop stop-color="#7a858c"/><stop offset="1" stop-color="#cbdcf0"/>'
 		'</linearGradient></defs>'
-		f'<path d="{upper} Q 959.1 210 960.85 221 '
-		'C 950 219 943 214.8 934.31 220.38 Z" fill="url(#er-lumen)" stroke="none"/>'
-		f'<path d="{upper} C 950 208.5 938 215.46 934.31 217.80 Z" '
-		'fill="#d8d3ef" stroke="none"/>'
-		f'<path d="{upper}" fill="none"/>'
-		'<path d="M 934.31 217.80 C 938 215.46 950 208.5 960.85 199" fill="none"/>'
-		f'<path d="{lower}" fill="none"/></g>'
+		f'<path d="{upper} Q 959.15 210 960.85 221 '
+		'C 955 211 947 196 937.15 204.4 L 935.4 203.3 Z" fill="url(#er-lumen)" stroke="none"/>'
+		f'<path d="{upper} {lower}" fill="none"/></g>'
 	)
-	return svg_tools.parts.SvgPart(fragment, (933, 198, 962, 222), {})
+	return svg_tools.parts.SvgPart(fragment, (935, 196, 962, 222), {})
 
 
 #============================================

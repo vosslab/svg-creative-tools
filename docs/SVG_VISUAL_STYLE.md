@@ -97,7 +97,7 @@ branching lineages. A crop changes the viewport rather than the biological geome
 | Cells and nuclei | Cell envelope, wall where specified, and separately authored nuclear counts | Use a soft silhouette and a modest lower plane. Preserve fused yeast continuity and caller-placed contents. |
 | Mitochondria | Smooth outer membrane and continuous folded inner membrane | Leave visible junctions between crista lumens and the intermembrane space, with open matrix between folds. |
 | Chloroplasts | Double envelope, grana, and stroma lamellae | Join selected thylakoid layers to the lamellae and leave open stroma around the network. |
-| Rough ER | Connected sheets with cytosolic ribosomes | Separate sheet levels with clear gaps and use a visible rim through a representative ramp. Place dots on the cytosolic faces. |
+| Rough ER | Nested cisternae with cytosolic ribosomes | Build broad, irregular sheets with visible lumen openings at selected margins. Separate levels with clear cytosolic gaps and place dots only on exposed cytosolic faces. |
 | Golgi apparatus | Stack of separate cisternae and nearby vesicles | Keep gaps between the curved cisternae, widen selected rims, and detach vesicle profiles from the stack. |
 | Lysosomes and vesicles | One membrane around caller-defined contents | Use sparse irregular lumen marks to suggest lysosomal digestion. Leave generic transport cargo unspecified. |
 | Nucleoli | Compact, membrane-free bodies | Use a fill-defined edge within the nucleus. Place each body explicitly. |

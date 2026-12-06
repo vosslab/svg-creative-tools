@@ -224,28 +224,23 @@ def _golgi(path: collections.abc.Callable, group: lxml.etree._Element, width: fl
 		(-2, -6, 1.05, 1.04), (-2, -22, .91, .98)):
 		sac = lxml.etree.SubElement(group, 'g', {
 			'transform': f'translate({x * width / 100} {y * height / 100}) scale({sx} {sy})'})
-		face = ('M -37 -6 C -39 -13 -35 -17 -31 -15 C -26 -12 -25 -6 -17 -3 '
-			'C -7 2 2 0 11 -4 C 19 -8 22 -17 26 -20 C 31 -25 36 -24 37 -18 '
-			'C 40 -8 32 2 22 10 C 12 19 0 24 -12 23 C -25 23 -34 17 -37 7 '
-			'C -38 2 -36 -2 -37 -6 Z')
-		# Small fenestrations along the distal rim expose the next cisterna or the background.
-		if y == -22:
-			face += (' M -32 -6 C -31 -9 -27 -4 -28 -2 C -29 0 -33 -3 -32 -6 Z'
-				' M 26 -9 C 27 -13 30 -16 31 -15 C 33 -14 29 -8 27 -7 C 26 -7 26 -8 26 -9 Z')
-		sheet = path(face, color, .82, 'cisterna', parent=sac)
-		sheet.set('fill-rule', 'evenodd')
-		path('M -36 0 C -33 12 -24 17 -12 18 C 0 19 12 14 21 7 '
-			'C 29 1 35 -8 37 -15 C 38 -6 31 4 22 10 C 12 19 0 24 -12 23 '
-			'C -25 23 -34 17 -37 7 Z', '#935d00', opacity=.66, parent=sac)
-		path('M -34 -12 C -31 -14 -28 -6 -23 -3 C -14 4 -4 7 5 4 '
-			'C -8 11 -22 5 -28 -2 C -31 -6 -33 -11 -34 -12 Z',
-			'#ffffff', opacity=.56, parent=sac)
-		path('M 18 -5 C 25 -10 26 -22 32 -21 C 35 -20 34 -17 33 -16 '
-			'C 31 -19 29 -15 27 -12 C 24 -8 21 -6 18 -5 Z',
-			'#935d00', opacity=.44, parent=sac)
+		# The two membranes diverge around each rim and converge along the cupped middle.
+		face = ('M -40 -8 C -40 -15 -36 -19 -32 -17 C -28 -15 -29 -8 -23 -4 '
+			'C -11 5 8 4 20 -7 C 25 -11 24 -20 29 -23 C 35 -27 41 -22 40 -15 '
+			'C 39 -8 34 -5 28 -4 C 24 -3 23 -2 20 1 C 7 12 -12 14 -26 4 '
+			'C -30 1 -35 3 -38 -1 C -40 -3 -40 -6 -40 -8 Z')
+		path(face, color, .82, 'cisterna', parent=sac)
+		path('M -39 -5 C -36 0 -32 -2 -27 0 C -13 9 5 10 19 -1 '
+			'C 24 -6 25 -7 30 -8 C 35 -9 38 -13 39 -17 C 40 -10 35 -6 28 -4 '
+			'C 24 -3 23 -2 20 1 C 7 12 -12 14 -26 4 C -30 1 -35 3 -38 -1 Z',
+			'#935d00', opacity=.62, parent=sac)
+		path('M -37 -10 C -37 -15 -34 -17 -32 -14 C -30 -10 -31 -7 -27 -4 '
+			'C -31 -5 -37 -5 -37 -10 Z M 27 -11 C 29 -16 28 -21 33 -22 '
+			'C 36 -23 38 -20 36 -17 C 34 -13 30 -13 27 -11 Z',
+			'#ffffff', opacity=.64, role='rim-lumen', parent=sac)
 	for x, y, r in ((-45, 28, 5.6), (44, -34, 6.3)):
 		lxml.etree.SubElement(group, 'circle', {'cx': str(x * width / 100), 'cy': str(y * height / 100),
 			'r': str(r * min(width, height) / 100), 'fill': color, 'stroke-width': str(.8 * pen),
 			'data-role': 'golgi-vesicle'})
-	return {'left': (-41.41, -15.94), 'right': (37.52, -20.20), 'top': (27.24, -44.74),
-		'bottom': (-3.8, 41.96)}
+	return {'left': (-44, -14.32), 'right': (40.12, -23.18), 'top': (28.32, -45.93),
+		'bottom': (-1.22, 31.60)}

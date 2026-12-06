@@ -41,11 +41,10 @@ about the exact positions of thylakoid openings in the section.
 ## Golgi apparatus
 
 The oblique view layers four broad, cupped cisternae. Their overlapping lower planes,
-unequal flared rims, and two representative rim fenestrations make the stack read as a
-single apparatus while preserving separate sacs. Two detached spherical profiles sit at
-opposite rims. The stack has cis and trans polarity in cells, and cisternal maturation
-accounts for much forward cargo movement. The two profiles leave coat, cargo, and
-direction unspecified.
+narrow curved middles, and dilated rim lumens make the stack read as a single apparatus
+while preserving separate sacs. Two detached spherical profiles sit at opposite rims. The
+stack has cis and trans polarity in cells, and cisternal maturation accounts for much
+forward cargo movement. The two profiles leave coat, cargo, and direction unspecified.
 
 - Bolsover et al., *Cell Biology: A Short Course*, 2nd ed. (2004), ch. 10, Fig. 10.8
   and discussion of cisternal rims and neighboring vesicles.
@@ -55,23 +54,24 @@ direction unspecified.
 - Lodish et al., *Molecular Cell Biology*, 9th ed. (2021), ch. 14, experimental
   Fig. 14-16 and discussion of cisternal maturation. `Molecular_Cell_Biology-2021.md`,
   lines 16682-16728.
+- [Science Source, Chlamydomonas Golgi TEM](https://www.sciencesource.com/pix/139/1393621-chlamydomonas-golgi-apparatus-tem.jpg)
+  and [StockFood, Golgi TEM](https://media01.stockfood.com/largepreviews/MzYxMzczMjAw/11657200-Golgi-apparatus-TEM.jpg)
+  were reviewed for dilated cisternal rims.
 
 ## Rough endoplasmic reticulum
 
-The oblique view projects one broad helicoidal cisterna through just over two turns.
-The rim, shaded edge, and staggered ribosome rows share the same underlying sheet geometry.
-Ribosomes sit on exposed cytosolic faces, while the lumen follows the sheet and the open
-ends remain visible. The ramp represents a connection seen in some stacks. Serial-section
-electron microscopy reconstructs this geometry in mouse cortical neuronal cell bodies and
-parotid acinar cells.
+The oblique view uses several broad, nested cisternae that curve around a shared concave
+interior. Each sheet has a visible lumen opening at selected margins, and staggered ribosome
+dots lie on exposed cytosolic faces. The construction shows a local stack rather than a
+complete ER network. Its shared concave profile keeps the form from reading as a spiral ribbon.
 
 - Cooper and Hausman, *The Cell: A Molecular Approach*, 4th ed. (2007), ch. 10,
   Fig. 10.1. `The_Cell_A_Molecular_Approach-2007.md`, lines 1675-1683.
 - Alberts et al., *Molecular Biology of the Cell*, 5th ed. (2008), ch. 12,
   "The Endoplasmic Reticulum" and "The ER Is Structurally and Functionally Diverse."
   `Molecular_Biology_of_the_Cell-Alberts-2008.md`, lines 34212-34232.
-- Terasaki et al. (2013), *Cell* 154(2), 285-296, Figs. 2 and 4.
-  [Stacked endoplasmic reticulum sheets are connected by helicoidal membrane motifs](https://doi.org/10.1016/j.cell.2013.06.031)
+- [Microbe Notes, rough ER illustration](https://microbenotes.com/wp-content/uploads/2021/10/Rough-Endoplasmic-Reticulum-RER.jpeg)
+  was reviewed for the broad, nested cisternal arrangement and surface-ribosome placement.
 
 ## Lysosome
 
@@ -149,10 +149,9 @@ especially in the smaller in-cell parts.
 ## 2026 redraw review
 
 The redraw prioritizes structural continuity over added texture. At gallery size, readers should
-be able to trace the mitochondrial inner membrane into each crista, follow a rough-ER rim through
-one helicoidal turn, recognize the Golgi as a compact stack of separate cisternae, and distinguish
+be able to trace the mitochondrial inner membrane into each crista, recognize the rough ER as a
+local stack of nested cisternae, recognize the Golgi as a compact stack of separate cisternae, and distinguish
 the lysosome's heterogeneous lumen from an empty transport vesicle. Native-size, reduced, and
 unlabeled baseline crops are retained under `_temp/organelle_redraw/` for the implementation
-review. The final independent review accepted the revised ER rim at native size. At 600 px,
-the organelle groupings remain recognizable while individual crista junctions, ER dots and rim,
-and the cell-scale ER bridge are too small for detailed inspection.
+review. At 600 px, the organelle groupings remain recognizable while individual crista junctions,
+ER dots and rim, and the cell-scale ER bridge are too small for detailed inspection.

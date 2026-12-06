@@ -1,6 +1,4 @@
-"""Rough endoplasmic reticulum as a projected helicoidal cisterna."""
-
-import math
+"""An oblique section through interconnected rough-ER cisternae."""
 
 import lxml.etree
 
@@ -8,121 +6,72 @@ import svg_tools._style
 import svg_tools.parts
 
 
-#============================================
-def _project(angle: float, across: float, width: float, height: float) -> tuple[float, float]:
-	"""Project a radial ruling between eccentric inner and outer helical rims."""
-	c = math.cos(angle)
-	s = math.sin(angle)
-	inner_x = .06 + .20 * c
-	outer_x = .46 * c + .022 * math.sin(2 * angle) * s
-	inner_depth = .085 * s
-	outer_depth = .165 * s * (1 - .30 * c) - .016 * math.sin(2 * angle)
-	# Each revolution descends one pitch. Depth tilts toward the viewer.
-	level = -.027 + .33 * (angle / math.tau - 1) + .095 * (angle - math.tau - s) / math.tau
-	x = inner_x + across * (outer_x - inner_x)
-	y = level + inner_depth + across * (outer_depth - inner_depth)
-	return x * width, y * height
-
-
-#============================================
-def _path(group: lxml.etree._Element, points: list[tuple[float, float]], role: str,
-	fill: str, close: bool = False) -> lxml.etree._Element:
-	"""Write one projected face or visible contour."""
-	d = 'M ' + ' L '.join(f'{x:.6g},{y:.6g}' for x, y in points)
-	attrs = {'d': d + (' Z' if close else ''), 'fill': fill, 'data-role': role}
-	if close:
-		attrs['stroke'] = 'none'
-	return lxml.etree.SubElement(group, 'path', attrs)
-
-
-#============================================
-def _clears_rim(x: float, y: float, edges: list[list[tuple[float, float]]],
-	clearance: float) -> bool:
-	"""Keep the whole ribosome inside the projected membrane outline."""
-	for edge in edges:
-		for (ax, ay), (bx, by) in zip(edge, edge[1:]):
-			dx, dy = bx - ax, by - ay
-			fraction = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)
-			fraction = max(0, min(1, fraction))
-			if math.hypot(x - ax - fraction * dx, y - ay - fraction * dy) < clearance:
-				return False
-	return True
+# Curved walls overlap from back to front. The cut edges expose the cisternal lumen.
+_CISTERNAE = (
+	(
+		'M -67 -45 C -48 -38 -34 -27 -12 -28 C 12 -27 38 -34 65 -52 '
+		'Q 71 -56 71 -48 C 69 -29 56 -17 35 -9 C 7 2 -29 0 -50 -15 '
+		'Q -67 -28 -69 -41 Q -70 -46 -67 -45 Z',
+		'M -64 -41 Q -46 -31 -34 -28 M -25 -25 Q -5 -21 11 -25 '
+		'M 21 -27 Q 45 -33 66 -48',
+		((-54, -29), (-30, -20), (-16, -14), (7, -17), (31, -21), (55, -31)),
+	),
+	(
+		'M -80 -39 C -64 -26 -45 -17 -26 -15 C -15 -14 -15 -20 -13 -23 '
+		'Q -11 -27 -8 -24 C -6 -20 -11 -15 -4 -14 C 25 -13 58 -29 78 -46 '
+		'Q 83 -50 82 -41 C 79 -20 54 2 29 11 C -2 20 -31 13 -55 0 '
+		'Q -77 -11 -83 -34 Q -85 -42 -80 -39 Z',
+		'M -77 -33 Q -57 -17 -36 -13 M -27 -11 Q -14 -8 -11 -15 L -10 -20 '
+		'M -4 -10 Q 13 -8 31 -15 M 40 -18 Q 61 -27 77 -41',
+		((-70, -21), (-61, -12), (-43, -7), (-24, -4), (-7, -2),
+			(12, -5), (32, -8), (52, -18), (71, -26)),
+	),
+	(
+		'M -91 -29 C -74 -14 -58 -6 -39 -3 C -14 2 4 9 27 1 '
+		'C 40 -3 39 -10 41 -15 Q 43 -20 46 -18 C 49 -16 44 -8 49 -8 '
+		'C 62 -11 82 -27 94 -36 L 94 -30 C 96 -15 80 0 67 14 '
+		'C 53 28 39 31 25 41 C 9 52 -2 56 -20 49 C -36 42 -48 44 -62 33 '
+		'C -77 21 -86 11 -91 -6 Q -99 -33 -91 -29 Z',
+		'M -89 -24 Q -72 -8 -52 -3 M -43 0 C -24 3 -11 10 4 9 '
+		'M 15 8 Q 35 6 41 -3 Q 43 -7 44 -13 M 51 -4 C 69 -11 82 -24 92 -31',
+		((-86, -12), (-79, 0), (-69, -2), (-64, 10), (-52, 5), (-49, 18),
+			(-37, 10), (-31, 24), (-23, 15), (-11, 26), (-6, 17), (3, 32),
+			(9, 18), (19, 25), (25, 13), (39, 15), (46, 5), (56, 8),
+			(61, -3), (73, -7), (79, -16), (-61, 23), (-42, 32),
+			(-24, 37), (-11, 42), (9, 41), (29, 34), (48, 23)),
+	),
+)
 
 
 #============================================
 def render(width: float, height: float, color: str) -> svg_tools.parts.SvgPart:
-	"""Draw one sheet between its two open ends through just over two turns."""
+	"""Draw nested membrane sheets with lumina exposed along their cut margins."""
 	svg_tools._style.validate_dimensions(width, height)
-	group = lxml.etree.Element('g', svg_tools._style.outline(width, height))
-	ink = group.get('stroke')
-	stroke = float(group.get('stroke-width'))
-	thickness = .047 * height
-	extents = []
-	# Paint lower turns first, then the back and front halves of each turn.
-	for turn in (2, 1, 0):
-		for front in (False, True):
-			start = max(-math.pi / 4, turn * math.tau - (0 if front else math.pi))
-			end = min(4.12 * math.pi, turn * math.tau + (math.pi if front else 0))
-			angles = [start + (end - start) * step / 32 for step in range(33)]
-			inner = [_project(angle, 0, width, height) for angle in angles]
-			outer = [_project(angle, 1, width, height) for angle in angles]
-			extents.extend(inner + outer)
-			# The viewer sees the inner wall at the back, the outer wall at the front.
-			rim = outer if front else inner
-			lower = [(x, y + thickness) for x, y in rim]
-			if start == -math.pi / 4:
-				cap = [inner[0], outer[0]]
-				cap += [(x, y + thickness) for x, y in cap[::-1]]
-				_path(group, cap, 'terminal-face', color, True)
-				_path(group, cap + cap[:1], 'terminal-rim', 'none')
-			hidden = inner if front else outer
-			hidden_lower = [(x, y + thickness) for x, y in hidden]
-			_path(group, hidden + hidden_lower[::-1], 'sheet-edge', color, True)
-			_path(group, hidden_lower, 'membrane-rim', 'none').set('stroke-opacity', '.38')
-			# Underpaint the shared radial edge to avoid a rasterizer hairline.
-			if front:
-				for i in (0, -1):
-					if i == -1 and end == 4.12 * math.pi:
-						continue
-					seam = _path(group, [inner[i], outer[i]], 'sheet-joint', 'none')
-					seam.set('stroke', color)
-			_path(group, inner + outer[::-1], 'sheet-face', color, True)
-			wall = rim + lower[::-1]
-			_path(group, wall, 'sheet-edge', color, True)
-			_path(group, wall, 'sheet-shadow', ink, True).set('fill-opacity', '.25' if front else '.52')
-			for edge in (inner, outer, lower):
-				contour = _path(group, edge, 'membrane-rim', 'none')
-				if edge is hidden or not front:
-					contour.set('stroke-opacity', '.55')
-					contour.set('stroke-width', str(stroke * .72))
-			radius = .014 * min(width, height)
-			edges = [inner, outer, [inner[0], outer[0]], [inner[-1], outer[-1]]]
-			for fraction, offset in ((.43, .15), (.78, .55)):
-				for i in range(7):
-					angle = start + (i + offset) * math.pi / 7
-					if angle >= end - .06:
-						break
-					x, y = _project(angle, fraction, width, height)
-					if not _clears_rim(x, y, edges, radius + stroke / 2):
-						continue
-					lxml.etree.SubElement(group, 'circle', {
-						'cx': f'{x:.6g}', 'cy': f'{y:.6g}', 'r': str(radius),
-						'fill': ink, 'fill-opacity': '.85', 'stroke': 'none', 'data-role': 'ribosome',
-					})
-			if start == -math.pi / 4 or end == 4.12 * math.pi:
-				index = 0 if start == -math.pi / 4 else -1
-				cap = [inner[index], outer[index]]
-				_path(group, cap, 'terminal-edge', 'none')
-				if index == -1:
-					cap += [(x, y + thickness) for x, y in cap[::-1]]
-					_path(group, cap, 'terminal-face', color, True)
-					_path(group, cap + cap[:1], 'terminal-rim', 'none')
-	left = min(extents, key=lambda p: p[0])
-	right = _project(math.tau, 1, width, height)
-	top = min(extents, key=lambda p: p[1])
-	bottom = max(extents, key=lambda p: p[1])
-	anchors = {'center': (0, 0), 'left': left, 'right': right, 'top': top,
-		'bottom': (bottom[0], bottom[1] + thickness)}
-	bounds = (left[0] - stroke / 2, top[1] - stroke / 2,
-		right[0] + stroke / 2, bottom[1] + thickness + stroke / 2)
-	return svg_tools.parts.SvgPart(lxml.etree.tostring(group, encoding='unicode'), bounds, anchors)
+	group = lxml.etree.Element('g', {
+		'transform': f'scale({width / 200} {height / 120})',
+		'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+	})
+	ink = '#344651'
+	for (face, openings, ribosomes), shadow in zip(_CISTERNAE, ('.18', '.10', '0')):
+		sheet = lxml.etree.SubElement(group, 'g', {'data-role': 'cisterna'})
+		lxml.etree.SubElement(sheet, 'path', {
+			'd': face, 'fill': color, 'stroke': ink, 'stroke-width': '1.5'})
+		lxml.etree.SubElement(sheet, 'path', {'d': face, 'fill': ink, 'fill-opacity': shadow})
+		# A pale cut membrane surrounds the darker cisternal space in section.
+		for shade, weight, opacity in (('#ffffff', '6', '.85'), (ink, '3.7', '.65')):
+			lxml.etree.SubElement(sheet, 'path', {'d': openings, 'fill': 'none',
+				'stroke': shade, 'stroke-width': weight, 'stroke-opacity': opacity})
+		for x, y in ribosomes:
+			lxml.etree.SubElement(sheet, 'circle', {'cx': str(x), 'cy': str(y),
+				'r': '1.75', 'fill': ink, 'data-role': 'ribosome'})
+	# The near wall turns under along its irregular basal margin.
+	lxml.etree.SubElement(group, 'path', {
+		'd': 'M -91 -6 C -86 11 -77 21 -62 33 C -48 44 -36 42 -20 49 '
+			'C -2 56 9 52 25 41 C 39 31 53 28 67 14 C 49 29 36 26 20 37 '
+			'C 3 48 -6 45 -22 40 C -47 33 -68 37 -91 -6 Z',
+		'fill': ink, 'fill-opacity': '.16'})
+	anchors = {'center': (0, 0), 'left': (-.475 * width, -.210 * height),
+		'right': (.471 * width, -.228 * height), 'top': (.342 * width, -.444 * height),
+		'bottom': (-.018 * width, .437 * height)}
+	return svg_tools.parts.SvgPart(lxml.etree.tostring(group, encoding='unicode'),
+		(-.49 * width, -.46 * height, .485 * width, .455 * height), anchors)
