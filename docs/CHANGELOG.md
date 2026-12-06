@@ -16,6 +16,9 @@
 
 ### Behavior or Interface Changes
 
+- Orient the rough ER around the left side of the nucleus in the organelle gallery and
+  shorten its connection to the outer nuclear membrane.
+
 - Group the chromosome renderer, models, topology, surface geometry, locus labels, examples,
   and cytoband inputs under `svg_tools.chromosomes`. Move organelle drawing parts to
   `svg_tools.organelles.parts` and keep whole-cell envelopes in `svg_tools.cells`.

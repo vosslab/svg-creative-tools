@@ -65,6 +65,9 @@ interior. Each sheet has a visible lumen opening at selected margins, and stagge
 dots lie on exposed cytosolic faces. The construction shows a local stack rather than a
 complete ER network. Its shared concave profile keeps the form from reading as a spiral ribbon.
 
+In the composed cell, the concave face of the rough ER follows the left nuclear contour.
+[Perinuclear ER orientation reference](https://d20khd7ddkh5ls.cloudfront.net/rer_studded_with_ribosomes.jpg)
+
 - Cooper and Hausman, *The Cell: A Molecular Approach*, 4th ed. (2007), ch. 10,
   Fig. 10.1. `The_Cell_A_Molecular_Approach-2007.md`, lines 1675-1683.
 - Alberts et al., *Molecular Biology of the Cell*, 5th ed. (2008), ch. 12,

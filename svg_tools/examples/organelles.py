@@ -46,7 +46,7 @@ def gallery_nucleus() -> svg_tools.parts.SvgPart:
 	group = svg_tools._xml.parse(envelope.fragment)
 	group[0].attrib['stroke'] = 'none'
 	outer_envelope = ('<path data-role="outer-nuclear-membrane" fill="none" stroke="#344651" '
-		'stroke-width="1.8" d="M -61.15 -11 A 62.4 55.2 0 1 1 -61.15 11"/>')
+		'stroke-width="1.8" d="M -62.14 -5 A 62.4 55.2 0 1 1 -62.14 5"/>')
 	contents = (
 		'<path data-role="chromatin" fill="#001966" fill-opacity=".12" '
 		'd="M -42 -20 C -39 -28 -29 -32 -24 -27 C -20 -23 -27 -20 -28 -16 '
@@ -64,22 +64,17 @@ def gallery_nucleus() -> svg_tools.parts.SvgPart:
 #============================================
 def er_nuclear_junction() -> svg_tools.parts.SvgPart:
 	"""Continue the rough-ER lumen through the gap in the outer nuclear rim."""
-	# The two margins leave the cut edge of the foreground cisterna and join the
-	# outer envelope on either side of its opening into the perinuclear space.
-	upper = 'M 935.4 201.6 C 946 192.5 955 209 960.85 199'
-	lower = 'M 937.15 204.4 C 947 196 955 211 960.85 221'
+	# The nucleus-facing cisterna opens laterally into the perinuclear space.
+	upper = 'M 950.8 208.4 C 955 208.3 957.1 208 959.86 205'
+	lower = 'M 950.8 211.7 C 955 211.5 957.2 212.4 959.86 215'
 	fragment = (
 		'<g data-role="er-nuclear-junction" stroke="#344651" stroke-width=".8" '
-		'stroke-linecap="round" stroke-linejoin="round">'
-		'<defs><linearGradient id="er-lumen" gradientUnits="userSpaceOnUse" '
-		'x1="936" y1="0" x2="960.85" y2="0">'
-		'<stop stop-color="#7a858c"/><stop offset="1" stop-color="#cbdcf0"/>'
-		'</linearGradient></defs>'
-		f'<path d="{upper} Q 959.15 210 960.85 221 '
-		'C 955 211 947 196 937.15 204.4 L 935.4 203.3 Z" fill="url(#er-lumen)" stroke="none"/>'
+		'stroke-linecap="round">'
+		f'<path d="{upper} Q 959.3 210 959.86 215 '
+		'C 957.2 212.4 955 211.5 950.8 211.7 Z" fill="#cbdcf0" stroke="none"/>'
 		f'<path d="{upper} {lower}" fill="none"/></g>'
 	)
-	return svg_tools.parts.SvgPart(fragment, (935, 196, 962, 222), {})
+	return svg_tools.parts.SvgPart(fragment, (950, 204, 961, 216), {})
 
 
 #============================================
@@ -104,7 +99,7 @@ def main() -> None:
 	parts.append(move(svg_tools.cells.cell_envelope(kind='animal', width=440, height=340,
 		color='#edf5f1'), x=1050, y=230))
 	parts.append(move(gallery_nucleus(), x=1022, y=210))
-	parts.append(move(gallery_organelle('rough_er', 100, 55, '#d8d3ef'), x=890, y=217))
+	parts.append(move(gallery_organelle('rough_er', 132, 110, '#d8d3ef'), x=929, y=210, rotation=90))
 	parts.append(er_nuclear_junction())
 	for kind, x, y, width, height, color in (
 		('mitochondrion', 940, 310, 90, 50, '#f3c8b7'),
@@ -119,7 +114,8 @@ def main() -> None:
 	svg_tools.drawing.write_svg(output, 1300, 465, 'Schematic organelles',
 		'Six labeled organelles, including a chloroplast, are shown separately. '
 		'Selected organelles are arranged in an animal cell with a nucleus and nucleolus. '
-		'One rough-ER sheet visibly continues into the outer nuclear membrane.',
+		'Rough-ER sheets curve along the left side of the nucleus, '
+		'with one sheet continuous with the outer nuclear membrane.',
 		''.join(part.fragment for part in parts))
 
 
