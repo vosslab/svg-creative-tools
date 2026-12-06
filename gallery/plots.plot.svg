@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="650" height="490" viewBox="0 0 650 490" role="img" aria-labelledby="title desc"><title id="title">Plot gallery</title><desc id="desc">Line, bar, error bars, and histogram.</desc><g><g transform="matrix(1.0 0.0 -0.0 1.0 0 0)"><svg width="320" height="244.59993472481904" viewBox="0 0 204.402344 156.24" version="1.1" style="stroke-linejoin: round; stroke-linecap: butt;;overflow:hidden" x="0" y="0">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="650" height="490" viewBox="0 0 650 490" role="img" aria-labelledby="title desc"><title id="title">Plot gallery</title><desc id="desc">Line, bar, error bars, and a histogram of 500 simulated values.</desc><g><g transform="matrix(1.0 0.0 -0.0 1.0 0 0)"><svg width="320" height="244.59993472481904" viewBox="0 0 204.402344 156.24" version="1.1" style="stroke-linejoin: round; stroke-linecap: butt;;overflow:hidden" x="0" y="0">
  <metadata>
   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <ns0:Work xmlns:ns0="http://creativecommons.org/ns#">
@@ -96,15 +96,15 @@
     </g>
    </g>
    <g id="part0-plot0-line2d_15" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 41.329268 110.533273  L 91.955642 70.466  L 142.582015 90.499636  L 193.208388 30.398727  " clip-path="url(#part0-plot0-pd7c9b13885)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #24578f; stroke-width: 2.5; stroke-linecap: square"/>
+    <path d="M 41.329268 110.533273  L 91.955642 70.466  L 142.582015 90.499636  L 193.208388 30.398727  " clip-path="url(#part0-plot0-pd7c9b13885)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #2461a8; stroke-width: 2.5; stroke-linecap: square"/>
     <defs style="stroke-linejoin: round; stroke-linecap: butt;">
-     <path id="part0-plot0-m125559de8e" d="M 0 3.5  C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874  C 3.131218 1.81853 3.5 0.928211 3.5 0  C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874  C 1.81853 -3.131218 0.928211 -3.5 0 -3.5  C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874  C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0  C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874  C -1.81853 3.131218 -0.928211 3.5 0 3.5  z " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #24578f"/>
+     <path id="part0-plot0-mb3c363bc8c" d="M 0 3.5  C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874  C 3.131218 1.81853 3.5 0.928211 3.5 0  C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874  C 1.81853 -3.131218 0.928211 -3.5 0 -3.5  C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874  C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0  C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874  C -1.81853 3.131218 -0.928211 3.5 0 3.5  z " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #2461a8"/>
     </defs>
     <g clip-path="url(#part0-plot0-pd7c9b13885)" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <use xlink:href="#part0-plot0-m125559de8e" x="41.329268" y="110.533273" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
-     <use xlink:href="#part0-plot0-m125559de8e" x="91.955642" y="70.466" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
-     <use xlink:href="#part0-plot0-m125559de8e" x="142.582015" y="90.499636" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
-     <use xlink:href="#part0-plot0-m125559de8e" x="193.208388" y="30.398727" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
+     <use xlink:href="#part0-plot0-mb3c363bc8c" x="41.329268" y="110.533273" style="stroke-linejoin: round; stroke-linecap: butt;fill: #2461a8; stroke: #2461a8"/>
+     <use xlink:href="#part0-plot0-mb3c363bc8c" x="91.955642" y="70.466" style="stroke-linejoin: round; stroke-linecap: butt;fill: #2461a8; stroke: #2461a8"/>
+     <use xlink:href="#part0-plot0-mb3c363bc8c" x="142.582015" y="90.499636" style="stroke-linejoin: round; stroke-linecap: butt;fill: #2461a8; stroke: #2461a8"/>
+     <use xlink:href="#part0-plot0-mb3c363bc8c" x="193.208388" y="30.398727" style="stroke-linejoin: round; stroke-linecap: butt;fill: #2461a8; stroke: #2461a8"/>
     </g>
    </g>
    <g id="part0-plot0-patch_3" style="stroke-linejoin: round; stroke-linecap: butt;">
@@ -218,13 +218,13 @@
     </g>
    </g>
    <g id="part1-plot1-patch_3" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 42.514581 134.84  L 88.154151 134.84  L 88.154151 75.82068  L 42.514581 75.82068  z " clip-path="url(#part1-plot1-p0dca71e94a)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f"/>
+    <path d="M 42.514581 134.84  L 88.154151 134.84  L 88.154151 75.82068  L 42.514581 75.82068  z " clip-path="url(#part1-plot1-p0dca71e94a)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #bd511b"/>
    </g>
    <g id="part1-plot1-patch_4" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 99.564043 134.84  L 145.203613 134.84  L 145.203613 31.55619  L 99.564043 31.55619  z " clip-path="url(#part1-plot1-p0dca71e94a)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f"/>
+    <path d="M 99.564043 134.84  L 145.203613 134.84  L 145.203613 31.55619  L 99.564043 31.55619  z " clip-path="url(#part1-plot1-p0dca71e94a)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #bd511b"/>
    </g>
    <g id="part1-plot1-patch_5" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 156.613505 134.84  L 202.253075 134.84  L 202.253075 61.06585  L 156.613505 61.06585  z " clip-path="url(#part1-plot1-p0dca71e94a)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f"/>
+    <path d="M 156.613505 134.84  L 202.253075 134.84  L 202.253075 61.06585  L 156.613505 61.06585  z " clip-path="url(#part1-plot1-p0dca71e94a)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #bd511b"/>
    </g>
    <g id="part1-plot1-patch_6" style="stroke-linejoin: round; stroke-linecap: butt;">
     <path d="M 34.527656 134.84  L 34.527656 26.392  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a5b4bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
@@ -349,35 +349,35 @@
     </g>
    </g>
    <g id="part2-plot2-LineCollection_1" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 42.158565 110.533273  L 42.158565 88.427191  " clip-path="url(#part2-plot2-pef798a650c)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #24578f; stroke-width: 2.5"/>
-    <path d="M 122.197344 80.137411  L 122.197344 63.55785  " clip-path="url(#part2-plot2-pef798a650c)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #24578f; stroke-width: 2.5"/>
-    <path d="M 202.236122 58.031329  L 202.236122 30.398727  " clip-path="url(#part2-plot2-pef798a650c)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #24578f; stroke-width: 2.5"/>
+    <path d="M 42.158565 110.533273  L 42.158565 88.427191  " clip-path="url(#part2-plot2-pef798a650c)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #087e79; stroke-width: 2.5"/>
+    <path d="M 122.197344 80.137411  L 122.197344 63.55785  " clip-path="url(#part2-plot2-pef798a650c)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #087e79; stroke-width: 2.5"/>
+    <path d="M 202.236122 58.031329  L 202.236122 30.398727  " clip-path="url(#part2-plot2-pef798a650c)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #087e79; stroke-width: 2.5"/>
    </g>
    <g id="part2-plot2-line2d_17" style="stroke-linejoin: round; stroke-linecap: butt;">
     <defs style="stroke-linejoin: round; stroke-linecap: butt;">
-     <path id="part2-plot2-mfcd32076a6" d="M 4 0  L -4 -0  " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #24578f"/>
+     <path id="part2-plot2-m59bb5ba248" d="M 4 0  L -4 -0  " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #087e79"/>
     </defs>
     <g clip-path="url(#part2-plot2-pef798a650c)" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <use xlink:href="#part2-plot2-mfcd32076a6" x="42.158565" y="110.533273" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
-     <use xlink:href="#part2-plot2-mfcd32076a6" x="122.197344" y="80.137411" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
-     <use xlink:href="#part2-plot2-mfcd32076a6" x="202.236122" y="58.031329" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
+     <use xlink:href="#part2-plot2-m59bb5ba248" x="42.158565" y="110.533273" style="stroke-linejoin: round; stroke-linecap: butt;fill: #087e79; stroke: #087e79"/>
+     <use xlink:href="#part2-plot2-m59bb5ba248" x="122.197344" y="80.137411" style="stroke-linejoin: round; stroke-linecap: butt;fill: #087e79; stroke: #087e79"/>
+     <use xlink:href="#part2-plot2-m59bb5ba248" x="202.236122" y="58.031329" style="stroke-linejoin: round; stroke-linecap: butt;fill: #087e79; stroke: #087e79"/>
     </g>
    </g>
    <g id="part2-plot2-line2d_18" style="stroke-linejoin: round; stroke-linecap: butt;">
     <g clip-path="url(#part2-plot2-pef798a650c)" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <use xlink:href="#part2-plot2-mfcd32076a6" x="42.158565" y="88.427191" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
-     <use xlink:href="#part2-plot2-mfcd32076a6" x="122.197344" y="63.55785" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
-     <use xlink:href="#part2-plot2-mfcd32076a6" x="202.236122" y="30.398727" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
+     <use xlink:href="#part2-plot2-m59bb5ba248" x="42.158565" y="88.427191" style="stroke-linejoin: round; stroke-linecap: butt;fill: #087e79; stroke: #087e79"/>
+     <use xlink:href="#part2-plot2-m59bb5ba248" x="122.197344" y="63.55785" style="stroke-linejoin: round; stroke-linecap: butt;fill: #087e79; stroke: #087e79"/>
+     <use xlink:href="#part2-plot2-m59bb5ba248" x="202.236122" y="30.398727" style="stroke-linejoin: round; stroke-linecap: butt;fill: #087e79; stroke: #087e79"/>
     </g>
    </g>
    <g id="part2-plot2-line2d_19" style="stroke-linejoin: round; stroke-linecap: butt;">
     <defs style="stroke-linejoin: round; stroke-linecap: butt;">
-     <path id="part2-plot2-m125559de8e" d="M 0 3.5  C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874  C 3.131218 1.81853 3.5 0.928211 3.5 0  C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874  C 1.81853 -3.131218 0.928211 -3.5 0 -3.5  C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874  C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0  C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874  C -1.81853 3.131218 -0.928211 3.5 0 3.5  z " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #24578f"/>
+     <path id="part2-plot2-m2434d071b0" d="M 0 3.5  C 0.928211 3.5 1.81853 3.131218 2.474874 2.474874  C 3.131218 1.81853 3.5 0.928211 3.5 0  C 3.5 -0.928211 3.131218 -1.81853 2.474874 -2.474874  C 1.81853 -3.131218 0.928211 -3.5 0 -3.5  C -0.928211 -3.5 -1.81853 -3.131218 -2.474874 -2.474874  C -3.131218 -1.81853 -3.5 -0.928211 -3.5 0  C -3.5 0.928211 -3.131218 1.81853 -2.474874 2.474874  C -1.81853 3.131218 -0.928211 3.5 0 3.5  z " style="stroke-linejoin: round; stroke-linecap: butt;stroke: #087e79"/>
     </defs>
     <g clip-path="url(#part2-plot2-pef798a650c)" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <use xlink:href="#part2-plot2-m125559de8e" x="42.158565" y="99.480232" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
-     <use xlink:href="#part2-plot2-m125559de8e" x="122.197344" y="71.84763" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
-     <use xlink:href="#part2-plot2-m125559de8e" x="202.236122" y="44.215028" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f; stroke: #24578f"/>
+     <use xlink:href="#part2-plot2-m2434d071b0" x="42.158565" y="99.480232" style="stroke-linejoin: round; stroke-linecap: butt;fill: #087e79; stroke: #087e79"/>
+     <use xlink:href="#part2-plot2-m2434d071b0" x="122.197344" y="71.84763" style="stroke-linejoin: round; stroke-linecap: butt;fill: #087e79; stroke: #087e79"/>
+     <use xlink:href="#part2-plot2-m2434d071b0" x="202.236122" y="44.215028" style="stroke-linejoin: round; stroke-linecap: butt;fill: #087e79; stroke: #087e79"/>
     </g>
    </g>
    <g id="part2-plot2-patch_3" style="stroke-linejoin: round; stroke-linecap: butt;">
@@ -396,7 +396,7 @@
    <rect x="34.154688" y="26.392" width="176.085312" height="88.148" style="stroke-linejoin: round; stroke-linecap: butt;"/>
   </clipPath>
  </defs>
-</svg></g><g transform="matrix(1.0 0.0 -0.0 1.0 330 250)"><svg width="320" height="233.80471380471383" viewBox="0 0 213.84 156.24" version="1.1" style="stroke-linejoin: round; stroke-linecap: butt;;overflow:hidden" x="0" y="0">
+</svg></g><g transform="matrix(1.0 0.0 -0.0 1.0 330 250)"><svg width="320" height="234.1302713777242" viewBox="0 0 213.542656 156.24" version="1.1" style="stroke-linejoin: round; stroke-linecap: butt;;overflow:hidden" x="0" y="0">
  <metadata>
   <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <ns3:Work xmlns:ns3="http://creativecommons.org/ns#">
@@ -414,120 +414,102 @@
   </defs>
  <g id="part3-plot3-figure_1" style="stroke-linejoin: round; stroke-linecap: butt;">
   <g id="part3-plot3-patch_1" style="stroke-linejoin: round; stroke-linecap: butt;">
-   <path d="M 0 156.24  L 213.84 156.24  L 213.84 0  L 0 0  L 0 156.24  z " style="stroke-linejoin: round; stroke-linecap: butt;fill: none"/>
+   <path d="M 0 156.24  L 213.542656 156.24  L 213.542656 0  L 0 0  L 0 156.24  z " style="stroke-linejoin: round; stroke-linecap: butt;fill: none"/>
   </g>
   <g id="part3-plot3-axes_1" style="stroke-linejoin: round; stroke-linecap: butt;">
    <g id="part3-plot3-patch_2" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 34.527656 114.54  L 210.24 114.54  L 210.24 26.392  L 34.527656 26.392  L 34.527656 114.54  z " style="stroke-linejoin: round; stroke-linecap: butt;fill: none"/>
+    <path d="M 40.995312 114.54  L 209.942656 114.54  L 209.942656 26.392  L 40.995312 26.392  L 40.995312 114.54  z " style="stroke-linejoin: round; stroke-linecap: butt;fill: none"/>
    </g>
    <g id="part3-plot3-matplotlib.axis_1" style="stroke-linejoin: round; stroke-linecap: butt;">
     <g id="part3-plot3-xtick_1" style="stroke-linejoin: round; stroke-linecap: butt;">
      <g id="part3-plot3-line2d_1" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 62.481893 114.54  L 62.481893 26.392  " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
+      <path d="M 72.673596 114.54  L 72.673596 26.392  " clip-path="url(#part3-plot3-p8edba47c72)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
      <g id="part3-plot3-line2d_2" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="part3-plot3-text_1" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="62.481893" y="128.864" transform="rotate(-0 62.481893 128.864)">1</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="72.673596" y="128.864" transform="rotate(-0 72.673596 128.864)">&#8722;2</text>
      </g>
     </g>
     <g id="part3-plot3-xtick_2" style="stroke-linejoin: round; stroke-linecap: butt;">
      <g id="part3-plot3-line2d_3" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 102.416516 114.54  L 102.416516 26.392  " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
+      <path d="M 126.41579 114.54  L 126.41579 26.392  " clip-path="url(#part3-plot3-p8edba47c72)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
      <g id="part3-plot3-line2d_4" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="part3-plot3-text_2" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="102.416516" y="128.864" transform="rotate(-0 102.416516 128.864)">2</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="126.41579" y="128.864" transform="rotate(-0 126.41579 128.864)">0</text>
      </g>
     </g>
     <g id="part3-plot3-xtick_3" style="stroke-linejoin: round; stroke-linecap: butt;">
      <g id="part3-plot3-line2d_5" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 142.35114 114.54  L 142.35114 26.392  " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
+      <path d="M 180.157984 114.54  L 180.157984 26.392  " clip-path="url(#part3-plot3-p8edba47c72)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
      <g id="part3-plot3-line2d_6" style="stroke-linejoin: round; stroke-linecap: butt;"/>
      <g id="part3-plot3-text_3" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="142.35114" y="128.864" transform="rotate(-0 142.35114 128.864)">3</text>
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="180.157984" y="128.864" transform="rotate(-0 180.157984 128.864)">2</text>
      </g>
     </g>
-    <g id="part3-plot3-xtick_4" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="part3-plot3-line2d_7" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 182.285763 114.54  L 182.285763 26.392  " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
-     </g>
-     <g id="part3-plot3-line2d_8" style="stroke-linejoin: round; stroke-linecap: butt;"/>
-     <g id="part3-plot3-text_4" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #526773" x="182.285763" y="128.864" transform="rotate(-0 182.285763 128.864)">4</text>
-     </g>
-    </g>
-    <g id="part3-plot3-text_5" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #233b4b" x="122.383828" y="149.164" transform="rotate(-0 122.383828 149.164)">Value</text>
+    <g id="part3-plot3-text_4" style="stroke-linejoin: round; stroke-linecap: butt;">
+     <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #233b4b" x="125.468984" y="149.164" transform="rotate(-0 125.468984 149.164)">Value</text>
     </g>
    </g>
    <g id="part3-plot3-matplotlib.axis_2" style="stroke-linejoin: round; stroke-linecap: butt;">
     <g id="part3-plot3-ytick_1" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="part3-plot3-line2d_9" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 34.527656 114.54  L 210.24 114.54  " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
+     <g id="part3-plot3-line2d_7" style="stroke-linejoin: round; stroke-linecap: butt;">
+      <path d="M 40.995312 114.54  L 209.942656 114.54  " clip-path="url(#part3-plot3-p8edba47c72)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="part3-plot3-line2d_10" style="stroke-linejoin: round; stroke-linecap: butt;"/>
-     <g id="part3-plot3-text_6" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="31.027656" y="119.952" transform="rotate(-0 31.027656 119.952)">0</text>
+     <g id="part3-plot3-line2d_8" style="stroke-linejoin: round; stroke-linecap: butt;"/>
+     <g id="part3-plot3-text_5" style="stroke-linejoin: round; stroke-linecap: butt;">
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="37.495312" y="119.952" transform="rotate(-0 37.495312 119.952)">0</text>
      </g>
     </g>
     <g id="part3-plot3-ytick_2" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="part3-plot3-line2d_11" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 34.527656 86.556508  L 210.24 86.556508  " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
+     <g id="part3-plot3-line2d_9" style="stroke-linejoin: round; stroke-linecap: butt;">
+      <path d="M 40.995312 92.447769  L 209.942656 92.447769  " clip-path="url(#part3-plot3-p8edba47c72)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="part3-plot3-line2d_12" style="stroke-linejoin: round; stroke-linecap: butt;"/>
-     <g id="part3-plot3-text_7" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="31.027656" y="91.968508" transform="rotate(-0 31.027656 91.968508)">1</text>
+     <g id="part3-plot3-line2d_10" style="stroke-linejoin: round; stroke-linecap: butt;"/>
+     <g id="part3-plot3-text_6" style="stroke-linejoin: round; stroke-linecap: butt;">
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="37.495312" y="97.859769" transform="rotate(-0 37.495312 97.859769)">25</text>
      </g>
     </g>
     <g id="part3-plot3-ytick_3" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="part3-plot3-line2d_13" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 34.527656 58.573016  L 210.24 58.573016  " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
+     <g id="part3-plot3-line2d_11" style="stroke-linejoin: round; stroke-linecap: butt;">
+      <path d="M 40.995312 70.355539  L 209.942656 70.355539  " clip-path="url(#part3-plot3-p8edba47c72)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="part3-plot3-line2d_14" style="stroke-linejoin: round; stroke-linecap: butt;"/>
-     <g id="part3-plot3-text_8" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="31.027656" y="63.985016" transform="rotate(-0 31.027656 63.985016)">2</text>
+     <g id="part3-plot3-line2d_12" style="stroke-linejoin: round; stroke-linecap: butt;"/>
+     <g id="part3-plot3-text_7" style="stroke-linejoin: round; stroke-linecap: butt;">
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="37.495312" y="75.767539" transform="rotate(-0 37.495312 75.767539)">50</text>
      </g>
     </g>
     <g id="part3-plot3-ytick_4" style="stroke-linejoin: round; stroke-linecap: butt;">
-     <g id="part3-plot3-line2d_15" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <path d="M 34.527656 30.589524  L 210.24 30.589524  " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
+     <g id="part3-plot3-line2d_13" style="stroke-linejoin: round; stroke-linecap: butt;">
+      <path d="M 40.995312 48.263308  L 209.942656 48.263308  " clip-path="url(#part3-plot3-p8edba47c72)" style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #dce4e8; stroke-width: 0.7; stroke-linecap: square"/>
      </g>
-     <g id="part3-plot3-line2d_16" style="stroke-linejoin: round; stroke-linecap: butt;"/>
-     <g id="part3-plot3-text_9" style="stroke-linejoin: round; stroke-linecap: butt;">
-      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="31.027656" y="36.001524" transform="rotate(-0 31.027656 36.001524)">3</text>
+     <g id="part3-plot3-line2d_14" style="stroke-linejoin: round; stroke-linecap: butt;"/>
+     <g id="part3-plot3-text_8" style="stroke-linejoin: round; stroke-linecap: butt;">
+      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: end; fill: #526773" x="37.495312" y="53.675308" transform="rotate(-0 37.495312 53.675308)">75</text>
      </g>
     </g>
-    <g id="part3-plot3-text_10" style="stroke-linejoin: round; stroke-linecap: butt;">
+    <g id="part3-plot3-text_9" style="stroke-linejoin: round; stroke-linecap: butt;">
      <text style="stroke-linejoin: round; stroke-linecap: butt;font-size: 11px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #233b4b" x="14.424" y="70.466" transform="rotate(-90 14.424 70.466)">Count</text>
     </g>
    </g>
    <g id="part3-plot3-patch_3" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 42.514581 114.54  L 82.449205 114.54  L 82.449205 58.573016  L 42.514581 58.573016  z " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f"/>
+    <path d="M 48.674737 114.54  L 48.674737 108.354175  L 61.473778 108.354175  L 61.473778 107.470486  L 74.27282 107.470486  L 74.27282 85.378256  L 87.071861 85.378256  L 87.071861 70.355539  L 99.870902 70.355539  L 99.870902 49.146997  L 112.669943 49.146997  L 112.669943 30.589524  L 125.468984 30.589524  L 125.468984 35.891659  L 138.268026 35.891659  L 138.268026 57.98389  L 151.067067 57.98389  L 151.067067 67.704471  L 163.866108 67.704471  L 163.866108 102.168351  L 176.665149 102.168351  L 176.665149 107.470486  L 189.46419 107.470486  L 189.46419 110.121554  L 202.263232 110.121554  L 202.263232 114.54  L 189.46419 114.54  L 189.46419 114.54  L 176.665149 114.54  L 176.665149 114.54  L 163.866108 114.54  L 163.866108 114.54  L 151.067067 114.54  L 151.067067 114.54  L 138.268026 114.54  L 138.268026 114.54  L 125.468984 114.54  L 125.468984 114.54  L 112.669943 114.54  L 112.669943 114.54  L 99.870902 114.54  L 99.870902 114.54  L 87.071861 114.54  L 87.071861 114.54  L 74.27282 114.54  L 74.27282 114.54  L 61.473778 114.54  L 61.473778 114.54  z " clip-path="url(#part3-plot3-p8edba47c72)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #8050a4"/>
    </g>
    <g id="part3-plot3-patch_4" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 82.449205 114.54  L 122.383828 114.54  L 122.383828 30.589524  L 82.449205 30.589524  z " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f"/>
+    <path d="M 40.995312 114.54  L 40.995312 26.392  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a5b4bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="part3-plot3-patch_5" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 122.383828 114.54  L 162.318452 114.54  L 162.318452 58.573016  L 122.383828 58.573016  z " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f"/>
+    <path d="M 40.995312 114.54  L 209.942656 114.54  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a5b4bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
-   <g id="part3-plot3-patch_6" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 162.318452 114.54  L 202.253075 114.54  L 202.253075 86.556508  L 162.318452 86.556508  z " clip-path="url(#part3-plot3-pb50af494d3)" style="stroke-linejoin: round; stroke-linecap: butt;fill: #24578f"/>
-   </g>
-   <g id="part3-plot3-patch_7" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 34.527656 114.54  L 34.527656 26.392  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a5b4bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="part3-plot3-patch_8" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <path d="M 34.527656 114.54  L 210.24 114.54  " style="stroke-linejoin: round; stroke-linecap: butt;fill: none; stroke: #a5b4bc; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
-   </g>
-   <g id="part3-plot3-text_11" style="stroke-linejoin: round; stroke-linecap: butt;">
-    <text style="stroke-linejoin: round; stroke-linecap: butt;font-weight: 700; font-size: 13px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #233b4b" x="122.383828" y="16.392" transform="rotate(-0 122.383828 16.392)">Distribution</text>
+   <g id="part3-plot3-text_10" style="stroke-linejoin: round; stroke-linecap: butt;">
+    <text style="stroke-linejoin: round; stroke-linecap: butt;font-weight: 700; font-size: 13px; font-family: 'Atkinson Hyperlegible Next'; text-anchor: middle; fill: #233b4b" x="125.468984" y="16.392" transform="rotate(-0 125.468984 16.392)">Simulated distribution</text>
    </g>
   </g>
  </g>
  <defs style="stroke-linejoin: round; stroke-linecap: butt;">
-  <clipPath id="part3-plot3-pb50af494d3" style="stroke-linejoin: round; stroke-linecap: butt;">
-   <rect x="34.527656" y="26.392" width="175.712344" height="88.148" style="stroke-linejoin: round; stroke-linecap: butt;"/>
+  <clipPath id="part3-plot3-p8edba47c72" style="stroke-linejoin: round; stroke-linecap: butt;">
+   <rect x="40.995312" y="26.392" width="168.947344" height="88.148" style="stroke-linejoin: round; stroke-linecap: butt;"/>
   </clipPath>
  </defs>
 </svg></g></g></svg>

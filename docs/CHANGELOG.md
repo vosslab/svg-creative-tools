@@ -19,6 +19,8 @@
 
 ### Behavior or Interface Changes
 
+- Give the plot gallery four distinct colors and show 500 simulated values in a 12-bin
+  histogram with a continuous stepped fill.
 - Pair the landing-page previews in two columns, with the cell and organelle galleries side by side.
 
 - Orient the rough ER around the left side of the nucleus in the organelle gallery and
