@@ -39,8 +39,9 @@ INVERTED_LOOP_PATH = ('M 90 393 H 429 C 513 393 650 381 711 330 '
 	'C 744 302 769 282 760 230 C 747 157 694 123 600 123 '
 	'C 506 123 453 157 440 230 C 431 282 456 302 489 330 '
 	'C 550 381 687 393 771 393 H 1110')
-STANDARD_LOCI = {'A': 143+340j, 'B': 485+107j, 'C': 715+107j, 'D': 1057+340j}
-INVERTED_LOCI = {'A': 143+393j, 'C': 701+141j, 'B': 499+141j, 'D': 1057+393j}
+# Leave room for full A/D cards, including where the nearest collar borders a terminal marker.
+STANDARD_LOCI = {'A': 167+340j, 'B': 485+107j, 'C': 715+107j, 'D': 1033+340j}
+INVERTED_LOCI = {'A': 167+393j, 'C': 701+141j, 'B': 499+141j, 'D': 1033+393j}
 
 
 
@@ -221,7 +222,7 @@ def _loop_chromatid(name: str, pose: svgpathtools.Path, loci: dict[str, complex]
 		for locus in ('B', 'C'):
 			positions[locus] = start + stop - positions[locus]
 	genes = {locus: position/length for locus, position in positions.items()}
-	centromere = (215 - pose.start.real)/length
+	centromere = (254 - pose.start.real)/length
 	if centromere_point is not None:
 		centromere = svg_tools.chromosomes.surface.nearest_distance(pose, centromere_point)/length
 		if inverted:
@@ -231,7 +232,11 @@ def _loop_chromatid(name: str, pose: svgpathtools.Path, loci: dict[str, complex]
 		left, remainder = topology.split(model, start/length)
 		interval, right = topology.split(remainder, (stop-start)/remainder.length)
 		model = topology.join(left, topology.reverse(interval), right)
-	tread = svg_tools.chromosomes.renderer.DirectionalTexture(start, stop, HOMOLOG_COLORS[name], phase=start)
+	# The two poses traverse the paired loci in opposite orders. Reversing the
+	# inverted interval's texture makes the chevrons agree at each paired locus.
+	tread_start, tread_stop = (stop, start) if inverted else (start, stop)
+	tread = svg_tools.chromosomes.renderer.DirectionalTexture(
+		tread_start, tread_stop, HOMOLOG_COLORS[name], phase=start)
 	part = svg_tools.chromosomes.renderer.render_path(name, model, pose.d(), width=LOOP_WIDTH,
 		palette=HOMOLOG_PALETTE, gene_palette=LOCUS_PALETTE, directional_textures=(tread,))
 	return model, part
@@ -240,18 +245,47 @@ def _loop_chromatid(name: str, pose: svgpathtools.Path, loci: dict[str, complex]
 #============================================
 def _loop_overpass(pose: svgpathtools.Path) -> str:
 	"""Continue the foreground arm across the small self-crossing at the base."""
+	main_start = pose[0].length()
+	main_stop = pose.length() - pose[-1].length()
 	start = sum(segment.length() for segment in pose[:-2]) - LOOP_WIDTH
-	stop = pose.length() - pose[-1].length() + LOOP_WIDTH
+	stop = main_stop + LOOP_WIDTH
 	front = pose.cropped(pose.ilength(start), pose.ilength(stop))
 	name = 'loop-overpass'
 	length = front.length()
 	model = svg_tools.chromosomes.topology.chromosome(name, length=length)
 	color = HOMOLOG_COLORS['inverted-loop']
-	tread = svg_tools.chromosomes.renderer.DirectionalTexture(0, length, color, phase=start)
+	# This is a cropped fragment of the inverted homolog. Its local phase is the
+	# material-coordinate phase of the full loop translated into the crop.
+	phase = main_start + main_stop - start - length
+	tread = svg_tools.chromosomes.renderer.DirectionalTexture(length, 0, color, phase=phase)
 	part = svg_tools.chromosomes.renderer.render_path(name, model, front.d(), width=LOOP_WIDTH,
 		palette={(name, 'body'): color}, texture=False, directional_textures=(tread,))
 	return ('<defs><clipPath id="loop-crossing"><rect x="502" y="345" width="196" height="76"/>'
 		f'</clipPath></defs><g clip-path="url(#loop-crossing)">{part.fragment}</g>')
+
+
+#============================================
+def _write_straight_chromatid(out: pathlib.Path, name: str, title: str, description: str,
+		model: svg_tools.chromosomes.topology.Chromatid) -> None:
+	"""Follow each source span's direction when painting the chevrons."""
+	# Loop paths have pose-dependent lengths. Use a common display length for four-locus drawings.
+	display_length = 980
+	scale = display_length / model.length
+	textures = []
+	start = 0.0
+	for span in model.spans:
+		stop = min(start + span.length * scale, display_length)
+		first, last = (start, stop) if span.orientation == 1 else (stop, start)
+		phase = (span.start if span.orientation == 1 else span.source.length - span.stop) * scale
+		textures.append(svg_tools.chromosomes.renderer.DirectionalTexture(
+			first, last, HOMOLOG_COLORS[span.source.id], phase=phase))
+		start = stop
+	end = 20 + display_length
+	part = svg_tools.chromosomes.renderer.render_path(name, model, f'M 20 32 H {end}',
+		width=LOOP_WIDTH, palette=HOMOLOG_PALETTE, gene_palette=LOCUS_PALETTE,
+		texture=False, directional_textures=tuple(textures))
+	svg_tools.drawing.write_svg(out / (name + '.drawn.svg'), end + 20, 64,
+		title, description, part.fragment, crop=True)
 
 
 #============================================
@@ -281,11 +315,7 @@ def _write_inversion_figures(out: pathlib.Path, *, pairing_name: str, pairing_ti
 	recombinant_d = topology.join(topology.reverse(standard_right), inverted_right)
 	topology.validate_conservation((standard_model, inverted_model), (recombinant_a, recombinant_d))
 	for (name, title, description), model in zip(products, (recombinant_a, recombinant_d), strict=True):
-		end = 20 + model.length/2
-		part = svg_tools.chromosomes.renderer.render_path(name, model, f'M 20 32 H {end}',
-			width=LOOP_WIDTH, palette=HOMOLOG_PALETTE, gene_palette=LOCUS_PALETTE)
-		svg_tools.drawing.write_svg(out / (name + '.drawn.svg'), end + 20, 64,
-			title, description, part.fragment, crop=True)
+		_write_straight_chromatid(out, name, title, description, model)
 
 
 #============================================

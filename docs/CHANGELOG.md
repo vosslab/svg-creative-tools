@@ -1,3 +1,13 @@
+## 2026-12-06
+
+### Fixes and Maintenance
+
+- Add `genetics_paracentric_inversion_loop.webp` as a matching filename for the paracentric preview.
+- Give terminal A and D marker cards clearance from the ends and centromeres in the inversion
+  figures. Follow the orientation of each span with chevrons in the standalone products.
+- Reverse the chevrons on the inverted loop so they point the same way at paired loci, and
+  carry the pattern continuously through the foreground crossing.
+
 ## 2026-12-05
 
 ### Additions and New Features
