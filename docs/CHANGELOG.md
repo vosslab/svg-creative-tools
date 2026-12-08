@@ -17,8 +17,8 @@
 
 ### Fixes and Maintenance
 
-- Align the sister chromatid centromeres in the 13D sequence. Keep the collars horizontal
-  on screen as the chromatids turn in the animation.
+- Align the sister chromatid centromeres in the 13D sequence. Keep the collars perpendicular
+  to the chromosome axes as the chromatids turn.
 - Reuse the 13D translocation overview's unequal chromosome and tip lengths in the
   pairing stages, animation, spindle orientations, and gametes.
 - Align the intact Robertsonian chromosomes before the exchange. Show both joined products

@@ -168,7 +168,7 @@ def centromere_part(name: str, *, thickness: float = 62, active: bool = True,
 def sister_chromatid_parts(name: str, chromatids: tuple[tuple[Chromosome, str], ...], *,
 	thickness: float = 28, labels: bool = False,
 	marker_size: tuple[float, float] | None = None, texture: bool = True,
-	junctions: tuple[int, ...] = (), horizontal_belt: bool = False) -> svg_tools.parts.SvgPart:
+	junctions: tuple[int, ...] = ()) -> svg_tools.parts.SvgPart:
 	"""Assemble independent sister chromatids and join their corresponding centromeres."""
 	if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', name):
 		raise ValueError('Use an XML-safe unique namespace')
@@ -192,26 +192,20 @@ def sister_chromatid_parts(name: str, chromatids: tuple[tuple[Chromosome, str], 
 		first = parts['sister0'].anchors[f'centromere_{index}']
 		second = parts['sister1'].anchors[f'centromere_{index}']
 		parts[f'belt{index}'] = _sister_belt_part(f'{name}-belt-{index}', first, second,
-			thickness, marker_size, active=site.active, style=CentromereStyle(label=site.label),
-			horizontal=horizontal_belt)
+			thickness, marker_size, active=site.active, style=CentromereStyle(label=site.label))
 	return svg_tools.parts.group(parts)
 
 
 #============================================
 def _sister_belt_part(name: str, first: tuple[float, float], second: tuple[float, float],
 	thickness: float, marker_size: tuple[float, float] | None = None, *,
-	active: bool = True, style: CentromereStyle | None = None, horizontal: bool = False) -> svg_tools.parts.SvgPart:
+	active: bool = True, style: CentromereStyle | None = None) -> svg_tools.parts.SvgPart:
 	"""Span both attachment sites with the same BPQ centromere paint as a collar."""
 	dx, dy = second[0]-first[0], second[1]-first[1]
 	separation = math.hypot(dx, dy)
 	along = marker_size[0] if marker_size else thickness*32/30
 	across = max(separation+thickness*1.3, marker_size[1] if marker_size else 0)
 	angle = math.degrees(math.atan2(dy, dx))-90
-	if horizontal:
-		# At 90 degrees the local along dimension becomes the screen height.
-		along = max(along, abs(dy)+thickness*.8)
-		across = max(across, along+thickness*.5)
-		angle = 90
 	marker = _centromere_element(name, along, across, thickness, active, style, angle)
 	fragment = lxml.etree.tostring(marker, encoding='unicode')
 	margin = thickness/30

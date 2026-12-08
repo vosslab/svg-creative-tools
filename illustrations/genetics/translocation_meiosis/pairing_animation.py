@@ -77,7 +77,7 @@ class Pair:
 		return dataclasses.replace(self, tracks=(first, second))
 
 	#============================================
-	def draw(self, name: str, *, horizontal_belt: bool = False) -> str:
+	def draw(self, name: str) -> str:
 		"""Draw sister chromatids with a shared collar and marks on any exchanged tips."""
 		centromere_side, outer_side = self.colors
 		rods = []
@@ -90,7 +90,7 @@ class Pair:
 			rods.append((model, track.curve().d()))
 		junctions = (2,) if centromere_side != outer_side else ()
 		return renderer.sister_chromatid_parts(name, tuple(rods), thickness=self.width,
-			labels=False, junctions=junctions, horizontal_belt=horizontal_belt).fragment
+			labels=False, junctions=junctions).fragment
 
 
 #============================================
@@ -141,7 +141,7 @@ def pose(stage: int, order: str) -> dict[str, Pair]:
 #============================================
 def scene(pairs: dict[str, Pair]) -> str:
 	"""Draw the chromosome pairs and keep each number beside its collar."""
-	body = ''.join(pairs[name].draw(f'chromosome-{name}', horizontal_belt=True) for name in sorted(pairs))
+	body = ''.join(pairs[name].draw(f'chromosome-{name}') for name in sorted(pairs))
 	for name, pair in pairs.items():
 		direction = 1 if name in ('1', '4') else -1
 		label = pair.collar() + direction*cmath.rect(25, pair.tracks[0].heading + math.pi/2)
