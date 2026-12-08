@@ -134,6 +134,8 @@ the same base color and sheen. The detached interval makes the turn visible, and
 ridges and marker order both show the reversal. Equal-width marker bands keep the same locus
 colors across all three views. [Inversion exercise](../illustrations/genetics/LOCAL_ARTWORK.md#trace-a-crossover)
 
+- Use a lighter shade for the inverted interval in BPQ-style figures. Carry the shade with
+  the source material through end-for-end views and crossover products.
 - Draw single chromatids as mostly straight, modestly rounded rods. Replicated chromosomes
   have independently constructed, joined sisters; separate homologs remain separate objects.
   An X is not a generic replacement for every chromosome.
@@ -141,6 +143,8 @@ colors across all three views. [Inversion exercise](../illustrations/genetics/LO
   shadows, outlines, then text. Scale its 30-unit reference dimensions with chromatid width.
   Body outlines are black; centromere borders are `#40474E`. Gray telomeres share the body's
   outer contour and have no separate inner outline, sheen, or texture.
+- Show exposed cuts and rejoined breakpoints with a white zigzag outlined in black. If a
+  fusion lies under a centromere collar, put the mark beside the collar to keep it readable.
 - A centromere is a pale rounded rectangle at the source-known locus, with room for a short
   label. Paint it in front of the bodies, extending beyond both edges perpendicular to the
   chromosome. For sisters, one belt spans both bodies; its along-axis width stays modest.

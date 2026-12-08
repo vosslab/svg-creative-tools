@@ -1,3 +1,68 @@
+## 2026-12-08
+
+### Additions and New Features
+
+- Animate the reciprocal exchange that forms the Philadelphia chromosome, tracing the ABL1 and
+  BCR bands through the two derivatives.
+- Give insertional translocation, single crossover, and Robertsonian fusion separate animation
+  commands with three-frame previews. Share SVG frame rendering and WebP export across recipes.
+- Derive insertional translocation step labels from the selected donor and recipient models.
+- Draw the Genetics 13C BPQ reciprocal translocation item with its five diagram choices, the
+  four isolated cut pieces, and a comparison of the impossible and corrected join.
+- Animate inverted-repeat recombination and quadrivalent pairing with the chromosome renderer.
+  Name animated WebP files with the grep-friendly `.animated.webp` suffix and share each
+  motion sequence between animated WebP and same-stem GIF exports.
+- Draw the three LECT13D spindle orientations from the same numbered quadrivalent, with
+  pole-directed fibers and two views for the alternate routes.
+
+### Fixes and Maintenance
+
+- Align the intact Robertsonian chromosomes before the exchange. Show both joined products
+  together before the short-arm product fades.
+- Keep diagram labels and step text in the prototype chromosome animations. Leave titles to the
+  surrounding slide or gallery page.
+- Turn the 13B inverted interval continuously at the aligned repeats before opening the loop.
+- Widen the 13B inverted-repeat animation's six-locus interval. Use gold repeat bands and
+  unfold the chromosome from the recombination pose at a constant body width.
+- Use the shared centromere midpoint for spindle figures and document the animation recipes.
+- Fold the 13D quadrivalent in two paired moves at one scale. Preserve chromatid and centromere
+  dimensions throughout the animation.
+- Match the sparrow chromosome 2 and 2m drawings to the tan and gray used in the morph comparison.
+- Set the Genetics 13C translocation worksheet gene labels in monospace and color them by their source region.
+- Use distinct rust, amber, blue, and teal fragments in the 13C BPQ question.
+  Match gene-card backgrounds to the source segments in both 13C exercises.
+
+## 2026-12-07
+
+### Additions and New Features
+
+- Draw the two BPQ inversion-meiosis walkthroughs with shared chromosome geometry and a fixed
+  scale from the parental gene orders through the crossover products.
+- Draw the BPQ tandem-repeat walkthrough at one scale through alignment, exchange, and the
+  two-copy and four-copy products.
+
+### Fixes and Maintenance
+
+- Draw the Lecture 13 inversion alignments and spindle products with the same chromosome
+  surfaces, locus cards, and centromeres as the standalone inversion figures.
+- Extend the chromosome arms in the translocation pairing sequence and give the before/after
+  and gamete diagrams more room. Preserve the cut sites and centromeres across stages.
+- Draw the reciprocal-translocation worksheet and the numbered Drosophila and human 4;12
+  complements with shared chromosome models. Reuse the banded chromosome 2 fusion recipe.
+- Use the shared locus cards and centromere belts in two more inversion comparisons. Extend
+  the translocation pairing and segregation arms and crop the repeated heterozygote figure.
+- Keep the inverted interval pale through pairing and crossover products. Draw the five-locus
+  synapsis overview with the broad loop and long flanks used in the separation example.
+- Draw one representative chromatid per gene order in the paracentric homolog comparison.
+- Draw the reciprocal-translocation worksheet's separated pieces, end-for-end turns, and
+  centromere positions before the joins.
+- Use the BPQ white zigzag with a black outline for chromosome breaks and joins. Carry it
+  through translocation pairing, segregation, gamete, and fusion figures.
+- Use longer rods and closer rows in the translocation complements. Tighten the worksheet,
+  pairing, and gamete figure viewports for slide placement.
+- Draw translocation quadrivalents with straight parallel arms and concentric turns near the
+  center so homologous tracks stay aligned through pairing and segregation.
+
 ## 2026-12-06
 
 ### Fixes and Maintenance

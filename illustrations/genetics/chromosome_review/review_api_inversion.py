@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 
+from illustrations.genetics.inversions import inversion_loops
 from svg_tools import drawing
 import svg_tools.parts
 import svg_tools.chromosomes.surface
@@ -229,15 +230,21 @@ def _build_c59(path: Path) -> None:
 def _build_c60(path: Path) -> None:
 	length, origin = 935, 65
 	start, stop = 85, 680
+	euchromatin, heterochromatin = '#338B7B', '#B15C12'
 	normal = svg_tools.chromosomes.topology.chromosome('c60-x', length=length, centromere=870/length,
-		genes={'w+': 127.5/length}, regions=((0, 'euchromatin'), (645/length, 'heterochromatin')))
+		genes={'w+': 127.5/length}, regions=((0, 'euchromatin'), (start/length, 'inverted-euchromatin'),
+			(645/length, 'inverted-heterochromatin'), (stop/length, 'heterochromatin')))
 	inverted = _invert(normal, start/length, stop/length)
 	if not math.isclose(svg_tools.chromosomes.topology.project_genes(inverted)[0].position, start+stop-127.5):
 		raise ValueError('C60 inversion must move w+ beside heterochromatin')
-	palette = {('c60-x', 'euchromatin'): '#338B7B', ('c60-x', 'heterochromatin'): '#B15C12'}
+	base = {('c60-x', 'euchromatin'): euchromatin, ('c60-x', 'heterochromatin'): heterochromatin}
 	fig = ''
-	for y, model, name, header in ((110, normal, 'normal', 'Normal X chromosome'),
-		(300, inverted, 'inverted', 'Inverted X chromosome')):
+	for y, model, name, header, euchromatin_fill, heterochromatin_fill in (
+		(110, normal, 'normal', 'Normal X chromosome', euchromatin, heterochromatin),
+		(300, inverted, 'inverted', 'Inverted X chromosome', '#73BBAB', inversion_loops.INVERTED_RUST),
+	):
+		palette = {**base, ('c60-x', 'inverted-euchromatin'): euchromatin_fill,
+			('c60-x', 'inverted-heterochromatin'): heterochromatin_fill}
 		part = svg_tools.chromosomes.renderer.render_path(f'c60-{name}', model, f'M {origin} {y} h {length}', width=44,
 			palette=palette, gene_palette={('c60-x', 'w+'): '#812F46'})
 		fig += drawing.text(35, y-57, header, size=33, color=INK, anchor='start')

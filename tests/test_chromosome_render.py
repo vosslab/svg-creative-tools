@@ -21,16 +21,38 @@ def test_curved_chromatid_anchors_follow_source_arc_distance() -> None:
 
 
 #============================================
-def test_split_fragment_has_only_its_native_end_cap() -> None:
+def test_split_fragment_marks_the_cut_and_retains_its_native_end_cap() -> None:
 	model = svg_tools.chromosomes.topology.chromosome('A', length=100)
 	left, right = svg_tools.chromosomes.topology.split(model, .4)
 	for fragment, cap_edge, expected_end in ((left, 0, 0), (right, 1, right.length)):
-		part = svg_tools.chromosomes.renderer.render('fragment', fragment, points=((0, 0), (100, 0)),
-			palette={('A', 'body'): '#3479A8'})
+		part = svg_tools.chromosomes.renderer.render_path('fragment', fragment, f'M 0 0 H {fragment.length}',
+			palette={('A', 'body'): '#3479A8'}, mark_cuts=True)
 		root = lxml.etree.fromstring(part.fragment)
 		cap, = root.findall('.//path[@data-layer="telomere"]')
 		cap_bounds = svgpathtools.parse_path(cap.attrib['d']).bbox()
 		assert cap_bounds[cap_edge] == pytest.approx(expected_end)
+		mark, = root.findall('.//g[@data-layer="break"]')
+		outline, white = mark
+		assert (outline.get('fill'), white.get('fill')) == ('#131313', '#FFFFFF')
+		left, right, _, _ = svgpathtools.parse_path(outline.get('d')).bbox()
+		assert (left > fragment.length/2 if cap_edge == 0 else right < fragment.length/2)
+
+
+#============================================
+def test_join_beside_centromere_keeps_both_marks_visible() -> None:
+	topology = svg_tools.chromosomes.topology
+	first = topology.chromosome('A', length=100, centromere=.47)
+	second = topology.chromosome('B', length=100)
+	left, _ = topology.split(first, .5)
+	_, right = topology.split(second, .5)
+	part = svg_tools.chromosomes.renderer.render_path('joined', topology.join(left, right),
+		'M 0 0 H 100', width=20, palette={('A', 'body'): '#246AB2', ('B', 'body'): '#BD333B'})
+	root = lxml.etree.fromstring(part.fragment)
+	assert part.anchors['centromere'] == pytest.approx((47, 0))
+	assert root.find('.//g[@data-layer="break"]') is None
+	mark, = root.findall('.//g[@data-layer="junction"]')
+	left_edge, _, _, _ = svgpathtools.parse_path(mark[0].get('d')).bbox()
+	assert left_edge > 47 + 20*16/30
 
 
 #============================================

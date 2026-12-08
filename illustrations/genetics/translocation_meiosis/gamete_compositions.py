@@ -24,8 +24,10 @@ def chromosome(name: str, source: dict) -> svg_tools.parts.SvgPart:
 		for label, color, length in source['segments'])
 	model = svg_tools.chromosomes.renderer.Chromosome(segments, (
 		svg_tools.chromosomes.renderer.Centromere(source['centromere_after']),))
+	junctions = tuple(index for index, (left, right) in enumerate(zip(segments, segments[1:]), 1)
+		if left.color != right.color)
 	parts = {'body': svg_tools.chromosomes.renderer.chromosome_part(name, model,
-		thickness=42, texture=False, labels=False, sisters=False)}
+		thickness=42, texture=False, labels=False, junctions=junctions)}
 	x = 0.0
 	for index, segment in enumerate(segments):
 		if segment.label:
@@ -94,11 +96,13 @@ def rejection_cross(source: dict) -> str:
 def render(output_directory: pathlib.Path) -> list[pathlib.Path]:
 	"""Write four gamete compositions using the bundled reference artwork."""
 	source: dict = json.loads((HERE / 'gamete_composition_models.json').read_text())
-	reference_bytes = (HERE / source['reference_artwork']).read_bytes()
+	reference_root = meiosis_figures.ruby_figure('reciprocal_translocation_gamete_products')
+	reference_bytes = lxml.etree.tostring(svg_tools.drawing.svg_root(reference_root))
 	reference = svg_tools.svg_import.import_svg(reference_bytes, name='frozen_reference', size=450)
 	output_directory.mkdir(parents=True, exist_ok=True)
 	outputs = []
 	for stage, name in enumerate(('gamete_associations', 'gamete_products', 'gamete_outcomes')):
+		height, pair_pitch = (750, 154) if stage == 2 else (652, 126)
 		parts: dict[str, svg_tools.parts.SvgPart] = {}
 		parts['reference'] = svg_tools.parts.transform(reference, x=900, y=8)
 		for index, number in enumerate(('1', '2', '3', '4')):
@@ -117,7 +121,7 @@ def render(output_directory: pathlib.Path) -> list[pathlib.Path]:
 					for row_index, number in enumerate(pair):
 						key = f'product_{column_index}_{pair_index}_{row_index}'
 						parts[key] = svg_tools.parts.transform(chromosome(key, source['models'][number]),
-							x=left + 45, y=414 + pair_index * 154 + row_index * 54)
+							x=left + 45, y=414 + pair_index * pair_pitch + row_index * 54)
 		if stage == 2:
 			parts['adjacent_outcome'] = svg_tools.text.label(475, 727,
 				'50% really bad', size=39, color='#172B3A')
@@ -126,16 +130,16 @@ def render(output_directory: pathlib.Path) -> list[pathlib.Path]:
 			parts['normal_outcome'] = svg_tools.text.label(1155, 705,
 				'25% normal', size=36, color='#008000')
 		composite = svg_tools.parts.group(parts)
-		if composite.bounds[0] < 0 or composite.bounds[1] < 0 or composite.bounds[2] > 1400 or composite.bounds[3] > 750:
+		if composite.bounds[0] < 0 or composite.bounds[1] < 0 or composite.bounds[2] > 1400 or composite.bounds[3] > height:
 			raise ValueError(f'Composite exceeds its viewport: {composite.bounds}')
 		path = output_directory / f'{name}.drawn.svg'
 		cross = rejection_cross(source['rejection_cross']) if stage == 2 else ''
-		svg_tools.drawing.write_svg(path, 1400, 750,
+		svg_tools.drawing.write_svg(path, 1400, height,
 			f'Chromosome 4 and 12 {name.replace("_", " ")}',
 			'Original artwork native chromosome rows restored with shared vector chromosome components. '
 			'One complete gamete reference remains at upper right. Columns preserve '
 			'adjacent-1, adjacent-2, and alternate product associations; source labels stay live.',
-			'<rect width="1400" height="750" fill="white" />' + cross + composite.fragment)
+			cross + composite.fragment)
 		outputs.append(path)
 	outputs.append(robertsonian_outcomes(output_directory))
 	return outputs

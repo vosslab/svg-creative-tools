@@ -98,10 +98,10 @@ def main(path: pathlib.Path) -> None:
 		'<path d="M 800 357 L822 294" fill="none" stroke="#287A9F" '
 		'stroke-width="2.5"/><circle cx="822" cy="294" r="4" fill="#287A9F"/>'
 	)
-	body+=box(678,23,418,74,['No obvious indication of the','inactivated centromere remains.'],24)
+	body+=box(678,23,418,74,['Human chromosome 2 has','one active centromere.'],24)
 	body += (
-		'<path d="M 881 97 L960 295" fill="none" stroke="#287A9F" '
-		'stroke-width="2.5"/><circle cx="960" cy="295" r="4" fill="#287A9F"/>'
+		'<path d="M 881 97 L960 245" fill="none" stroke="#287A9F" '
+		'stroke-width="2.5"/><circle cx="960" cy="245" r="4" fill="#287A9F"/>'
 	)
 	body += (
 		'<path d="M 1000 100 Q1010 102 1010 115 V154 Q1010 166 1018 172 '

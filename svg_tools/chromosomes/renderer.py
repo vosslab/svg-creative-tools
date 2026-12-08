@@ -33,7 +33,7 @@ reciprocal_translocation = svg_tools.chromosomes.models.reciprocal_translocation
 _finite = svg_tools.chromosomes.models._finite
 _positive = svg_tools.chromosomes.models._positive
 
-_JUNCTION_HALF_SPAN = 3
+_JUNCTION_HALF_SPAN = 5.5
 _GENE_CARD_COLOR = svg_tools.palette.shade('light_orange', 'light')
 
 
@@ -308,20 +308,32 @@ def chromosome_path_part(name: str, chromosome: Chromosome, path_d: str, *,
 		for site in chromosome.centromeres]
 	part = _paint_chromatid(name, chromosome.segments, surface, distances, sites, closed=closed,
 		terminal_ends=terminal_ends, labels=labels, texture=texture,
-		junctions=junctions, marker_size=marker_size)
+		junctions=tuple((index, distances[index]) for index in junctions), marker_size=marker_size)
 	return part
 
 
 #============================================
-def _junction_coords(center: float, surface: svg_tools.chromosomes.surface.Surface) -> list[tuple[float, float]]:
-	"""Vertices of the white zigzag in along- and across-surface coordinates."""
-	half_span = _JUNCTION_HALF_SPAN*surface.scale
+def _junction_coords(center: float, surface: svg_tools.chromosomes.surface.Surface, *,
+	border: bool = True) -> list[tuple[float, float]]:
+	"""Use the same centerline for the black and white bands of the BPQ zigzag."""
+	half_band = (3 if border else 2)*surface.scale
 	half_height = surface.width/2-surface.width*2/30
-	coords = [(center+(half_span if step % 2 else 0), -half_height+2*half_height*step/6)
-		for step in range(7)]
-	coords += [(center-(half_span if step % 2 == 0 else 0), -half_height+2*half_height*step/6)
-		for step in reversed(range(7))]
-	return coords
+	line = [(center+(2.5 if step % 2 else -2.5)*surface.scale, half_height*(step/2-1))
+		for step in range(5)]
+	return [(along+half_band, across) for along, across in line] + [
+		(along-half_band, across) for along, across in reversed(line)]
+
+
+#============================================
+def _paint_break(parent: lxml.etree._Element, name: str, distance: float,
+	surface: svg_tools.chromosomes.surface.Surface, *, layer: str) -> None:
+	"""Paint the black outline under the white band at an exposed cut or a join."""
+	group = lxml.etree.SubElement(parent, 'g', {'id': name, 'data-layer': layer})
+	for border, color in ((True, '#131313'), (False, '#FFFFFF')):
+		coordinates = _junction_coords(distance, surface, border=border)
+		if surface.path.isclosed():
+			coordinates = [(along % surface.length, across) for along, across in coordinates]
+		lxml.etree.SubElement(group, 'path', {'d': surface.polygon(coordinates), 'fill': color})
 
 
 #============================================
@@ -347,11 +359,12 @@ def _paint_chromatid(name: str, segments: collections.abc.Sequence[Segment],
 	surface: svg_tools.chromosomes.surface.Surface, distances: list[float],
 	sites: list[tuple[float, bool, CentromereStyle | None]], *, closed: bool = False,
 	terminal_ends: tuple[bool, bool] = (True, True), labels: bool = False,
-	texture: bool = True, shading: bool = True, junctions: tuple[int, ...] = (),
+	texture: bool = True, shading: bool = True, junctions: tuple[tuple[int, float], ...] = (),
 	marker_size: tuple[float, float] | None = None,
 	loci: tuple[svg_tools.parts.SvgPart, ...] = (),
 	draw_centromeres: bool = True,
-	directional_textures: tuple[DirectionalTexture, ...] = ()) -> svg_tools.parts.SvgPart:
+	directional_textures: tuple[DirectionalTexture, ...] = (),
+	cuts: tuple[tuple[int, float], ...] = ()) -> svg_tools.parts.SvgPart:
 	"""Use one clipped BPQ body surface for legacy and source-backed chromatids."""
 	path, thickness, length = surface.path, surface.width, surface.length
 	if not all(a < b for a, b in zip(distances, distances[1:])):
@@ -420,12 +433,10 @@ def _paint_chromatid(name: str, segments: collections.abc.Sequence[Segment],
 	lxml.etree.SubElement(paint, 'path', {'d': envelope,
 		'fill': 'none', 'stroke': '#000000', 'stroke-width': str(2*stroke),
 		'stroke-linejoin': 'round', 'data-layer': 'outline'})
-	for index in junctions:
-		coordinates = _junction_coords(distances[index], surface)
-		if closed:
-			coordinates = [(distance % length, across) for distance, across in coordinates]
-		lxml.etree.SubElement(group, 'path', {'id': f'{name}-join-{index}',
-			'd': surface.polygon(coordinates), 'fill': '#FFFFFF'})
+	for index, distance in junctions:
+		_paint_break(paint, f'{name}-join-{index}', distance, surface, layer='junction')
+	for index, distance in cuts:
+		_paint_break(paint, f'{name}-cut-{index}', distance, surface, layer='break')
 	for locus in loci:
 		group.append(svg_tools._xml.parse(locus.fragment))
 		anchors.update(locus.anchors)
@@ -487,6 +498,7 @@ def _render_topology_chromatid(name: str, model: svg_tools.chromosomes.topology.
 	outward: complex = 0j, closed: bool = False, draw_centromeres: bool = True,
 	marker_size: tuple[float, float] | None = None, shading: bool = True,
 	directional_textures: tuple[DirectionalTexture, ...] = (),
+	mark_cuts: bool = False,
 	) -> tuple[svg_tools.parts.SvgPart, list[svg_tools.parts.SvgPart]]:
 	"""Project source features once into the existing BPQ paint and label inputs."""
 	topology = svg_tools.chromosomes.topology
@@ -508,13 +520,29 @@ def _render_topology_chromatid(name: str, model: svg_tools.chromosomes.topology.
 	inset_outline = width*2/30
 	left_clearance = max(left_cap, inset_outline)+mark_half
 	right_clearance = max(right_cap, inset_outline)+mark_half
+	cut_inset = min(inset_outline + mark_half, length/2)
+	cuts = tuple((index, distance) for index, distance in enumerate((cut_inset, length-cut_inset))
+		if mark_cuts and not terminal_ends[index])
 	distances = [region.start/material_length*length for region in regions] + [length]
 	joins = set(model.junctions)
-	junctions = tuple(index for index, region in enumerate(regions) if region.start in joins
-		and (closed or left_clearance <= distances[index] <= length-right_clearance)
-		and _junction_clears_collars(surface, distances[index], site_distances, outward,
-			collar_half, collar_across))
-	junction_distances = [distances[index] for index in junctions]
+	junctions = []
+	for index, region in enumerate(regions):
+		if region.start not in joins:
+			continue
+		distance = distances[index]
+		if not _junction_clears_collars(surface, distance, site_distances, outward, collar_half, collar_across):
+			# Expose a covered join beside the collar while leaving its label and anchor in place.
+			site = min(site_distances, key=lambda position: abs(position-distance))
+			edge = collar_half + 2*surface.scale + mark_half
+			direction = math.copysign(1, distance-site)
+			for clearance in (edge, edge + surface.cap_length):
+				distance = site + direction*clearance
+				if _junction_clears_collars(surface, distance, site_distances, outward, collar_half, collar_across):
+					break
+		if (closed or left_clearance <= distance <= length-right_clearance) and _junction_clears_collars(
+			surface, distance, site_distances, outward, collar_half, collar_across):
+			junctions.append((index, distance))
+	junction_distances = [distance for _, distance in (*junctions, *cuts)]
 	if closed:
 		junction_distances = [distance+turn for distance in junction_distances
 			for turn in (-length, 0, length)]
@@ -567,9 +595,9 @@ def _render_topology_chromatid(name: str, model: svg_tools.chromosomes.topology.
 		for distance, site in zip(site_distances, sites)]
 	draw_centromeres = draw_centromeres and not outward
 	part = _paint_chromatid(name, segments, surface, distances, paint_sites, closed=closed,
-		terminal_ends=terminal_ends, texture=texture, junctions=junctions, loci=tuple(loci),
+		terminal_ends=terminal_ends, texture=texture, junctions=tuple(junctions), loci=tuple(loci),
 		draw_centromeres=draw_centromeres, marker_size=marker_size, shading=shading,
-		directional_textures=directional_textures)
+		directional_textures=directional_textures, cuts=cuts)
 	bounds = part.bounds
 	if draw_centromeres:
 		# The rounded rectangle is an inset rectangle plus the corner and stroke radii.
@@ -733,11 +761,13 @@ def render_path(name: str, model: svg_tools.chromosomes.topology.Chromatid,
 	gene_palette: dict[tuple[str, str], str] | None = None,
 	allow_external_genes: bool = False, draw_centromeres: bool = True,
 	marker_size: tuple[float, float] | None = None,
-	directional_textures: tuple[DirectionalTexture, ...] = ()) -> svg_tools.parts.SvgPart:
+	directional_textures: tuple[DirectionalTexture, ...] = (),
+	mark_cuts: bool = False) -> svg_tools.parts.SvgPart:
 	"""Render one chromatid on an authored open path without rescaling the pose.
 
 	Directional textures replace the background pattern on selected arcs.
 	Set shading=False to omit decorative surface layers, including texture.
+	Set mark_cuts=True when break ends represent exposed cuts in a rearrangement.
 	"""
 	if not isinstance(name, str) or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_.-]*', name):
 		raise ValueError('Use an XML-safe unique namespace')
@@ -752,7 +782,8 @@ def render_path(name: str, model: svg_tools.chromosomes.topology.Chromatid,
 	part, external = _render_topology_chromatid(name, model, surface, palette,
 		sites=sites, centromere_styles=centromere_styles or {}, texture=texture, shading=shading,
 		gene_palette=gene_palette or {}, allow_external_genes=allow_external_genes,
-		draw_centromeres=draw_centromeres, marker_size=marker_size, directional_textures=directional_textures)
+		draw_centromeres=draw_centromeres, marker_size=marker_size, directional_textures=directional_textures,
+		mark_cuts=mark_cuts)
 	return _with_external_loci(part, external)
 
 

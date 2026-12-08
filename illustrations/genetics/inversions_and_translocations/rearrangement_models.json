@@ -689,184 +689,92 @@
     "artwork": "source_artwork/balanced_four_gametes.svg",
     "parts": [
       {
-        "path": "M45.0 45.0 H435.0",
-        "thickness": 14,
+        "path": "M32 62 H488",
+        "thickness": 16,
         "segments": [
           [
             "",
             "#246ab2",
-            85.80000000000001
+            100.32
           ],
           [
             "",
             "#246ab2",
-            167.7
+            196.08
           ],
           [
             "",
             "#bd333b",
-            136.5
+            159.6
           ]
         ],
         "centromere_after": 1,
         "cut_ends": false
       },
       {
-        "path": "M45.0 85.0 H435.0",
-        "thickness": 14,
+        "path": "M32 97 H488",
+        "thickness": 16,
         "segments": [
           [
             "",
             "#bd333b",
-            85.80000000000001
+            100.32
           ],
           [
             "",
             "#bd333b",
-            167.7
+            196.08
           ],
           [
             "",
             "#246ab2",
-            136.5
+            159.6
           ]
         ],
         "centromere_after": 1,
         "cut_ends": false
       },
       {
-        "path": "M45.0 155.0 H435.0",
-        "thickness": 14,
+        "path": "M32 182 H488",
+        "thickness": 16,
         "segments": [
           [
             "",
             "#246ab2",
-            85.80000000000001
+            100.32
           ],
           [
             "",
             "#246ab2",
-            167.7
+            196.08
           ],
           [
             "",
-            "#bd333b",
-            136.5
+            "#246ab2",
+            159.6
           ]
         ],
         "centromere_after": 1,
         "cut_ends": false
       },
       {
-        "path": "M45.0 195.0 H435.0",
-        "thickness": 14,
+        "path": "M32 217 H488",
+        "thickness": 16,
         "segments": [
           [
             "",
             "#bd333b",
-            85.80000000000001
+            100.32
           ],
           [
             "",
             "#bd333b",
-            167.7
-          ],
-          [
-            "",
-            "#246ab2",
-            136.5
-          ]
-        ],
-        "centromere_after": 1,
-        "cut_ends": false
-      },
-      {
-        "path": "M45.0 265.0 H435.0",
-        "thickness": 14,
-        "segments": [
-          [
-            "",
-            "#246ab2",
-            85.80000000000001
-          ],
-          [
-            "",
-            "#246ab2",
-            167.7
-          ],
-          [
-            "",
-            "#246ab2",
-            136.5
-          ]
-        ],
-        "centromere_after": 1,
-        "cut_ends": false
-      },
-      {
-        "path": "M45.0 305.0 H435.0",
-        "thickness": 14,
-        "segments": [
-          [
-            "",
-            "#bd333b",
-            85.80000000000001
+            196.08
           ],
           [
             "",
             "#bd333b",
-            167.7
-          ],
-          [
-            "",
-            "#bd333b",
-            136.5
-          ]
-        ],
-        "centromere_after": 1,
-        "cut_ends": false
-      },
-      {
-        "path": "M45.0 375.0 H435.0",
-        "thickness": 14,
-        "segments": [
-          [
-            "",
-            "#246ab2",
-            85.80000000000001
-          ],
-          [
-            "",
-            "#246ab2",
-            167.7
-          ],
-          [
-            "",
-            "#246ab2",
-            136.5
-          ]
-        ],
-        "centromere_after": 1,
-        "cut_ends": false
-      },
-      {
-        "path": "M45.0 415.0 H435.0",
-        "thickness": 14,
-        "segments": [
-          [
-            "",
-            "#bd333b",
-            85.80000000000001
-          ],
-          [
-            "",
-            "#bd333b",
-            167.7
-          ],
-          [
-            "",
-            "#bd333b",
-            136.5
+            159.6
           ]
         ],
         "centromere_after": 1,

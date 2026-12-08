@@ -87,6 +87,51 @@ source source_me.sh && python3 -m illustrations.genetics.inversions.inversion_al
   --output-dir _temp/inversions
 ```
 
+### Animated chromosome diagrams
+
+The surrounding slide or page supplies the title. Keep labels that help students follow the
+chromosome material inside the animation. Publish the `.animated.webp` files. The slide builder
+creates their GIF fallbacks while it builds an ODP.
+
+Generate all three chromosome-review clips:
+
+```sh
+source source_me.sh && python3 -m illustrations.genetics.chromosome_review.make_chromosome_animations \
+  --output-dir _temp/chromosome-animations
+```
+
+Each clip also has its own recipe command. Add `--preview` to write a contact sheet with its
+start, key event, and final frame for a fast visual check before encoding motion:
+
+```sh
+source source_me.sh && python3 -m illustrations.genetics.chromosome_review.c66_robertsonian_fusion \
+  --preview --output-dir _temp/chromosome-animations
+```
+
+The individual modules are [insertional translocation](chromosome_review/c01_insertional_translocation.py),
+[single crossover](chromosome_review/c22_single_crossover.py), and
+[Robertsonian fusion](chromosome_review/c66_robertsonian_fusion.py). Review their previews for
+chromosome length, centromere size, labels, and joins. Run the recipe again without `--preview`
+to make the WebP for the slide deck. The [inverted-repeat](inversions/inverted_repeat_animation.py)
+and [quadrivalent-pairing](translocation_meiosis/pairing_animation.py) recipes each run directly
+with `--output-dir` and use the same `.animated.webp` convention.
+The [Philadelphia chromosome](chromosome_review/c61_philadelphia_chromosome.py) recipe also
+accepts `--preview`.
+
+To preview a different insertion, pass a case with its own cut positions to the C01 recipe.
+This case moves D between M and N. The stage labels follow the cuts, and the narrower body
+leaves room for the gene cards near the joins.
+
+```python
+import dataclasses
+import pathlib
+
+from illustrations.genetics.chromosome_review import c01_insertional_translocation as recipe
+
+case = dataclasses.replace(recipe.C01, donor_cuts=(200, 251), recipient_cut=271, body_width=48)
+recipe.generate(pathlib.Path('_temp/insertion-variant'), settings=case, preview=True)
+```
+
 Also browse [deletions](deletions/), [duplications](duplications/),
 [inversions and translocations](inversions_and_translocations/), and
 [translocation meiosis](translocation_meiosis/). The

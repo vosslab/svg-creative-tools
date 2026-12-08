@@ -18,18 +18,23 @@ import svg_tools.drawing
 import svg_tools.chromosomes.surface
 import svg_tools.chromosomes.renderer
 import svg_tools.chromosomes.topology
-import illustrations.genetics.inversions.inversion_alignments
 
 
 HERE = pathlib.Path(__file__).resolve().parent
 NS = 'http://www.w3.org/2000/svg'
 LOOP_WIDTH = 34
-LOCUS_COLORS = {'A': '#D1E3BF', 'B': '#BFE3DC', 'C': '#E3CCBF', 'D': '#FFFFCC'}
+LOCUS_COLORS = {'A': '#D1E3BF', 'B': '#BFE3DC', 'C': '#E3CCBF', 'D': '#FFFFCC', 'E': '#E3BFD7'}
+INVERTED_BLUE = '#80C0FF'
+INVERTED_RUST = '#C47C4D'
 HOMOLOG_COLORS = {
-	'standard-loop': illustrations.genetics.inversions.inversion_alignments.BLUE,
-	'inverted-loop': illustrations.genetics.inversions.inversion_alignments.ORANGE,
+	'standard-loop': '#24578F',
+	'inverted-loop': '#A64A19',
 }
-HOMOLOG_PALETTE = {(name, 'body'): color for name, color in HOMOLOG_COLORS.items()}
+HOMOLOG_PALETTE = {
+	**{(name, 'body'): color for name, color in HOMOLOG_COLORS.items()},
+	('standard-loop', 'inverted'): INVERTED_BLUE,
+	('inverted-loop', 'inverted'): INVERTED_RUST,
+}
 LOCUS_PALETTE = {(name, locus): color for name in HOMOLOG_COLORS
 	for locus, color in LOCUS_COLORS.items()}
 STANDARD_LOOP_PATH = ('M 90 340 H 318 C 380 340 383 320 390 270 '
@@ -43,6 +48,10 @@ INVERTED_LOOP_PATH = ('M 90 393 H 429 C 513 393 650 381 711 330 '
 STANDARD_LOCI = {'A': 167+340j, 'B': 485+107j, 'C': 715+107j, 'D': 1033+340j}
 INVERTED_LOCI = {'A': 167+393j, 'C': 701+141j, 'B': 499+141j, 'D': 1033+393j}
 
+
+def inversion_regions(start: float, stop: float) -> tuple[tuple[float, str], ...]:
+	"""Mark an inversion interval in native coordinates so its tint follows the material."""
+	return ((0, 'body'), (start, 'inverted'), (stop, 'body'))
 
 
 #============================================
@@ -218,16 +227,17 @@ def _loop_chromatid(name: str, pose: svgpathtools.Path, loci: dict[str, complex]
 	positions = {locus: svg_tools.chromosomes.surface.nearest_distance(pose, point)
 		for locus, point in loci.items()}
 	if inverted:
-		# Map the positioned B and C back to their pre-inversion coordinates.
-		for locus in ('B', 'C'):
-			positions[locus] = start + stop - positions[locus]
+		# Map the paired loci back to their pre-inversion coordinates.
+		positions = {locus: start + stop - position if start < position < stop else position
+			for locus, position in positions.items()}
 	genes = {locus: position/length for locus, position in positions.items()}
 	centromere = (254 - pose.start.real)/length
 	if centromere_point is not None:
 		centromere = svg_tools.chromosomes.surface.nearest_distance(pose, centromere_point)/length
 		if inverted:
 			centromere = (start + stop - centromere*length)/length
-	model = topology.chromosome(name, length=length, centromere=centromere, genes=genes)
+	regions = inversion_regions(start/length, stop/length) if inverted else None
+	model = topology.chromosome(name, length=length, centromere=centromere, genes=genes, regions=regions)
 	if inverted:
 		left, remainder = topology.split(model, start/length)
 		interval, right = topology.split(remainder, (stop-start)/remainder.length)
@@ -235,8 +245,9 @@ def _loop_chromatid(name: str, pose: svgpathtools.Path, loci: dict[str, complex]
 	# The two poses traverse the paired loci in opposite orders. Reversing the
 	# inverted interval's texture makes the chevrons agree at each paired locus.
 	tread_start, tread_stop = (stop, start) if inverted else (start, stop)
+	color = HOMOLOG_PALETTE[name, 'inverted' if inverted else 'body']
 	tread = svg_tools.chromosomes.renderer.DirectionalTexture(
-		tread_start, tread_stop, HOMOLOG_COLORS[name], phase=start)
+		tread_start, tread_stop, color, phase=start)
 	part = svg_tools.chromosomes.renderer.render_path(name, model, pose.d(), width=LOOP_WIDTH,
 		palette=HOMOLOG_PALETTE, gene_palette=LOCUS_PALETTE, directional_textures=(tread,))
 	return model, part
@@ -253,7 +264,7 @@ def _loop_overpass(pose: svgpathtools.Path) -> str:
 	name = 'loop-overpass'
 	length = front.length()
 	model = svg_tools.chromosomes.topology.chromosome(name, length=length)
-	color = HOMOLOG_COLORS['inverted-loop']
+	color = INVERTED_RUST
 	# This is a cropped fragment of the inverted homolog. Its local phase is the
 	# material-coordinate phase of the full loop translated into the crop.
 	phase = main_start + main_stop - start - length
@@ -265,57 +276,74 @@ def _loop_overpass(pose: svgpathtools.Path) -> str:
 
 
 #============================================
-def _write_straight_chromatid(out: pathlib.Path, name: str, title: str, description: str,
-		model: svg_tools.chromosomes.topology.Chromatid) -> None:
+def straight_chromatid(name: str, model: svg_tools.chromosomes.topology.Chromatid, *,
+		x: float, y: float, display_length: float) -> svg_tools.parts.SvgPart:
 	"""Follow each source span's direction when painting the chevrons."""
-	# Loop paths have pose-dependent lengths. Use a common display length for four-locus drawings.
-	display_length = 980
 	scale = display_length / model.length
 	textures = []
 	start = 0.0
-	for span in model.spans:
+	regions = svg_tools.chromosomes.topology.project_regions(model)
+	for span, region in zip(model.spans, regions, strict=True):
 		stop = min(start + span.length * scale, display_length)
 		first, last = (start, stop) if span.orientation == 1 else (stop, start)
 		phase = (span.start if span.orientation == 1 else span.source.length - span.stop) * scale
 		textures.append(svg_tools.chromosomes.renderer.DirectionalTexture(
-			first, last, HOMOLOG_COLORS[span.source.id], phase=phase))
+			first, last, HOMOLOG_PALETTE[region.source_id, region.region_id], phase=phase))
 		start = stop
-	end = 20 + display_length
-	part = svg_tools.chromosomes.renderer.render_path(name, model, f'M 20 32 H {end}',
+	return svg_tools.chromosomes.renderer.render_path(name, model, f'M {x} {y} H {x + display_length}',
 		width=LOOP_WIDTH, palette=HOMOLOG_PALETTE, gene_palette=LOCUS_PALETTE,
 		texture=False, directional_textures=tuple(textures))
-	svg_tools.drawing.write_svg(out / (name + '.drawn.svg'), end + 20, 64,
-		title, description, part.fragment, crop=True)
 
 
 #============================================
-def _write_inversion_figures(out: pathlib.Path, *, pairing_name: str, pairing_title: str,
-	pairing_description: str, guide_keys: tuple[str, ...], products: tuple[tuple[str, str, str], ...],
-	standard_centromere: complex | None = None, inverted_centromere: complex | None = None) -> None:
-	"""Draw paired homologs and their two reciprocal products as standalone assets."""
-	topology = svg_tools.chromosomes.topology
+def paired_loop(*, pericentric: bool,
+		loci: tuple[dict[str, complex], dict[str, complex]] = (STANDARD_LOCI, INVERTED_LOCI),
+		) -> tuple[str, tuple[svg_tools.chromosomes.topology.Chromatid, ...]]:
+	"""Draw the aligned chromatids and return the material before the exchange."""
 	standard_pose = svg_tools.chromosomes.surface.authored_centerline(STANDARD_LOOP_PATH, closed=False)
 	inverted_pose = svg_tools.chromosomes.surface.authored_centerline(INVERTED_LOOP_PATH, closed=False)
-	standard_model, standard = _loop_chromatid('standard-loop', standard_pose, STANDARD_LOCI,
+	standard_centromere = 400+220j if pericentric else None
+	inverted_centromere = 450+250j if pericentric else None
+	standard_model, standard = _loop_chromatid('standard-loop', standard_pose, loci[0],
 		centromere_point=standard_centromere)
-	inverted_model, inverted = _loop_chromatid('inverted-loop', inverted_pose, INVERTED_LOCI,
+	inverted_model, inverted = _loop_chromatid('inverted-loop', inverted_pose, loci[1],
 		inverted=True, centromere_point=inverted_centromere)
 	guides = []
-	for key in guide_keys:
+	keys = ('centromere', *(f'gene_{locus}' for locus in loci[0]))
+	for key in keys:
 		x1, y1 = standard.anchors[key]
 		x2, y2 = inverted.anchors[key]
-		guides.append(illustrations.genetics.inversions.inversion_alignments.guide(
-			f'M {x1:g} {y1:g} L {x2:g} {y2:g}'))
+		guides.append(f'<path d="M {x1:g} {y1:g} L {x2:g} {y2:g}" fill="none" stroke="#657B91" '
+			'stroke-width="3" stroke-dasharray="6 6"/>')
 	pairing = ''.join(guides) + standard.fragment + inverted.fragment + _loop_overpass(inverted_pose)
-	svg_tools.drawing.write_svg(out / pairing_name, 1200, 450, pairing_title, pairing_description, pairing, crop=True)
+	return pairing, (standard_model, inverted_model)
+
+
+#============================================
+def crossover_products(standard_model: svg_tools.chromosomes.topology.Chromatid,
+		inverted_model: svg_tools.chromosomes.topology.Chromatid) -> tuple[
+		svg_tools.chromosomes.topology.Chromatid, svg_tools.chromosomes.topology.Chromatid]:
+	"""Exchange the antiparallel chromatids at the paired B-C interval."""
+	topology = svg_tools.chromosomes.topology
 	# The apex is halfway along both symmetric poses, between the paired B and C loci.
 	standard_left, standard_right = topology.split(standard_model, .5)
 	inverted_left, inverted_right = topology.split(inverted_model, .5)
 	recombinant_a = topology.join(standard_left, topology.reverse(inverted_left))
 	recombinant_d = topology.join(topology.reverse(standard_right), inverted_right)
 	topology.validate_conservation((standard_model, inverted_model), (recombinant_a, recombinant_d))
-	for (name, title, description), model in zip(products, (recombinant_a, recombinant_d), strict=True):
-		_write_straight_chromatid(out, name, title, description, model)
+	return recombinant_a, recombinant_d
+
+
+#============================================
+def _write_inversion_figures(out: pathlib.Path, *, pairing_name: str, pairing_title: str,
+	pairing_description: str, products: tuple[tuple[str, str, str], ...], pericentric: bool = False) -> None:
+	"""Draw paired homologs and their two reciprocal products as standalone assets."""
+	pairing, models = paired_loop(pericentric=pericentric)
+	svg_tools.drawing.write_svg(out / pairing_name, 1200, 450, pairing_title, pairing_description, pairing, crop=True)
+	for (name, title, description), model in zip(products, crossover_products(*models), strict=True):
+		part = straight_chromatid(name, model, x=20, y=32, display_length=980)
+		svg_tools.drawing.write_svg(out / (name + '.drawn.svg'), 1020, 64,
+			title, description, part.fragment, crop=True)
 
 
 #============================================
@@ -325,7 +353,6 @@ def write_paracentric_figures(out: pathlib.Path) -> None:
 		pairing_name='inversion_loops.drawn.svg', pairing_title='Paracentric inversion pairing',
 		pairing_description='Blue and rust homologs align loci A through D. White zigzags mark the two boundaries of the '
 			'inverted interval on the rust chromatid. Both centromere collars lie outside that interval.',
-		guide_keys=('gene_A', 'gene_B', 'gene_C', 'gene_D', 'centromere'),
 		products=(
 			('paracentric_dicentric', 'Dicentric chromatid',
 				'After a crossover between B and C, the two centromere-bearing arms are connected. '
@@ -343,7 +370,6 @@ def write_pericentric_figures(out: pathlib.Path) -> None:
 		pairing_name='pericentric_inversion_loop.drawn.svg', pairing_title='Pericentric inversion pairing',
 		pairing_description='Blue and rust homologs align loci A through D. White zigzags mark the two boundaries of the '
 			'inverted interval on the rust chromatid. Both centromere collars lie inside that interval.',
-		guide_keys=('gene_A', 'centromere', 'gene_B', 'gene_C', 'gene_D'),
 		products=(
 			('pericentric_recombinant_a', 'Pericentric recombinant',
 				'After a crossover between B and C, this recombinant retains one centromere and has two A loci. '
@@ -351,7 +377,7 @@ def write_pericentric_figures(out: pathlib.Path) -> None:
 			('pericentric_recombinant_d', 'Pericentric recombinant',
 				'After the same crossover, this recombinant retains one centromere and has two D loci. '
 				'Its loci read D, C, B, D from left to right.'),
-		), standard_centromere=400+220j, inverted_centromere=450+250j)
+		), pericentric=True)
 
 
 #============================================

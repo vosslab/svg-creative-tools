@@ -25,6 +25,8 @@ HUMAN = {
 	'4': ('#EE9D1C', '#FFE8C1', '4'),
 	'12': ('#94C950', '#E6FFCC', '12'),
 }
+DROSOPHILA_LABELS = {1: 'Derivative X', 2: 'Normal 2', 3: 'Normal Y', 4: 'Derivative 2'}
+HUMAN_LABELS = {1: 'Derivative 4', 2: 'Normal 12', 3: 'Normal 4', 4: 'Derivative 12'}
 ROBERTSONIAN = {
 	'14': ('#CB4D52', '#FADADC', '14'),
 	'21': ('#2473AD', '#D1E7FC', '21'),
@@ -62,6 +64,28 @@ def _rod(name: str, model: svg_tools.chromosomes.topology.Chromatid, x: float, y
 	end = x + model.length * scale
 	return svg_tools.chromosomes.renderer.render(name, model, points=((x, y), (end, y)),
 		width=width, scale=scale, **appearance)
+
+
+#============================================
+def _numbered_rows(prefix: str, models: dict[int, svg_tools.chromosomes.topology.Chromatid],
+		labels: dict[int, str], order: tuple[int, ...], appearance: dict, scale: float) -> str:
+	"""Show the same labels and material at one scale before discussing pairing."""
+	body = ''
+	for row, number in enumerate(order):
+		y = 128 + row * 111
+		body += _label(36, y - 27, f'{number}  {labels[number]}', 28, anchor='start')
+		body += _rod(f'{prefix}-{number}', models[number], 37, y, scale, 27, appearance).fragment
+	return body
+
+
+#============================================
+def _write_complement(path: Path, species: str, models: dict[int, svg_tools.chromosomes.topology.Chromatid],
+		labels: dict[int, str], colors: dict[str, tuple[str, str, str]]) -> None:
+	"""Give the two classroom examples a legible reference and preserve their ratios."""
+	scale = 482 / max(model.length for model in models.values())
+	body = _numbered_rows('numbered', models, labels, (1, 2, 3, 4), _appearance(colors), scale)
+	drawing.write_svg(path, 552, 503, f'Numbered {species} translocation chromosomes',
+		'; '.join(f'{number}: {label}' for number, label in labels.items()), body, crop=True)
 
 
 #============================================
@@ -105,11 +129,7 @@ def _c62(path: Path, models: dict[int, svg_tools.chromosomes.topology.Chromatid]
 	"""Compare the numbered Drosophila complement with its alternate orientation."""
 	appearance = _appearance(RECIPROCAL)
 	body = _label(35, 44, 'Chromosome complement', 33, anchor='start', bold=True)
-	for row, (number, label) in enumerate(((4, 'Derivative 2'), (1, 'Derivative X'),
-		(2, 'Normal 2'), (3, 'Normal Y'))):
-		y = 128 + row * 111
-		body += _label(36, y - 27, f'{number}  {label}', 28, anchor='start')
-		body += _rod(f'c62-reference-{number}', models[number], 37, y, 6.3, 27, appearance).fragment
+	body += _numbered_rows('c62-reference', models, DROSOPHILA_LABELS, (4, 1, 2, 3), appearance, 6.65)
 
 	body += drawing.line(465, 26, 465, 548, color='#CDD9E0', width=2)
 	body += _label(818, 44, 'Metaphase I', 33, bold=True)
@@ -120,7 +140,7 @@ def _c62(path: Path, models: dict[int, svg_tools.chromosomes.topology.Chromatid]
 		(2, 770, 514, 143, -1, -1), (4, 882, 514, 143, 1, -1),
 	):
 		model = models[number]
-		paths = _elbows(x, y, straight, side, model.length * 5.4, 16, 34, down=down)
+		paths = _elbows(x, y, straight, side, model.length * 6.3, 16, 34, down=down)
 		parts_by_id[number] = _sisters(f'c62-spindle-{number}', svg_tools.chromosomes.topology.replicate(model),
 			paths, 16, appearance)
 	for number, pole, outer in ((1, 0, 115), (3, 1, 115), (2, 1, 535), (4, 0, 535)):
@@ -176,11 +196,10 @@ def _c65(path: Path) -> None:
 	models = _human_models()
 	appearance = _appearance(HUMAN)
 	body = ''
-	for column, (number, label) in enumerate(((1, 'Derivative 4'), (2, 'Normal 12'),
-		(3, 'Normal 4'), (4, 'Derivative 12'))):
+	for column, (number, label) in enumerate(HUMAN_LABELS.items()):
 		x = 31 + column * 302
 		body += _label(x, 39, f'{number}  {label}', 29, anchor='start', bold=True)
-		body += _rod(f'c65-reference-{number}', models[number], x, 78, 1.93, 26, appearance).fragment
+		body += _rod(f'c65-reference-{number}', models[number], x, 78, 2.4, 26, appearance).fragment
 
 	body += drawing.line(23, 113, 1197, 113, color='#CDD9E0', width=2)
 	for column, (heading, frequency, first, second) in enumerate(RECIPROCAL_PRODUCTS):
@@ -197,7 +216,7 @@ def _c65(path: Path) -> None:
 				y = top + 72 + index * 34
 				body += _label(x + 40, y + 8, str(number), 24, bold=True)
 				body += _rod(f'c65-gamete-{column}-{row}-{number}', models[number],
-					x + 67, y, 1.93, 24, appearance).fragment
+					x + 67, y, 2.4, 24, appearance).fragment
 			frequency_label = f'25% {status.lower()}' if column == 2 else status
 			body += _label(x + 186, top + 144, frequency_label, 25, color=color)
 	body += _label(409, 555, '50% unbalanced in this example', 29, color=ADJACENT, bold=True)
@@ -312,7 +331,7 @@ def _c68(path: Path, models: dict[str, svg_tools.chromosomes.topology.Chromatid]
 				'stroke="#AE793F" stroke-width="2"/>')
 			screen_models = [reversed_models[key] if (key == '21' or (column > 0 and key == 'rob')
 				or (column != 1 and key == '14')) else models[key] for key in product]
-			scale, gap = .78, 16
+			scale, gap = .85, 16
 			length = sum(model.length for model in screen_models) * scale + gap * (len(product) - 1)
 			left = x - length / 2
 			for index, model in enumerate(screen_models):
@@ -340,6 +359,10 @@ def build(output_dir: Path) -> None:
 	_c62(output_dir / 'c62.drawn.svg', models)
 	_c64(output_dir / 'c64.drawn.svg', models[3])
 	_c65(output_dir / 'c65.drawn.svg')
+	_write_complement(output_dir / 'drosophila_complement.drawn.svg', 'Drosophila',
+		models, DROSOPHILA_LABELS, RECIPROCAL)
+	_write_complement(output_dir / 'human_4_12_complement.drawn.svg', 'human 4;12',
+		_human_models(), HUMAN_LABELS, HUMAN)
 	robertsonian, _short_product = _robertsonian_models()
 	_c67(output_dir / 'c67.drawn.svg', robertsonian)
 	_c68(output_dir / 'c68.drawn.svg', robertsonian)

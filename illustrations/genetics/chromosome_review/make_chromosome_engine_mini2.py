@@ -33,6 +33,8 @@ C01_GENE_PALETTE = {(source, locus): fill
 	for source, loci, fill in (('chr1', 'ABCD', '#CEEBFD'), ('chr1', 'EF', '#EFD1FA'),
 		('chr1', 'GH', '#FFDFCC'), ('chr2', 'JKLM', '#E6FFCC'), ('chr2', 'NO', '#FFCCEE'))
 	for locus in loci}
+C01_DONOR_CUTS = (251, 361)
+C01_RECIPIENT_CUT = 209
 
 C22_PALETTE = {('ab', 'body'): '#076DAD', ('wild', 'body'): '#B74300'}
 # Level knots at both ends keep the telomere caps square to the straight terminal runs.
@@ -58,12 +60,19 @@ def c01_models() -> tuple[svg_tools.chromosomes.topology.Chromatid, svg_tools.ch
 
 #============================================
 def c01_insertion_pieces(
-	donor: svg_tools.chromosomes.topology.Chromatid, recipient: svg_tools.chromosomes.topology.Chromatid
+	donor: svg_tools.chromosomes.topology.Chromatid, recipient: svg_tools.chromosomes.topology.Chromatid, *,
+	donor_cuts: tuple[float, float] = C01_DONOR_CUTS, recipient_cut: float = C01_RECIPIENT_CUT,
 ) -> tuple[svg_tools.chromosomes.topology.Chromatid, ...]:
-	"""Cut out EF and open the recipient between L and M."""
-	donor_left, donor_right = svg_tools.chromosomes.topology.split(donor, 251 / donor.length)
-	insert, donor_tip = svg_tools.chromosomes.topology.split(donor_right, 110 / donor_right.length)
-	recipient_head, recipient_tail = svg_tools.chromosomes.topology.split(recipient, 209 / recipient.length)
+	"""Release an internal donor segment and open the recipient at the selected cuts."""
+	donor_start, donor_stop = donor_cuts
+	if not 0 < donor_start < donor_stop < donor.length:
+		raise ValueError('C01 donor cuts must enclose one internal segment')
+	if not 0 < recipient_cut < recipient.length:
+		raise ValueError('C01 recipient cut must be internal')
+	donor_left, donor_right = svg_tools.chromosomes.topology.split(donor, donor_start / donor.length)
+	insert, donor_tip = svg_tools.chromosomes.topology.split(donor_right,
+		(donor_stop - donor_start) / donor_right.length)
+	recipient_head, recipient_tail = svg_tools.chromosomes.topology.split(recipient, recipient_cut / recipient.length)
 	return donor_left, insert, donor_tip, recipient_head, recipient_tail
 
 
@@ -638,7 +647,9 @@ def build_c55(path: pathlib.Path, *, loop_only: bool = False) -> None:
 	left, rest = svg_tools.chromosomes.topology.split(intact, lower_cut)
 	middle, right = svg_tools.chromosomes.topology.split(rest, (upper_cut-lower_cut)/(1-lower_cut))
 	inverted = svg_tools.chromosomes.topology.join(left, svg_tools.chromosomes.topology.reverse(middle), right)
-	palette = {('c55-normal', 'body'): '#83BCE3', ('c55-inverted', 'body'): '#CE9A74'}
+	palette = {('c55-normal', 'body'): '#24578F', ('c55-inverted', 'body'): '#A64A19'}
+	locus_colors = dict(zip('ABCDE', ('#D1E3BF', '#BFE3DC', '#E3CCBF', '#FFFFCC', '#E3BFD7'), strict=True))
+	loci = {(source, locus): color for source, _ in palette for locus, color in locus_colors.items()}
 
 	loop_width, loop_scale = 32, 1.13
 	axis = 810
@@ -653,9 +664,9 @@ def build_c55(path: pathlib.Path, *, loop_only: bool = False) -> None:
 	normal_pose = normal_half + tuple((2*axis-x, y) for x, y in reversed(normal_half))
 	inverted_pose = inverted_half + tuple((2*axis-x, y) for x, y in inverted_half[-2::-1])
 	loop_normal = render('c55-loop-normal', normal, points=normal_pose,
-		width=loop_width, scale=loop_scale, palette=palette, texture=False)
+		width=loop_width, scale=loop_scale, palette=palette, gene_palette=loci)
 	loop_inverted = render('c55-loop-inverted', inverted, points=inverted_pose,
-		width=loop_width, scale=loop_scale, palette=palette, texture=False)
+		width=loop_width, scale=loop_scale, palette=palette, gene_palette=loci)
 	loop_normal = svg_tools.parts.transform(loop_normal,
 		x=loop_inverted.anchors['gene_C'][0]-loop_normal.anchors['gene_C'][0])
 
@@ -668,7 +679,7 @@ def build_c55(path: pathlib.Path, *, loop_only: bool = False) -> None:
 	front_material, _ = svg_tools.chromosomes.topology.split(right, .45)
 	front = render('c55-loop-front', front_material,
 		points=((front_x-dx, front_y-dy), (front_x+dx, front_y+dy)), width=loop_width,
-		scale=2*math.hypot(dx, dy)/front_material.length, palette=palette, texture=False)
+		scale=2*math.hypot(dx, dy)/front_material.length, palette=palette, gene_palette=loci)
 	angle = math.degrees(math.atan2(dy, dx))
 	clip = (f'<clipPath id="c55-loop-overpass"><rect x="{front_x-32}" y="{front_y-loop_width/2}" '
 		f'width="64" height="{loop_width}" transform="rotate({angle} {front_x} {front_y})"/></clipPath>')
@@ -687,10 +698,10 @@ def build_c55(path: pathlib.Path, *, loop_only: bool = False) -> None:
 			f'<g transform="translate(-528 -43)">{loop}</g>')
 		return
 
-	straight_normal = render('c55-straight-normal', normal, points=((35, 231), (374, 231)),
-		width=29, scale=.339, palette=palette, texture=False)
-	straight_inverted = render('c55-straight-inverted', inverted, points=((35, 345), (374, 345)),
-		width=29, scale=.339, palette=palette, texture=False)
+	straight_normal = render('c55-straight-normal', normal, points=((35, 231), (480, 231)),
+		width=32, scale=.445, palette=palette, gene_palette=loci)
+	straight_inverted = render('c55-straight-inverted', inverted, points=((35, 345), (480, 345)),
+		width=32, scale=.445, palette=palette, gene_palette=loci)
 	ink = '#213449'
 	body = drawing.text(35, 187, 'Standard order', size=32, color=ink, anchor='start')
 	body += drawing.text(35, 301, 'Inverted order', size=32, color=ink, anchor='start')
@@ -699,7 +710,7 @@ def build_c55(path: pathlib.Path, *, loop_only: bool = False) -> None:
 	drawing.write_svg(path, 1200, 546, 'Homolog pairing with an inversion',
 		'Standard ABCDE and inverted ADCBE homologs. Their matching loci pair along the flanks '
 		'and around an omega-shaped loop. The centromeres stay outside the reversed interval. The curved '
-		'homologs share one scale and preserve the distances between loci.', body)
+		'homologs share one scale and preserve the distances between loci.', body, crop=True)
 
 
 #============================================
@@ -722,35 +733,35 @@ def build_c61(path: pathlib.Path) -> None:
 	der22 = svg_tools.chromosomes.topology.join(left22, tip9)
 	svg_tools.chromosomes.topology.validate_conservation((chr9, chr22), (der9, der22))
 
-	scale = 1.29
+	scale = 1.54
 	width = 36
-	before, after = 65, 675
+	before, after = 38, 610
 	body = drawing.text(298, 62, 'Before', size=36, color=ink)
 	body += drawing.text(907, 62, 'After', size=36, color=ink)
 	for x in (before, after):
-		body += drawing.line(x, 85, x + 465, 85, color='#C9D5DF', width=2)
-	body += svg_tools.annotations.connector([(548, 282), (652, 282)],
+		body += drawing.line(x, 85, x + 502, 85, color='#C9D5DF', width=2)
+	body += svg_tools.annotations.connector([(530, 240), (590, 240)],
 		color=ink, stroke_width=5, head_size=22).fragment
 
 	for name, label, model, x, y in (
-		('chr9', 'Chromosome 9', chr9, before, 186),
-		('der9', 'Derivative chromosome 9', der9, after, 186),
-		('chr22', 'Chromosome 22', chr22, before, 389),
-		('der22', 'Philadelphia chromosome', der22, after, 389),
+		('chr9', 'Chromosome 9', chr9, before, 163),
+		('der9', 'Derivative chromosome 9', der9, after, 163),
+		('chr22', 'Chromosome 22', chr22, before, 319),
+		('der22', 'Philadelphia chromosome', der22, after, 319),
 	):
 		body += drawing.text(x, y - 48, label, size=34, color=ink, anchor='start')
 		part = svg_tools.chromosomes.renderer.render(f'c61-{name}', model,
 			points=[(x, y), (x + 1, y)], width=width, scale=scale, palette=palette,
 			centromere_styles=centromere_styles)
 		body += part.fragment
-	for left, y in ((left9, 186), (left22, 389)):
+	for left, y in ((left9, 163), (left22, 319)):
 		cut_x = before + scale * left.length
 		body += drawing.line(cut_x, y - 36, cut_x, y - 25, color=ink, width=3)
 		body += drawing.line(cut_x, y + 25, cut_x, y + 36, color=ink, width=3)
-	body += drawing.text(after, 453, 'Derivative chromosome 22', size=29, color=ink,
+	body += drawing.text(after, 373, 'Derivative chromosome 22', size=29, color=ink,
 		anchor='start')
 
-	drawing.write_svg(path, 1200, 520, 'Formation of the Philadelphia chromosome',
+	drawing.write_svg(path, 1200, 397, 'Formation of the Philadelphia chromosome',
 		'Lavender chromosome 9 and plum chromosome 22 exchange the tips marked by ticks. '
 		'The derivative chromosome 9 is longer and has a plum tip. The Philadelphia '
 		'chromosome is the shorter derivative chromosome 22 and has a lavender tip. The '

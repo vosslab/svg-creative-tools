@@ -21,6 +21,7 @@ relationships.
 | Membranes and receptor signaling | `signaling` | `membranes`, `proteins`, `signaling` |
 | Cells and organelles | `svg_tools.cells`, `svg_tools.organelles.parts` | `cells`, `organelles`, `illustrations.genetics.tetrads.yeast_mating` |
 | Chromosomes, rearrangements and gene tracks | `chromosomes.models`, `chromosomes.renderer`, `gene_tracks` | `svg_tools.chromosomes.examples`, `placement`, `gene_features` |
+| Animate authored SVG frames | `animation.write_webp`, `animation.write_preview` | `illustrations.genetics.chromosome_review.c66_robertsonian_fusion` |
 | Binding and detection | `binding` | `binding`, `illustrations.biotech.proteomics.western_detection` |
 | Seed and flower phenotypes | `phenotypes` | `phenotypes`, `illustrations.genetics.meiosis_assortment.seed_cross` |
 | Data plots | `plots` with Matplotlib | `plots`, `illustrations.genetics.genome_composition.genome_composition` |
@@ -48,6 +49,10 @@ Keep reusable drawing functions in `svg_tools/`, runnable component examples in
 `<subject>_recipe.py` and a related collection `<subject>_recipes.py`. Use `make_<subject>.py`
 for a command that generates assets and `render_<subject>.py` for format conversion.
 Keep output paths explicit in composition recipes.
+
+For animation recipes, yield `(SVG fragment, duration in milliseconds)` pairs. Pass them to
+`animation.write_webp()` with an explicit output path, canvas width, and canvas height. Use
+`animation.write_preview()` with the selected frames to review key poses on one sheet.
 
 Use the recipe docstring to explain the figure's purpose, data source, and schematic
 choices. Keep structured data in JSON or TSV. Reference separately stored SVG source art

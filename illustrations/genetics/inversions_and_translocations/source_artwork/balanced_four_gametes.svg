@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="480" height="465" viewBox="0 0 480 465" role="img" aria-labelledby="title desc"><title id="title">balanced-four-gametes</title><desc id="desc">Four alternate-segregation gametes from source image004. Two balanced carriers, two normal; each two chromosomes. Original teaching schematic, not to scale.</desc><rect width="480" height="465" fill="white" /><rect x="12" y="15" width="456" height="98" rx="30" fill="#eff3f6" stroke="#bcc6ce" /><g data-shared-part="0" /><g data-shared-part="1" /><rect x="12" y="125" width="456" height="98" rx="30" fill="#eff3f6" stroke="#bcc6ce" /><g data-shared-part="2" /><g data-shared-part="3" /><rect x="12" y="235" width="456" height="98" rx="30" fill="#eff3f6" stroke="#bcc6ce" /><g data-shared-part="4" /><g data-shared-part="5" /><rect x="12" y="345" width="456" height="98" rx="30" fill="#eff3f6" stroke="#bcc6ce" /><g data-shared-part="6" /><g data-shared-part="7" /></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="247" viewBox="0 0 520 247" role="img" aria-labelledby="title desc">
+  <title id="title">Four gametes from alternate segregation</title>
+  <desc id="desc">Two balanced gametes contain both derivatives, and two contain both normal chromosomes.</desc>
+  <rect x="12" y="8" width="496" height="111" rx="23" fill="#eff3f6" stroke="#bcc6ce"/>
+  <rect x="12" y="128" width="496" height="111" rx="23" fill="#eff3f6" stroke="#bcc6ce"/>
+  <g font-family="Atkinson Hyperlegible Next" font-size="24" text-anchor="middle" fill="#263b43">
+    <text x="260" y="36">2 gametes with the translocation</text>
+    <text x="260" y="156">2 gametes with normal chromosomes</text>
+  </g>
+  <g data-shared-part="0"/>
+  <g data-shared-part="1"/>
+  <g data-shared-part="2"/>
+  <g data-shared-part="3"/>
+</svg>
