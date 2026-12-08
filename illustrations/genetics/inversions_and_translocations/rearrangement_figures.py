@@ -224,14 +224,22 @@ def write_inversion_gene_order_comparison(path: pathlib.Path) -> None:
 
 
 #============================================
+TRANSLOCATION_OVERVIEW = {
+	'blue': ('ABCDE*FGH', 2),
+	'red': ('MNOPQ*R', 3),
+}
+
+
 def write_translocation_overview(path: pathlib.Path) -> None:
 	"""Draw all four chromosomes at one scale, including the exchanged tips."""
 	topology = svg_tools.chromosomes.topology
 	renderer = svg_tools.chromosomes.renderer
-	first = labeled_chromosome('blue', 'ABCDE*FGH', 63)
-	second = labeled_chromosome('red', 'MNOPQ*R', 63)
-	tip_a, arm_a = topology.split(first, 2 / 9)
-	tip_b, arm_b = topology.split(second, 3 / 7)
+	blue_order, blue_cut = TRANSLOCATION_OVERVIEW['blue']
+	red_order, red_cut = TRANSLOCATION_OVERVIEW['red']
+	first = labeled_chromosome('blue', blue_order, 63)
+	second = labeled_chromosome('red', red_order, 63)
+	tip_a, arm_a = topology.split(first, blue_cut / len(blue_order))
+	tip_b, arm_b = topology.split(second, red_cut / len(red_order))
 	first_product, second_product = topology.join(tip_b, arm_a), topology.join(tip_a, arm_b)
 	topology.validate_conservation((first, second), (first_product, second_product))
 	palette = {('blue', 'body'): '#246AB2', ('red', 'body'): '#BD333B'}
@@ -260,7 +268,7 @@ def write_translocation_complements(path: pathlib.Path, parts: list[dict]) -> No
 		width, height = 1080, 246
 		column_width, length, thickness = 360, 322, 28
 		first_y, row_pitch = 75, 46
-		headings = ('A: Normal', 'B: Heterozygous', 'C: Homozygous')
+		headings = ('A: Wildtype', 'B: Heterozygous', 'C: Homozygous')
 	else:
 		width, height = 1100, 314
 		column_width, length, thickness = width, 1052, 48
@@ -268,22 +276,24 @@ def write_translocation_complements(path: pathlib.Path, parts: list[dict]) -> No
 		headings = ()
 	body = ''.join(label((column + .5)*column_width, 33, heading, 28, bold=True)
 		for column, heading in enumerate(headings))
+	longest = max(sum(segment[2] for segment in data['segments']) for data in parts)
 	for index, data in enumerate(parts):
 		column, row = divmod(index, 4)
 		x = column*column_width + (column_width-length)/2
 		y = first_y + row*row_pitch
 		segments = tuple(renderer.Segment(*segment) for segment in data['segments'])
+		span = length * sum(segment[2] for segment in data['segments']) / longest
 		model = renderer.Chromosome(segments, (renderer.Centromere(data['centromere_after']),))
 		junctions = tuple(i for i, (left, right) in enumerate(zip(segments, segments[1:]), 1)
 			if left.color != right.color)
 		body += renderer.chromosome_path_part(f'chromosome-{index}', model,
-			f'M {x:g} {y:g} H {x+length:g}', thickness=thickness, labels=False, junctions=junctions).fragment
+			f'M {x:g} {y:g} H {x+span:g}', thickness=thickness, labels=False, junctions=junctions).fragment
 	if comparison:
-		title = 'Normal, heterozygous, and homozygous translocation complements'
+		title = 'Wildtype, heterozygous, and homozygous translocation complements'
 		description = 'Each column shows four chromosomes. Zero, two, or four carry exchanged tips, respectively.'
 	else:
 		title = 'Reciprocal translocation heterozygote'
-		description = 'The top two chromosomes carry exchanged tips. The lower two are normal.'
+		description = 'The top two chromosomes carry exchanged tips. The lower two are wildtype.'
 	svg_tools.drawing.write_svg(path, width, height, title, description, body)
 
 

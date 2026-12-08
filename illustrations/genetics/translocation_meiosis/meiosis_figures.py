@@ -28,6 +28,8 @@ NAMES = ('normal_y_chromosome_strip', 'normal_chromosome_2_strip',
 		'translocated_2_normal_2_subset', 'ruby_translocation_chromosome_set',
 		'reciprocal_translocation_gamete_products')
 COLORS = {'slate': '#7895a2', 'blue': '#367cb7', 'red': '#df5146'}
+ANCESTRY = {'#246ab2': 'blue', '#bd333b': 'red'}
+PAIRING_UNIT = 36
 
 
 #============================================
@@ -71,6 +73,36 @@ def paired_elbow(start: complex, corner: complex, end: complex, center_x: float,
 	return curve, cut, dx.real
 
 
+def reciprocal_segments(body: str, tip: str, unit: float) -> tuple[float, float, float]:
+	"""Measure from the centromere-bearing end toward the exchanged tip."""
+	order, cut = rearrangement_figures.TRANSLOCATION_OVERVIEW[ANCESTRY[body]]
+	centromere = order.index('*') + .5
+	_, tip_size = rearrangement_figures.TRANSLOCATION_OVERVIEW[ANCESTRY[tip]]
+	return (len(order) - centromere)*unit, (centromere - cut)*unit, tip_size*unit
+
+
+def aligned_pair_cuts(tracks: list[tuple[svgpathtools.Path, float]]) -> tuple[float, float]:
+	"""Register matching loci across the sisters while retaining their separate bends."""
+	(first, first_cut), (second, second_cut) = tracks
+	stagger = ((second.start - first.start) / first.unit_tangent(0)).real + second_cut - first_cut
+	return first_cut + stagger/2, second_cut - stagger/2
+
+
+def reciprocal_track(curve: svgpathtools.Path, cut: float, body: str, tip: str
+		) -> tuple[svgpathtools.Path, float, float]:
+	"""Keep the pairing bend fixed while placing the ends and collar by DNA length."""
+	before_collar, after_collar, distal = reciprocal_segments(body, tip, PAIRING_UNIT)
+	proximal = before_collar + after_collar
+	start = curve.start + (cut - proximal)*curve.unit_tangent(0)
+	end = curve.end + (cut + distal - curve.length())*curve.unit_tangent(1)
+	if len(curve) == 1:
+		track = svgpathtools.Path(svgpathtools.Line(start, end))
+	else:
+		track = svgpathtools.Path(svgpathtools.Line(start, curve[0].end), *curve[1:-1],
+			svgpathtools.Line(curve[-1].start, end))
+	return track, proximal, before_collar
+
+
 def pairing(output_dir: pathlib.Path) -> None:
 	"""Draw long straight tracks that keep homologous arms next to each other."""
 	shells = _legacy_shells()
@@ -84,9 +116,16 @@ def pairing(output_dir: pathlib.Path) -> None:
 		# Keep one viewport across each continuous sequence of poses.
 		if stage is not None:
 			if compact_rows:
-				viewbox = (36, 64, 466, 190)
-				for connector in root.findall(NS + 'path'):
-					connector.set('transform', f'translate(0 {90*(1-row_scale):g}) scale(1 {row_scale})')
+				viewbox = (90, 64, 446, 190)
+				connectors = root.findall(NS + 'path')
+				if stage == 9:
+					for connector, (color, y1, y2) in zip(connectors,
+							(('#246ab2', 205, 275), ('#bd333b', 275, 205)), strict=True):
+						_, _, distal = reciprocal_segments(color, color, PAIRING_UNIT)
+						connector.set('d', f'M {265 - distal/2:g} {y1} L 265 {y2}')
+				for connector in connectors:
+					shift_x = 62 if stage == 13 else -6
+					connector.set('transform', f'translate({shift_x} {90*(1-row_scale):g}) scale(1 {row_scale})')
 			elif stage <= 16:
 				viewbox = (65, 47, 891, 518)
 			elif stage < 25:
@@ -105,50 +144,47 @@ def pairing(output_dir: pathlib.Path) -> None:
 			if len(ellipses) != 1 or len(paths) not in (2, 4):
 				raise ValueError(f'Unexpected chromosome structure in {name}')
 			if compact_rows:
-				group.set('transform', f'translate(230 {90+number*100*row_scale:g})')
+				group.set('transform', f'translate(224 {90+number*100*row_scale:g})')
 			ellipse = ellipses[0]
 			cx, cy = float(ellipse.attrib['cx']), float(ellipse.attrib['cy'])
 			count = len(paths) // 2
 			insert = list(group).index(paths[0])
 			paired_arms = re.search(r'(?:^|-)chromosome-[1-4]$', group.get('id', '')) is not None
 			chromatids = []
-			junctions = ()
+			tracks = []
 			for sister in range(count):
 				arms = paths[2*sister:2*sister+2]
 				curves = [svgpathtools.parse_path(arm.attrib['d']) for arm in arms]
-				curve = svgpathtools.Path(*curves[0], *curves[1])
-				cut = curves[0].length()
 				if paired_arms:
-					curve, cut, label_shift = paired_elbow(curve.start, curves[0].end, curve.end, cx,
+					body, tip = (arm.attrib['stroke'] for arm in arms)
+					curve, cut, shift = paired_elbow(curves[0].start, curves[0].end, curves[1].end, cx,
 						spread=name != 'pairing-spindle.drawn.svg')
-					if sister == 0 and name != 'pairing-spindle.drawn.svg':
-						for number_label in group.findall(NS + 'text'):
-							number_label.set('x', f'{float(number_label.get("x")) + label_shift:g}')
-				if stage is not None or name in ('pairing-flat.drawn.svg', 'segregation-three-forms.drawn.svg'):
-					# Extend the telomere-side material while keeping the cut and centromere in place.
-					extension = 70
-					start = curve.start - extension * curve.unit_tangent(0)
-					end = curve.end + extension * curve.unit_tangent(1)
-					curve = svgpathtools.Path(svgpathtools.Line(start, curve.start), *curve,
-						svgpathtools.Line(curve.end, end))
-					cut += extension
-				# Project the source centromere onto the straight centromere-bearing arm.
-				tangent = curve.unit_tangent(0)
-				center_length = ((complex(cx, cy)-curve.start)/tangent).real
-				bounds = sorted({0, cut, center_length, curve.length()})
-				# The event panel shows the two cuts just before the tips change color.
-				if arms[0].get('stroke') != arms[1].get('stroke') or (stage == 9 and number in (1, 2)):
-					junctions = (bounds.index(cut),)
-				segments = tuple(
-					svg_tools.chromosomes.renderer.Segment(
-						'', arms[0 if (a + b) / 2 < cut else 1].attrib['stroke'], b - a
-					)
-					for a, b in zip(bounds, bounds[1:])
+					if sister == 0:
+						label_shift = shift
+				else:
+					body, tip = (arm.attrib['stroke'] for arm in reversed(arms))
+					curve = svgpathtools.Path(svgpathtools.Line(curves[1].end, curves[0].start))
+					cut = curves[1].length()
+				tracks.append((curve, cut))
+			cuts = aligned_pair_cuts(tracks) if paired_arms else tuple(cut for _, cut in tracks)
+			for sister, ((curve, _), cut) in enumerate(zip(tracks, cuts, strict=True)):
+				curve, cut, center = reciprocal_track(curve, cut, body, tip)
+				if paired_arms and sister == 0:
+					collar = curve.start + center*curve.unit_tangent(0)
+					for number_label in group.findall(NS + 'text'):
+						number_label.set('x', f'{float(number_label.get("x")) + label_shift:g}')
+						number_label.set('y', f'{float(number_label.get("y")) + collar.imag - cy:g}')
+				segments = (
+					svg_tools.chromosomes.renderer.Segment('', body, center),
+					svg_tools.chromosomes.renderer.Segment('', body, cut - center),
+					svg_tools.chromosomes.renderer.Segment('', tip, curve.length() - cut),
 				)
 				model = svg_tools.chromosomes.renderer.Chromosome(
-					segments, (svg_tools.chromosomes.renderer.Centromere(bounds.index(center_length)),)
+					segments, (svg_tools.chromosomes.renderer.Centromere(1),)
 				)
 				chromatids.append((model, curve.d()))
+			# The event panel shows the two cuts just before the tips change color.
+			junctions = (2,) if body != tip or (stage == 9 and number in (1, 2)) else ()
 			thickness = 15 if compact_rows else float(paths[0].attrib['stroke-width'])
 			if count == 2:
 				part = svg_tools.chromosomes.renderer.sister_chromatid_parts(f'{name[:-10]}-{number}', tuple(chromatids),
@@ -247,17 +283,25 @@ def convert_line_products(output_dir: pathlib.Path, source_name: str, count: int
 		second = [float(v) for v in paths[1].get('d').replace('M', '').replace('L', '').split()]
 		start, y, join = first[0], first[1], first[2]
 		end, center = second[2], float(circle.get('cx'))
+		colors = tuple(path.get('stroke') for path in paths)
+		if source_name == 'gamete-products':
+			body, tip = colors
+			before_collar, after_collar, distal = reciprocal_segments(body, tip, 24.5)
+			join = start + distal
+			center = join + after_collar
+			end = center + before_collar
+			colors = (tip, body)
 		bounds = sorted({start, center, join, end})
 		model = svg_tools.chromosomes.renderer.Chromosome(
 			tuple(
 				svg_tools.chromosomes.renderer.Segment(
-					'', paths[0].get('stroke') if a < join else paths[1].get('stroke'), b - a
+					'', colors[0 if a < join else 1], b - a
 				)
 				for a, b in zip(bounds, bounds[1:])
 			),
 			(svg_tools.chromosomes.renderer.Centromere(bounds.index(center)),),
 		)
-		junctions = (bounds.index(join),) if paths[0].get('stroke') != paths[1].get('stroke') else ()
+		junctions = (bounds.index(join),) if colors[0] != colors[1] else ()
 		part = svg_tools.chromosomes.renderer.chromosome_path_part(f'{source_name}-{index}', model,
 			f'M {start} {y} L {end} {y}', thickness=float(paths[0].get('stroke-width')),
 			labels=False, junctions=junctions)
@@ -398,7 +442,16 @@ def main(output_dir: pathlib.Path) -> None:
 	metaphase(output_dir)
 	fusion(output_dir)
 	human_chromosome_2_fusion_recipe.main(output_dir / 'human_chromosome_2_fusion.drawn.svg')
-	rearrangement_figures.generate(HERE / 'repeated_rearrangement_models.json', output_dir)
+	rearrangement_figures.write_translocation_overview(output_dir / 'translocation_overview.drawn.svg')
+	repeated = json.loads((HERE / 'repeated_rearrangement_models.json').read_text())
+	for name in ('translocation-complements.drawn.svg', 'translocation-heterozygote.drawn.svg'):
+		parts = []
+		for row in repeated[name]['parts']:
+			body, _, tip = (segment[1] for segment in row['segments'])
+			before_collar, after_collar, distal = reciprocal_segments(body, tip, 1)
+			parts.append({'segments': (('', tip, distal), ('', body, after_collar), ('', body, before_collar)),
+				'centromere_after': 2})
+		rearrangement_figures.write_translocation_complements(output_dir / name, parts)
 
 
 if __name__ == '__main__':

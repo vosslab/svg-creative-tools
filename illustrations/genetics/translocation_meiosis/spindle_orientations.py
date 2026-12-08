@@ -106,7 +106,7 @@ def generate(output: pathlib.Path) -> None:
 			+ drawing.text(x, 538, label, size=34, color=INK))
 	drawing.write_svg(output / 'spindle_alternate.drawn.svg', 1600, 560, 'Alternate segregation',
 		'Two schematic views represent the two alternate routes in the exercise model. Both send '
-		'derivative chromosomes 1 and 4 to pole A and normal chromosomes 2 and 3 to pole B.', body)
+		'derivative chromosomes 1 and 4 to pole A and wildtype chromosomes 2 and 3 to pole B.', body)
 
 
 #============================================
